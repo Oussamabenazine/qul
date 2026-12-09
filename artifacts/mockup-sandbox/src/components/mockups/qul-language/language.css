@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+.la-board {
+  width: 1600px;
+  height: 1050px;
+  padding: 0 44px 14px;
+  overflow: hidden;
+  color: #24342e;
+  background:
+    radial-gradient(ellipse at 78% -8%, rgba(204, 222, 208, .53), transparent 31%),
+    #f7f8f4;
+  font-family: "IBM Plex Sans Arabic", sans-serif;
+  box-sizing: border-box;
+  direction: rtl;
+}
+.la-board *, .la-board *::before, .la-board *::after { box-sizing: border-box; }
+.la-header { height: 82px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #dbe3dc; }
+.la-title-lockup { display: flex; align-items: center; gap: 13px; }
+.la-board-mark { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #b9cabe; border-radius: 14px 14px 14px 4px; color: #275247; background: #fff; font: 700 32px/.9 "Amiri",serif; }
+.la-title-lockup small { color: #a16c38; font-size: 10px; font-weight: 700; }
+.la-title-lockup h1 { margin: 2px 0 0; font-size: 21px; line-height: 1.2; }
+.la-header-status { display: grid; gap: 4px; text-align: left; font-size: 10px; }
+.la-header-status b { color: #345e4c; }
+.la-header-status span { color: #87928a; }
+.la-intro { height: 120px; display: grid; grid-template-columns: 1.5fr .8fr; gap: 25px; align-items: center; border-bottom: 1px solid #dbe3dc; }
+.la-intro > div > small { color: #aa743c; font-size: 10px; font-weight: 700; }
+.la-intro h2 { margin: 2px 0 4px; color: #244d40; font-size: 23px; }
+.la-intro p { max-width: 900px; margin: 0; color: #627168; font-size: 12px; line-height: 1.5; }
+.la-intro aside { display: grid; gap: 4px; padding-right: 17px; border-right: 1px solid #bacabf; color: #718078; font-size: 9px; line-height: 1.4; }
+.la-intro aside b { color: #365d4d; font-size: 10px; }
+.la-options { height: 770px; padding-top: 12px; }
+.la-section-head { display: flex; align-items: end; justify-content: space-between; height: 44px; margin-bottom: 8px; }
+.la-section-head small { color: #a16c38; font-size: 9px; }
+.la-section-head h2 { margin: 1px 0 0; font-size: 16px; }
+.la-section-head > span { color: #89948c; font-size: 9px; }
+.la-card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.la-mode { height: 696px; padding: 11px; border: 1px solid #dce4dc; border-radius: 13px; background: #fff; }
+.la-mode-arabic-led { border-color: #b6cdbb; box-shadow: 0 5px 18px rgba(36,77,64,.07); }
+.la-mode-head { height: 62px; }
+.la-mode-head > div { display: flex; align-items: center; gap: 7px; height: 18px; }
+.la-mode-number { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; color: #fff; background: #456e59; font-size: 8px; }
+.la-rec { padding: 3px 7px; border-radius: 10px; color: #477253; background: #e9f2e7; font-size: 8px; }
+.la-mode-head h3 { margin: 4px 0 2px; color: #2a493b; font-size: 13px; }
+.la-mode-head p { margin: 0; color: #7a887f; font-size: 8px; line-height: 1.35; }
+.la-wordmark-study { display: grid; grid-template-columns: 100px 1fr; align-items: center; height: 71px; padding: 6px 9px; border-block: 1px solid #e8ede7; }
+.la-wordmark-study > small { color: #89948c; font-size: 8px; }
+.la-lockup { display: flex; align-items: center; justify-content: center; gap: 8px; color: #244e45; direction: ltr; }
+.la-lockup b { font: 700 32px/.9 "Amiri",serif; }
+.la-lockup > span { color: #496b59; font: 600 17px "Space Grotesk",sans-serif; letter-spacing: .07em; }
+.la-lockup > i { color: #d0904b; font-style: normal; }
+.la-lockup .la-q-first { font-size: 21px; }
+.la-lockup .la-ar-second { font-size: 23px; }
+.la-name-caption { grid-column: 2; display: flex; justify-content: center; gap: 6px; color: #8b958d; font-size: 7px; }
+.la-name-caption span:nth-child(2) { direction: ltr; font-family: "Space Grotesk",sans-serif; }
+.la-mock-label { display: flex; justify-content: space-between; margin: 7px 2px 3px; color: #4e6957; font-size: 7px; }
+.la-mock-label span { color: #9aa39b; }
+.la-en-label { margin-top: 6px; color: #60766e; direction: ltr; font-family: "DM Sans",sans-serif; }
+.la-product { height: 205px; overflow: hidden; border: 1px solid #e4e9e2; border-radius: 8px; color: #34473b; background: #fffefa; }
+.la-product-balanced { background: #fff; }
+.la-product-english-led { background: #fbfcfa; }
+.la-topbar { height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px; border-bottom: 1px solid #edf0eb; }
+.la-wordmark { display: flex; align-items: center; gap: 4px; white-space: nowrap; color: #284d40; }
+.la-ar-logo { font: 700 15px/.9 "Amiri",serif; }
+.la-latin-logo { color: #50705b; font: 600 8px "Space Grotesk",sans-serif; letter-spacing: .05em; direction: ltr; }
+.la-latin-primary { color: #284d40; font-size: 10px; }
+.la-ar-secondary { color: #74867b; font-size: 11px; }
+.la-separator { color: #b5844f; }
+.la-topbar nav { display: flex; align-items: center; gap: 8px; color: #7a877e; font-size: 7px; white-space: nowrap; }
+.la-locale { padding: 3px 5px; border: 1px solid #e4e9e2; border-radius: 10px; color: #68806e; font-size: 6px; white-space: nowrap; }
+.la-ltr .la-topbar { direction: ltr; }
+.la-ltr .la-topbar nav { font-family: "DM Sans",sans-serif; }
+.la-hero { padding: 9px 10px 6px; }
+.la-hero > small { color: #a16c38; font: 600 6px "DM Sans",sans-serif; letter-spacing: .11em; }
+.la-hero h4 { max-width: 365px; margin: 3px 0 2px; color: #2b4739; font-size: 12px; line-height: 1.35; }
+.la-ltr .la-hero h4 { font-size: 11px; font-family: "DM Sans",sans-serif; }
+.la-hero p { margin: 0; color: #8b958d; font-size: 7px; }
+.la-ltr .la-hero p { font-family: "DM Sans",sans-serif; }
+.la-hero button { display: flex; justify-content: space-between; align-items: center; width: 100%; height: 24px; margin-top: 6px; padding: 0 9px; border: 0; border-radius: 5px; color: white; background: #315c49; font: 600 7px "IBM Plex Sans Arabic",sans-serif; }
+.la-hero button span { font-size: 10px; }
+.la-ltr .la-hero button { direction: ltr; font-family: "DM Sans",sans-serif; }
+.la-verse { height: 56px; margin: 0 9px; padding: 5px 8px; border: 1px solid #e8e5db; border-radius: 5px; background: #f8f5ed; }
+.la-verse small { color: #8a887b; font: 600 6px "DM Sans",sans-serif; letter-spacing: .08em; }
+.la-verse p { margin: 2px 0 0; color: #283f34; text-align: center; font: 700 16px/1.2 "Amiri",serif; }
+.la-verse span { display: block; margin-top: 2px; color: #9a9689; font-size: 6px; }
+.la-ltr .la-verse span { text-align: left; font-family: "DM Sans",sans-serif; }
+.la-tradeoff { display: grid; gap: 3px; margin-top: 7px; padding: 7px 8px; border-radius: 6px; background: #f4f6f2; }
+.la-tradeoff p { margin: 0; color: #78857d; font-size: 8px; line-height: 1.4; }
+.la-tradeoff b { color: #456552; }
+.la-checklist { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 1px solid #dae4da; border-radius: 8px; color: #758279; background: #eef3ed; font-size: 8px; white-space: nowrap; }
+.la-checklist b { color: #315b49; font-size: 9px; }
+.la-checklist i { width: 3px; height: 3px; border-radius: 50%; background: #a5b5a5; }
+.la-checklist strong { margin-right: auto; color: #426c4d; font-size: 8px; }
