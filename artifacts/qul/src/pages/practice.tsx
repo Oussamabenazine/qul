@@ -130,8 +130,8 @@ const STAGES: Stage[] = [
         noteAr: "أرخِ الفكّ؛ حركة خفيفة للسان إلى الخلف في القاف وإلى الأمام قليلًا في الكاف.",
         display: (
           <>
-            <span className="text-primary">قَ</span> — <span className="text-accent">كَ</span> —{" "}
-            <span className="text-primary">قَ</span> — <span className="text-accent">كَ</span>
+            <span className="text-primary">قَ</span> — <span className="text-accent-text">كَ</span> —{" "}
+            <span className="text-primary">قَ</span> — <span className="text-accent-text">كَ</span>
           </>
         ),
       },
@@ -194,7 +194,7 @@ const STAGES: Stage[] = [
         display: (
           <>
             <span className="text-primary underline decoration-2 underline-offset-[14px]">قُ</span>لْ يَا أَيُّهَا الْ
-            <span className="text-accent underline decoration-2 underline-offset-[14px]">كَ</span>افِرُونَ
+            <span className="text-accent-text underline decoration-2 underline-offset-[14px]">كَ</span>افِرُونَ
           </>
         ),
       },
@@ -253,15 +253,17 @@ export default function PracticePage() {
         arabic="تَدْرِيب"
       />
 
-      <div className="flex gap-1.5 mb-6" role="tablist">
+      <div className="flex gap-1.5 mb-6" role="tablist" aria-label={isAr ? "مراحل التدريب" : "Practice stages"}>
         {STAGES.map((st, i) => (
           <button
             key={st.id}
+            type="button"
+            role="tab"
             onClick={() => go(i)}
             data-testid={`button-stage-${st.id}`}
             aria-label={isAr ? st.nAr : st.nEn}
             aria-selected={i === stage}
-            className="flex-1 min-h-11 flex flex-col justify-end gap-1.5 group"
+            className="flex-1 min-h-11 flex flex-col justify-end gap-1.5 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className={cn("text-[10px] font-medium text-start truncate hidden sm:block", i === stage ? "text-primary" : "text-muted-foreground")}>
               {isAr ? st.nAr : st.nEn}
@@ -290,7 +292,7 @@ export default function PracticePage() {
         >
           <div className="flex items-end justify-between gap-4 mb-4">
             <div>
-              <p className={cn("text-xs text-accent font-semibold", !isAr && "uppercase tracking-[0.18em]")}>
+              <p className={cn("text-xs text-accent-text font-semibold", !isAr && "uppercase tracking-[0.18em]")}>
                 {isAr ? s.nAr : s.nEn}
               </p>
               <h2 className="font-display text-2xl mt-1">{isAr ? s.titleAr : s.titleEn}</h2>
@@ -351,7 +353,7 @@ export default function PracticePage() {
                   className={cn(
                     "relative font-arabic leading-[1.6]",
                     item.arabic.length > 12 ? "text-4xl md:text-5xl" : "text-7xl md:text-8xl",
-                    !item.display && (item.heavy ? "text-primary" : "text-accent"),
+                    !item.display && (item.heavy ? "text-primary" : "text-accent-text"),
                   )}
                 >
                   {item.display ?? item.arabic}
@@ -375,7 +377,7 @@ export default function PracticePage() {
               <div className="p-5 space-y-5">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-sm leading-relaxed flex gap-2">
-                    <Headphones className="h-4 w-4 mt-0.5 text-accent shrink-0" />
+                    <Headphones className="h-4 w-4 mt-0.5 text-accent-text shrink-0" aria-hidden="true" />
                     <span>
                       {isAr ? item.noteAr : item.noteEn}
                       {!isAr && item.heavy && <> (<ArabicTerm ar="التَّفْخِيم" en="Tafkhim" />)</>}

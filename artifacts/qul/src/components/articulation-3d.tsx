@@ -57,10 +57,12 @@ export function Articulation3D({ letter }: { letter: Letter }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const targetHeavyRef = useRef(letter === "qaf" ? 1 : 0);
   const resetViewRef = useRef<() => void>(() => {});
+  const requestRenderRef = useRef<() => void>(() => {});
   const [webglError, setWebglError] = useState(false);
 
   useEffect(() => {
     targetHeavyRef.current = letter === "qaf" ? 1 : 0;
+    requestRenderRef.current();
   }, [letter]);
 
   useEffect(() => {
@@ -298,17 +300,21 @@ export function Articulation3D({ letter }: { letter: Letter }) {
     const kafColor = new THREE.Color(0xd98a2b); // Warm saffron
     const liveColor = new THREE.Color();
 
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let prefersReducedMotion = motionQuery.matches;
+
     let currentHeavy = targetHeavyRef.current;
     let animId = 0;
+    let isInView = true;
+    let isTabVisible = !document.hidden;
     const startTime = performance.now();
 
-    const animate = () => {
-      animId = requestAnimationFrame(animate);
+    const renderFrame = (snap = false) => {
       const t = (performance.now() - startTime) * 0.001;
 
-      // Smoothly interpolate heavy factor
+      // Smoothly interpolate heavy factor (or snap when reduced motion is active)
       const target = targetHeavyRef.current;
-      currentHeavy += (target - currentHeavy) * 0.08;
+      currentHeavy = snap || prefersReducedMotion ? target : currentHeavy + (target - currentHeavy) * 0.08;
 
       // Morph tongue vertices smoothly
       for (let i = 0; i < livePos.length; i++) {
@@ -325,9 +331,14 @@ export function Articulation3D({ letter }: { letter: Letter }) {
       const cx = 0.34 * (1 - currentHeavy) + 1.06 * currentHeavy;
       const cy = 0.88 * (1 - currentHeavy) + 0.72 * currentHeavy;
       contactGroup.position.set(cx, cy, 0.06);
-      const pulse = 1 + 0.35 * ((t * 0.9) % 1);
-      contactHalo.scale.set(pulse, pulse, 1);
-      (contactHalo.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.85 * (1 - ((t * 0.9) % 1)));
+      if (prefersReducedMotion) {
+        contactHalo.scale.set(1.15, 1.15, 1);
+        (contactHalo.material as THREE.MeshBasicMaterial).opacity = 0.5;
+      } else {
+        const pulse = 1 + 0.35 * ((t * 0.9) % 1);
+        contactHalo.scale.set(pulse, pulse, 1);
+        (contactHalo.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.85 * (1 - ((t * 0.9) % 1)));
+      }
 
       // Expand pharyngeal airway slightly for heavy Qaf
       const throatScale = 1 + 0.16 * currentHeavy;
@@ -335,21 +346,114 @@ export function Articulation3D({ letter }: { letter: Letter }) {
 
       // Animate 3D Tafkhim resonance rings
       resonanceRings.forEach((ring, idx) => {
-        const phase = (t * 0.7 + idx * 0.33) % 1;
-        const s = 0.85 + phase * 0.55;
-        ring.scale.set(s, s, s);
-        (ring.material as THREE.MeshBasicMaterial).opacity = currentHeavy * 0.45 * Math.sin(phase * Math.PI);
+        if (prefersReducedMotion) {
+          const s = 0.95 + idx * 0.12;
+          ring.scale.set(s, s, s);
+          (ring.material as THREE.MeshBasicMaterial).opacity = currentHeavy * 0.25;
+        } else {
+          const phase = (t * 0.7 + idx * 0.33) % 1;
+          const s = 0.85 + phase * 0.55;
+          ring.scale.set(s, s, s);
+          (ring.material as THREE.MeshBasicMaterial).opacity = currentHeavy * 0.45 * Math.sin(phase * Math.PI);
+        }
       });
 
       // Gentle breathing idle sway + user drag rotation
-      currentRotY += (targetRotY - currentRotY) * 0.1;
-      currentRotX += (targetRotX - currentRotX) * 0.1;
-      root.rotation.y = currentRotY + (isDragging ? 0 : Math.sin(t * 0.6) * 0.04);
-      root.rotation.x = currentRotX;
+      if (snap || prefersReducedMotion) {
+        currentRotY = targetRotY;
+        currentRotX = targetRotX;
+        root.rotation.y = currentRotY;
+        root.rotation.x = currentRotX;
+      } else {
+        currentRotY += (targetRotY - currentRotY) * 0.1;
+        currentRotX += (targetRotX - currentRotX) * 0.1;
+        root.rotation.y = currentRotY + (isDragging ? 0 : Math.sin(t * 0.6) * 0.04);
+        root.rotation.x = currentRotX;
+      }
 
       renderer.render(scene, camera);
     };
-    animate();
+
+    const stopLoop = () => {
+      if (animId) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      }
+    };
+
+    const animate = () => {
+      if (!isInView || !isTabVisible || prefersReducedMotion) {
+        animId = 0;
+        return;
+      }
+      renderFrame(false);
+      animId = requestAnimationFrame(animate);
+    };
+
+    const syncLoop = () => {
+      if (isInView && isTabVisible && !prefersReducedMotion) {
+        if (!animId) {
+          animId = requestAnimationFrame(animate);
+        }
+      } else {
+        stopLoop();
+        if (isInView && isTabVisible && prefersReducedMotion) {
+          renderFrame(true);
+        }
+      }
+    };
+
+    requestRenderRef.current = () => {
+      if (prefersReducedMotion) {
+        if (isInView && isTabVisible) renderFrame(true);
+      } else {
+        syncLoop();
+      }
+    };
+
+    resetViewRef.current = () => {
+      targetRotY = -0.18;
+      targetRotX = 0.06;
+      requestRenderRef.current();
+    };
+
+    const onPointerMoveWithRender = (e: PointerEvent) => {
+      onPointerMove(e);
+      if (isDragging && prefersReducedMotion && isInView && isTabVisible) {
+        renderFrame(true);
+      }
+    };
+    renderer.domElement.removeEventListener("pointermove", onPointerMove);
+    renderer.domElement.addEventListener("pointermove", onPointerMoveWithRender);
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      syncLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      prefersReducedMotion = e.matches;
+      syncLoop();
+    };
+    motionQuery.addEventListener("change", onMotionChange);
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          isInView = Boolean(entry?.isIntersecting);
+          syncLoop();
+        },
+        { threshold: 0.05 },
+      );
+      observer.observe(container);
+    }
+
+    // Initial render + start loop if visible and motion allowed
+    renderFrame(prefersReducedMotion);
+    syncLoop();
 
     const onResize = () => {
       if (!container) return;
@@ -357,14 +461,20 @@ export function Articulation3D({ letter }: { letter: Letter }) {
       camera.aspect = w / height;
       camera.updateProjectionMatrix();
       renderer.setSize(w, height);
+      if (isInView && isTabVisible) {
+        renderFrame(prefersReducedMotion);
+      }
     };
     window.addEventListener("resize", onResize);
 
     return () => {
-      cancelAnimationFrame(animId);
+      stopLoop();
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      motionQuery.removeEventListener("change", onMotionChange);
       window.removeEventListener("resize", onResize);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
-      renderer.domElement.removeEventListener("pointermove", onPointerMove);
+      renderer.domElement.removeEventListener("pointermove", onPointerMoveWithRender);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       qafGeom.dispose();
       kafGeom.dispose();
@@ -394,9 +504,9 @@ export function Articulation3D({ letter }: { letter: Letter }) {
           type="button"
           onClick={() => resetViewRef.current()}
           data-testid="button-reset-3d-view"
-          className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-background/85 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-foreground border border-border/60 hover:bg-background transition"
+          className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-background/90 backdrop-blur px-3 min-h-11 sm:min-h-8 text-xs sm:text-[11px] font-medium text-foreground border border-border/60 hover:bg-background transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
         >
-          <RotateCcw className="h-3 w-3" /> {isAr ? "إعادة" : "Reset"}
+          <RotateCcw className="h-3.5 w-3.5 sm:h-3 sm:w-3" aria-hidden="true" /> {isAr ? "إعادة" : "Reset"}
         </button>
       </div>
       <div className="mt-2 flex flex-wrap gap-3 px-1 text-[11px] text-muted-foreground justify-center">

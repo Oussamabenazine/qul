@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLocation, useSearch } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Check, BookMarked, ExternalLink, Columns2, Square, Mic, Sparkles, Box } from "lucide-react";
+import { ArrowRight, Check, BookMarked, ExternalLink, Columns2, Square, Mic, Sparkles, Box, ChevronLeft, ChevronRight } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCompleteLesson, getGetProgressQueryKey } from "@workspace/api-client-react";
 import { PageTitle } from "@/components/shell";
@@ -43,18 +43,76 @@ export default function LessonPage() {
 
   const [letter, setLetter] = useState<Letter>("qaf");
   const [viewMode, setViewMode] = useState<"2d" | "compare" | "3d">("2d");
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [scrollCues, setScrollCues] = useState({ start: false, end: false });
   const sessionId = useSessionId();
   const qc = useQueryClient();
   const { toast } = useToast();
   const complete = useCompleteLesson();
 
   const unitIdx = HAFS_UNITS.findIndex((u) => u.id === unitId);
-  const unit = HAFS_UNITS[unitIdx >= 0 ? unitIdx : 0];
-  const nextUnit = HAFS_UNITS[(unitIdx + 1) % HAFS_UNITS.length];
+  const safeUnitIdx = unitIdx >= 0 ? unitIdx : 0;
+  const unit = HAFS_UNITS[safeUnitIdx];
+  const nextUnit = HAFS_UNITS[(safeUnitIdx + 1) % HAFS_UNITS.length];
 
-  const selectUnit = (id: string) => {
+  const updateScrollCues = useCallback(() => {
+    const el = tabListRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 4) {
+      setScrollCues({ start: false, end: false });
+      return;
+    }
+    const pos = Math.abs(el.scrollLeft);
+    setScrollCues({
+      start: pos > 6,
+      end: pos < maxScroll - 6,
+    });
+  }, []);
+
+  useEffect(() => {
+    updateScrollCues();
+    const el = tabListRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(updateScrollCues);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [updateScrollCues, lang]);
+
+  const scrollTabsBy = (direction: -1 | 1) => {
+    const el = tabListRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const delta = direction * 220 * (isAr ? -1 : 1);
+    el.scrollBy({ left: delta, behavior: reduced ? "auto" : "smooth" });
+  };
+
+  const selectUnit = (id: string, shouldFocus = false) => {
     setUnitId(id);
     nav(`/lesson?unit=${id}`, { replace: true });
+    const btn = tabRefs.current[id];
+    if (btn) {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      btn.scrollIntoView({ behavior: reduced ? "auto" : "smooth", inline: "nearest", block: "nearest" });
+      if (shouldFocus) btn.focus();
+    }
+  };
+
+  const onTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    const nextKey = isAr ? "ArrowLeft" : "ArrowRight";
+    const prevKey = isAr ? "ArrowRight" : "ArrowLeft";
+    let targetIdx: number | null = null;
+
+    if (e.key === nextKey) targetIdx = (idx + 1) % HAFS_UNITS.length;
+    else if (e.key === prevKey) targetIdx = (idx - 1 + HAFS_UNITS.length) % HAFS_UNITS.length;
+    else if (e.key === "Home") targetIdx = 0;
+    else if (e.key === "End") targetIdx = HAFS_UNITS.length - 1;
+
+    if (targetIdx !== null) {
+      e.preventDefault();
+      selectUnit(HAFS_UNITS[targetIdx].id, true);
+    }
   };
 
   const finish = () =>
@@ -84,30 +142,89 @@ export default function LessonPage() {
       </PageTitle>
 
       {/* Complete 9-Unit Hafs Curriculum Switcher */}
-      <div className="mb-7 -mx-1 px-1 overflow-x-auto pb-2" role="tablist" aria-label={isAr ? "وحدات التجويد" : "Hafs Tajweed Units"}>
-        <div className="flex gap-2 min-w-max">
-          {HAFS_UNITS.map((u) => {
-            const active = u.id === unit.id;
-            return (
+      <div className="mb-7">
+        <div className="flex items-center justify-between gap-2 mb-1.5 text-xs text-muted-foreground">
+          <span>
+            {isAr
+              ? `الوحدات (١–٩) · اختر وحدة أو استخدم الأسهم`
+              : `Units (1–9) · Scroll or use arrow keys`}
+          </span>
+          {(scrollCues.start || scrollCues.end) && (
+            <div className="hidden sm:inline-flex items-center gap-1">
               <button
-                key={u.id}
                 type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => selectUnit(u.id)}
-                data-testid={`tab-unit-${u.id}`}
-                className={cn(
-                  "rounded-full px-3.5 min-h-10 text-xs font-medium border transition inline-flex items-center gap-1.5",
-                  active
-                    ? "bg-primary text-primary-foreground border-primary shadow-xs"
-                    : "bg-card text-muted-foreground border-border hover:border-primary/40 hover:text-foreground",
-                )}
+                onClick={() => scrollTabsBy(-1)}
+                disabled={!scrollCues.start}
+                aria-label={isAr ? "التمرير للوحدات السابقة" : "Scroll to previous units"}
+                className="inline-grid place-items-center h-9 w-9 rounded-full border border-border bg-card text-foreground disabled:opacity-35 hover:border-primary/40 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className={cn("font-mono text-[10px]", active ? "text-accent" : "text-muted-foreground")}>{u.number}</span>
-                <span>{isAr ? u.titleAr : u.titleEn.split(" (")[0]}</span>
+                <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               </button>
-            );
-          })}
+              <button
+                type="button"
+                onClick={() => scrollTabsBy(1)}
+                disabled={!scrollCues.end}
+                aria-label={isAr ? "التمرير للوحدات التالية" : "Scroll to next units"}
+                className="inline-grid place-items-center h-9 w-9 rounded-full border border-border bg-card text-foreground disabled:opacity-35 hover:border-primary/40 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="relative">
+          {scrollCues.start && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 start-0 w-10 z-10 bg-gradient-to-e from-background via-background/80 to-transparent"
+            />
+          )}
+          {scrollCues.end && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 end-0 w-10 z-10 bg-gradient-to-s from-background via-background/80 to-transparent"
+            />
+          )}
+          <div
+            ref={tabListRef}
+            onScroll={updateScrollCues}
+            className="-mx-1 px-1 overflow-x-auto pb-2 scroll-smooth"
+            role="tablist"
+            aria-label={isAr ? "وحدات التجويد" : "Hafs Tajweed Units"}
+          >
+            <div className="flex gap-2 min-w-max">
+              {HAFS_UNITS.map((u, idx) => {
+                const active = u.id === unit.id;
+                return (
+                  <button
+                    key={u.id}
+                    ref={(el) => {
+                      tabRefs.current[u.id] = el;
+                    }}
+                    id={`tab-unit-${u.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-controls={`panel-unit-${u.id}`}
+                    tabIndex={active ? 0 : -1}
+                    onClick={() => selectUnit(u.id)}
+                    onKeyDown={(e) => onTabKeyDown(e, idx)}
+                    data-testid={`tab-unit-${u.id}`}
+                    className={cn(
+                      "rounded-full px-3.5 min-h-11 text-xs font-medium border transition inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                      active
+                        ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                        : "bg-card text-muted-foreground border-border hover:border-primary/40 hover:text-foreground",
+                    )}
+                  >
+                    <span className={cn("font-mono text-[10px]", active ? "text-accent-on-dark" : "text-muted-foreground")}>{u.number}</span>
+                    <span>{isAr ? u.titleAr : u.titleEn.split(" (")[0]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -125,6 +242,9 @@ export default function LessonPage() {
       <AnimatePresence mode="wait">
         <motion.div
           key={`${unit.id}-${lang}`}
+          id={`panel-unit-${unit.id}`}
+          role="tabpanel"
+          aria-labelledby={`tab-unit-${unit.id}`}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
@@ -149,7 +269,7 @@ export default function LessonPage() {
                     </span>
                   </div>
                   {rule.formulaAr && (
-                    <p dir="rtl" lang="ar" className="font-arabic text-sm text-accent font-semibold mt-2">
+                    <p dir="rtl" lang="ar" className="font-arabic text-sm text-accent-text font-semibold mt-2">
                       {rule.formulaAr}
                     </p>
                   )}
@@ -163,8 +283,8 @@ export default function LessonPage() {
 
           {/* Practical Voice Coaching Box */}
           <section className="rounded-3xl bg-secondary/60 border border-border p-5">
-            <p className="text-xs text-accent font-semibold inline-flex items-center gap-1.5">
-              <Mic className="h-3.5 w-3.5" />
+            <p className="text-xs text-accent-text font-semibold inline-flex items-center gap-1.5">
+              <Mic className="h-3.5 w-3.5" aria-hidden="true" />
               {isAr ? "كيف تطبّق ذلك بصوتك؟" : "How to apply this in your recitation"}
             </p>
             <ul className="mt-3 space-y-2 text-sm leading-relaxed">
@@ -182,12 +302,12 @@ export default function LessonPage() {
             <section className="rounded-[2rem] bg-card border border-border p-5 md:p-7 space-y-5">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div>
-                  <p className="text-xs text-accent font-semibold inline-flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    {isAr ? "طبقة توضيحية تفاعلية (2D) · مثال ق / ك" : "Interactive 2D Articulation Layer · ق / ك Example"}
+                  <p className="text-xs text-accent-text font-semibold inline-flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    {isAr ? "طبقة توضيحية تفاعلية (2D/3D) · مثال ق / ك" : "Interactive 2D/3D Articulation Layer · ق / ك Example"}
                   </p>
                   <h2 className="font-display text-2xl mt-0.5">
-                    {isAr ? "أين يخرج الصوت؟ (رسم توضيحي واضح)" : "See the exact tongue shift in 2D"}
+                    {isAr ? "أين يخرج الصوت؟ (رسم توضيحي واضح)" : "See the exact tongue shift in 2D & 3D"}
                   </h2>
                 </div>
 
@@ -200,11 +320,11 @@ export default function LessonPage() {
                       onClick={() => setViewMode("2d")}
                       data-testid="button-view-single"
                       className={cn(
-                        "px-3 min-h-9 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition",
+                        "px-3 min-h-11 sm:min-h-9 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         viewMode === "2d" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground",
                       )}
                     >
-                      <Square className="h-3.5 w-3.5" />
+                      <Square className="h-3.5 w-3.5" aria-hidden="true" />
                       {isAr ? "رسم 2D" : "2D Guide"}
                     </button>
                     <button
@@ -214,11 +334,11 @@ export default function LessonPage() {
                       onClick={() => setViewMode("compare")}
                       data-testid="button-view-compare"
                       className={cn(
-                        "px-3 min-h-9 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition",
+                        "px-3 min-h-11 sm:min-h-9 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         viewMode === "compare" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground",
                       )}
                     >
-                      <Columns2 className="h-3.5 w-3.5" />
+                      <Columns2 className="h-3.5 w-3.5" aria-hidden="true" />
                       {isAr ? "مقارنة ق / ك" : "Compare ق / ك"}
                     </button>
                     <button
@@ -228,11 +348,11 @@ export default function LessonPage() {
                       onClick={() => setViewMode("3d")}
                       data-testid="button-view-3d"
                       className={cn(
-                        "px-3 min-h-9 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition",
+                        "px-3 min-h-11 sm:min-h-9 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         viewMode === "3d" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground",
                       )}
                     >
-                      <Box className="h-3.5 w-3.5" />
+                      <Box className="h-3.5 w-3.5" aria-hidden="true" />
                       {isAr ? "نموذج 3D" : "3D Model"}
                     </button>
                   </div>
@@ -242,12 +362,13 @@ export default function LessonPage() {
                       {(["qaf", "kaf"] as Letter[]).map((l) => (
                         <button
                           key={l}
+                          type="button"
                           role="tab"
                           aria-selected={letter === l}
                           onClick={() => setLetter(l)}
                           data-testid={`button-toggle-${l}`}
                           className={cn(
-                            "relative px-4 min-h-10 rounded-full text-sm font-medium flex items-center gap-2",
+                            "relative px-4 min-h-11 rounded-full text-sm font-medium flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                             letter === l ? "text-primary-foreground" : "text-muted-foreground",
                           )}
                         >
@@ -281,7 +402,7 @@ export default function LessonPage() {
                             ? isAr ? "حرف القاف — مفخّم" : "Qaf — Heavy (Tafkhim)"
                             : isAr ? "حرف الكاف — مرقّق" : "Kaf — Light (Tarqiq)"}
                         </span>
-                        <span dir="rtl" lang="ar" className={cn("font-arabic text-4xl leading-none", l === "qaf" ? "text-primary" : "text-accent")}>
+                        <span dir="rtl" lang="ar" className={cn("font-arabic text-4xl leading-none", l === "qaf" ? "text-primary" : "text-accent-text")}>
                           {l === "qaf" ? "قَ" : "كَ"}
                         </span>
                       </div>
@@ -303,7 +424,7 @@ export default function LessonPage() {
                   </div>
                   <div className="space-y-4">
                     <div className="flex items-baseline gap-3">
-                      <span dir="rtl" lang="ar" className={cn("font-arabic text-6xl leading-none", letter === "qaf" ? "text-primary" : "text-accent")}>
+                      <span dir="rtl" lang="ar" className={cn("font-arabic text-6xl leading-none", letter === "qaf" ? "text-primary" : "text-accent-text")}>
                         {letter === "qaf" ? "ق" : "ك"}
                       </span>
                       <div>
@@ -343,7 +464,7 @@ export default function LessonPage() {
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                     {TAFKHIM_LEVELS.map((lvl) => (
                       <div key={lvl.ar} className="rounded-2xl bg-background border border-border/70 p-3 text-center">
-                        <span className="text-[11px] font-semibold text-accent">{isAr ? lvl.rankAr : lvl.rankEn}</span>
+                        <span className="text-[11px] font-semibold text-accent-text">{isAr ? lvl.rankAr : lvl.rankEn}</span>
                         <p dir="rtl" lang="ar" className="font-arabic text-2xl text-primary mt-1">{lvl.ar}</p>
                         <p className="text-xs font-medium mt-1">{isAr ? lvl.labelAr : lvl.labelEn}</p>
                       </div>
@@ -356,8 +477,8 @@ export default function LessonPage() {
 
           {/* Verified Scholarly Sources via Qaf */}
           <section className="rounded-[2rem] bg-card border border-border p-5 md:p-6">
-            <p className="text-xs text-accent font-semibold inline-flex items-center gap-1.5 mb-3">
-              <BookMarked className="h-3.5 w-3.5" />
+            <p className="text-xs text-accent-text font-semibold inline-flex items-center gap-1.5 mb-3">
+              <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
               {isAr ? "المصادر العلمية الموثّقة لهذه الوحدة عبر قاف (Qaf)" : "Verified Classical Sources for this Unit via Qaf"}
             </p>
             <div className={cn("grid gap-3", unit.citations.length > 1 ? "md:grid-cols-2" : "grid-cols-1")}>

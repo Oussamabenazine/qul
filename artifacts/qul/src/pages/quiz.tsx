@@ -237,7 +237,7 @@ export default function QuizPage() {
             <CheckCircle2 className="h-7 w-7" />
           </span>
           <div>
-            <p className="text-xs uppercase tracking-[0.18em] text-accent font-semibold">
+            <p className="text-xs uppercase tracking-[0.18em] text-accent-text font-semibold">
               {isAr ? "تقدّم جميل — ما شاء الله" : "Nice progress"}
             </p>
             <h2 className="font-display text-3xl mt-1">
@@ -282,7 +282,14 @@ export default function QuizPage() {
             <span>{isAr ? `السؤال ${idx + 1} من ${QUESTIONS.length}` : `Question ${idx + 1} of ${QUESTIONS.length}`}</span>
             <span className="font-medium text-primary">{isAr ? q.unitLabelAr : q.unitLabelEn}</span>
           </div>
-          <div className="flex gap-1.5">
+          <div
+            role="progressbar"
+            aria-valuenow={idx + 1}
+            aria-valuemin={1}
+            aria-valuemax={QUESTIONS.length}
+            aria-label={isAr ? "تقدّم الاختبار" : "Quiz progress"}
+            className="flex gap-1.5"
+          >
             {QUESTIONS.map((item, i) => (
               <span
                 key={item.id}
@@ -358,7 +365,7 @@ export default function QuizPage() {
                   data-testid="quiz-explanation"
                 >
                   <p className="text-sm font-semibold text-primary flex items-center gap-1.5">
-                    {isCorrect ? <CheckCircle2 className="h-4 w-4" /> : <HelpCircle className="h-4 w-4 text-accent" />}
+                    {isCorrect ? <CheckCircle2 className="h-4 w-4" /> : <HelpCircle className="h-4 w-4 text-accent-text" />}
                     {isCorrect
                       ? isAr ? "تقدّم جميل — أصبت الحكم بدقة." : "Nice progress — you spotted the rule cleanly."
                       : isAr ? "محاولة طيبة — إليك توضيح القاعدة بهدوء:" : "Good try — here’s how this rule works:"}

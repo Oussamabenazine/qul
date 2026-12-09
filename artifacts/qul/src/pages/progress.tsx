@@ -24,6 +24,7 @@ const DRILLS: [string, string, string][] = [
 
 function ItemRow({ it, isAr }: { it: PracticedItemSummary; isAr: boolean }) {
   const ratio = it.attemptsCount ? it.closeCount / it.attemptsCount : 0;
+  const pct = Math.round(ratio * 100);
   return (
     <div className="flex items-center gap-4 py-3" data-testid={`row-item-${it.itemKey}`}>
       <span dir="rtl" lang="ar" className="font-arabic text-3xl w-16 text-center text-primary">{it.arabicText}</span>
@@ -34,7 +35,14 @@ function ItemRow({ it, isAr }: { it: PracticedItemSummary; isAr: boolean }) {
             {isAr ? `${it.closeCount}/${it.attemptsCount} قريب` : `${it.closeCount}/${it.attemptsCount} close`}
           </span>
         </div>
-        <div className="h-1.5 rounded-full bg-muted mt-2 overflow-hidden">
+        <div
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={isAr ? `نسبة إتقان ${it.label}` : `${it.label} progress`}
+          className="h-1.5 rounded-full bg-muted mt-2 overflow-hidden"
+        >
           <motion.div
             className="h-full bg-primary rounded-full"
             initial={{ scaleX: 0 }}
@@ -124,22 +132,31 @@ export default function ProgressPage() {
 
       <section className="rounded-[2rem] bg-primary text-primary-foreground p-6 flex items-center gap-6 relative overflow-hidden">
         <div className="absolute inset-0 girih opacity-40" />
-        <svg viewBox="0 0 120 120" className="relative h-28 w-28 shrink-0 -rotate-90">
-          <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="8" />
-          <motion.circle
-            cx="60"
-            cy="60"
-            r="52"
-            fill="none"
-            stroke="hsl(var(--accent))"
-            strokeWidth="8"
-            strokeLinecap="round"
-            strokeDasharray={C}
-            initial={{ strokeDashoffset: C }}
-            animate={{ strokeDashoffset: C * (1 - pct / 100) }}
-            transition={{ duration: 1.1, ease: "easeOut" }}
-          />
-        </svg>
+        <div
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={isAr ? "نسبة إتمام الوحدة الأولى" : "Starter module completion"}
+          className="relative h-28 w-28 shrink-0"
+        >
+          <svg viewBox="0 0 120 120" className="h-28 w-28 -rotate-90" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="8" />
+            <motion.circle
+              cx="60"
+              cy="60"
+              r="52"
+              fill="none"
+              stroke="hsl(var(--accent))"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeDasharray={C}
+              initial={{ strokeDashoffset: C }}
+              animate={{ strokeDashoffset: C * (1 - pct / 100) }}
+              transition={{ duration: 1.1, ease: "easeOut" }}
+            />
+          </svg>
+        </div>
         <div className="relative">
           <p className="font-display text-4xl" data-testid="text-completion">{pct}%</p>
           <p className="text-sm text-primary-foreground/75">
@@ -154,7 +171,7 @@ export default function ProgressPage() {
       </section>
 
       <section className="rounded-3xl border border-accent/50 bg-accent/10 p-5">
-        <p className={cn("text-xs text-accent font-semibold", !isAr && "uppercase tracking-[0.18em]")}>
+        <p className={cn("text-xs text-accent-text font-semibold", !isAr && "uppercase tracking-[0.18em]")}>
           {isAr ? "الخطوة التالية بإذن الله" : "Next, insha'Allah"}
         </p>
         <div className="flex items-center justify-between gap-4 mt-2">

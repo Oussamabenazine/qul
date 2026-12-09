@@ -3,7 +3,74 @@ import { Mic, Square, Play, Pause, RotateCcw, MicOff } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLang } from "@/lib/i18n";
 
-type State = "idle" | "recording" | "ready" | "denied" | "unsupported";
+type ErrorKind = "denied" | "no-device" | "in-use" | "unsupported" | "error";
+type State = "idle" | "recording" | "ready" | ErrorKind;
+
+const MAX_RECORDING_SECONDS = 30;
+
+function classifyMicError(err: unknown): ErrorKind {
+  const name = err instanceof DOMException || (typeof err === "object" && err !== null && "name" in err)
+    ? String((err as { name?: unknown }).name)
+    : "";
+  if (name === "NotAllowedError" || name === "PermissionDeniedError" || name === "SecurityError") {
+    return "denied";
+  }
+  if (name === "NotFoundError" || name === "DevicesNotFoundError" || name === "OverconstrainedError") {
+    return "no-device";
+  }
+  if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError") {
+    return "in-use";
+  }
+  if (name === "NotSupportedError") {
+    return "unsupported";
+  }
+  return "error";
+}
+
+function getErrorCopy(kind: ErrorKind, isAr: boolean): { title: string; body: string; canRetry: boolean } {
+  switch (kind) {
+    case "denied":
+      return {
+        title: isAr ? "لم يُسمح بالوصول إلى الميكروفون" : "Microphone permission was blocked",
+        body: isAr
+          ? "افتح إعدادات الموقع في المتصفح واسمح بالوصول للميكروفون ثم حاول مجددًا. يمكنك دائمًا الاستماع والنطق بصوتك ثم تقييم نفسك."
+          : "Allow microphone access in your browser’s site settings, then try again. You can still listen, recite aloud, and rate yourself.",
+        canRetry: true,
+      };
+    case "no-device":
+      return {
+        title: isAr ? "لم يُعثَر على ميكروفون متصل" : "No microphone found on this device",
+        body: isAr
+          ? "تأكد من توصيل ميكروفون أو سماعة بميكروفون وتفعيله في إعدادات النظام، ثم جرّب مجددًا. يمكنك المتابعة بالنطق الذاتي والتقييم."
+          : "Connect or enable a microphone in your device settings, then try again. You can still recite aloud and rate yourself.",
+        canRetry: true,
+      };
+    case "in-use":
+      return {
+        title: isAr ? "الميكروفون قيد الاستخدام حاليًا" : "Microphone is busy in another app",
+        body: isAr
+          ? "أغلق أي تطبيق أو تبويب آخر يستخدم الميكروفون ثم حاول مجددًا."
+          : "Close any other app or browser tab using your microphone, then try again.",
+        canRetry: true,
+      };
+    case "unsupported":
+      return {
+        title: isAr ? "التسجيل الصوتي غير مدعوم في هذا المتصفح" : "Voice recording isn’t supported in this browser",
+        body: isAr
+          ? "جرّب متصفحًا حديثًا عبر اتصال آمن (HTTPS)، أو استمع للنموذج وانطق بصوتك وقيّم نفسك بهدوء."
+          : "Use a modern browser over HTTPS to record, or listen to the model, recite aloud, and rate yourself calmly.",
+        canRetry: false,
+      };
+    default:
+      return {
+        title: isAr ? "تعذّر بدء التسجيل الصوتي" : "Couldn’t start microphone recording",
+        body: isAr
+          ? "حدث خطأ غير متوقع أثناء تهيئة الميكروفون. أعد المحاولة، أو واصل النطق الذاتي والتقييم."
+          : "Something interrupted microphone setup. Try again, or continue by reciting aloud and rating yourself.",
+        canRetry: true,
+      };
+  }
+}
 
 export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorded?: (has: boolean) => void }) {
   const { lang } = useLang();
@@ -55,9 +122,19 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
       rec.start();
       setSeconds(0);
       setState("recording");
-      timerRef.current = window.setInterval(() => setSeconds((s) => { if (s >= 29) { rec.state !== "inactive" && rec.stop(); } return s + 1; }), 1000);
-    } catch {
-      setState("denied");
+      timerRef.current = window.setInterval(
+        () =>
+          setSeconds((s) => {
+            if (s >= MAX_RECORDING_SECONDS - 1) {
+              if (rec.state !== "inactive") rec.stop();
+            }
+            return Math.min(MAX_RECORDING_SECONDS, s + 1);
+          }),
+        1000,
+      );
+    } catch (err) {
+      cleanup();
+      setState(classifyMicError(err));
     }
   };
   const stop = () => { if (recRef.current && recRef.current.state !== "inactive") recRef.current.stop(); };
@@ -70,23 +147,26 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
     a.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   };
 
-  if (state === "denied" || state === "unsupported") {
+  if (state === "denied" || state === "no-device" || state === "in-use" || state === "unsupported" || state === "error") {
+    const copy = getErrorCopy(state, isAr);
     return (
-      <div data-testid="status-mic-unavailable" className="flex gap-3 items-start rounded-2xl border border-dashed border-border bg-muted/50 p-4">
-        <MicOff className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" />
+      <div
+        role="alert"
+        data-testid="status-mic-unavailable"
+        data-error-kind={state}
+        className="flex gap-3 items-start rounded-2xl border border-dashed border-border bg-muted/50 p-4"
+      >
+        <MicOff className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" aria-hidden="true" />
         <div className="text-sm">
-          <p className="font-medium">
-            {state === "denied"
-              ? isAr ? "لم يُسمح بالوصول إلى الميكروفون" : "Microphone access was not allowed"
-              : isAr ? "التسجيل الصوتي غير مدعوم في هذا المتصفح" : "Recording isn't available in this browser"}
-          </p>
-          <p className="text-muted-foreground mt-1">
-            {isAr
-              ? "يمكنك الاستماع والنطق بصوتك ثم تقييم نفسك بصدق. لتسجيل صوتك، اسمح بالوصول للميكروفون من إعدادات المتصفح."
-              : "You can still listen, recite aloud on your own, and rate yourself honestly. To record, allow microphone access in your browser settings and try again."}
-          </p>
-          {state === "denied" && (
-            <button onClick={() => setState("idle")} data-testid="button-retry-mic" className="mt-2 text-primary font-medium underline underline-offset-4">
+          <p className="font-medium">{copy.title}</p>
+          <p className="text-muted-foreground mt-1 leading-relaxed">{copy.body}</p>
+          {copy.canRetry && (
+            <button
+              type="button"
+              onClick={() => setState("idle")}
+              data-testid="button-retry-mic"
+              className="mt-2 inline-flex items-center min-h-11 px-1 text-primary font-medium underline underline-offset-4 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
               {isAr ? "المحاولة مجددًا" : "Try again"}
             </button>
           )}
@@ -103,7 +183,7 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
           onClick={state === "recording" ? stop : start}
           data-testid={state === "recording" ? "button-stop-recording" : "button-start-recording"}
           aria-label={state === "recording" ? (isAr ? "إيقاف التسجيل" : "Stop recording") : (isAr ? "بدء التسجيل" : "Start recording")}
-          className="relative grid place-items-center h-16 w-16 rounded-full bg-destructive text-destructive-foreground shrink-0 active:scale-95 transition"
+          className="relative grid place-items-center h-16 w-16 rounded-full bg-destructive text-destructive-foreground shrink-0 active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
         >
           {state === "recording" && [0, 1].map((i) => (
             <motion.span key={i} className="absolute inset-0 rounded-full border-2 border-destructive" initial={{ scale: 1, opacity: 0.7 }} animate={{ scale: 1.7, opacity: 0 }} transition={{ duration: 1.6, repeat: Infinity, delay: i * 0.8 }} />
@@ -114,10 +194,12 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
           <AnimatePresence mode="wait">
             {state === "recording" ? (
               <motion.div key="rec" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <p className="text-sm font-medium text-destructive" data-testid="status-recording">
-                  {isAr ? `جارٍ التسجيل · 0:${String(seconds).padStart(2, "0")}` : `Recording · 0:${String(seconds).padStart(2, "0")}`}
+                <p className="text-sm font-medium text-destructive" data-testid="status-recording" aria-live="polite">
+                  {isAr
+                    ? `جارٍ التسجيل · 0:${String(seconds).padStart(2, "0")} / 0:${MAX_RECORDING_SECONDS}`
+                    : `Recording · 0:${String(seconds).padStart(2, "0")} / 0:${MAX_RECORDING_SECONDS}`}
                 </p>
-                <div className="flex items-center gap-1 h-6 mt-1">
+                <div className="flex items-center gap-1 h-6 mt-1" aria-hidden="true">
                   {Array.from({ length: 18 }).map((_, i) => (
                     <motion.span key={i} className="w-1 rounded-full bg-destructive/70 h-full origin-center" animate={{ scaleY: [0.2, 0.5 + ((i * 37) % 50) / 100, 0.2] }} transition={{ duration: 0.7 + (i % 4) * 0.15, repeat: Infinity, delay: i * 0.05 }} />
                   ))}
@@ -125,11 +207,21 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
               </motion.div>
             ) : state === "ready" ? (
               <motion.div key="ready" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap items-center gap-2">
-                <button onClick={play} data-testid="button-play-recording" className="flex items-center gap-2 rounded-full bg-secondary px-4 min-h-11 text-sm font-medium border border-border">
+                <button
+                  type="button"
+                  onClick={play}
+                  data-testid="button-play-recording"
+                  className="flex items-center gap-2 rounded-full bg-secondary px-4 min-h-11 text-sm font-medium border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
                   {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 rtl:rotate-180" />}
                   {isAr ? "استمع لتسجيلك" : "Your recording"}
                 </button>
-                <button onClick={start} data-testid="button-rerecord" className="flex items-center gap-1.5 px-3 min-h-11 text-sm text-muted-foreground">
+                <button
+                  type="button"
+                  onClick={start}
+                  data-testid="button-rerecord"
+                  className="flex items-center gap-1.5 px-3 min-h-11 text-sm text-muted-foreground rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
                   <RotateCcw className="h-4 w-4" />
                   {isAr ? "أعد التسجيل" : "Again"}
                 </button>
@@ -137,8 +229,10 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
             ) : (
               <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <p className="text-sm font-medium">{isAr ? "سجّل نطقك الآن" : "Record your recitation"}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {isAr ? "اضغط، انطق بهدوء، ثم اضغط مجددًا للإيقاف. يبقى التسجيل على جهازك فقط." : "Tap, recite once, tap again to stop. Stays on your device."}
+                <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                  {isAr
+                    ? "اضغط للبدء (حتى ٣٠ ثانية)، انطق بهدوء، ثم اضغط مجددًا للإيقاف. يبقى التسجيل على جهازك فقط."
+                    : "Tap to start (up to 30 seconds), recite once, then tap again to stop. Stays on your device."}
                 </p>
               </motion.div>
             )}

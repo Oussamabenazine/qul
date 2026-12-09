@@ -72,7 +72,7 @@ export function ArabicTerm({
         className={cn(
           "inline-flex items-baseline font-arabic font-bold px-1.5 py-0.5 rounded-md mx-0.5",
           inverted
-            ? "bg-primary-foreground/15 text-accent"
+            ? "bg-primary-foreground/15 text-accent-on-dark"
             : "bg-primary/10 text-primary",
           className,
         )}

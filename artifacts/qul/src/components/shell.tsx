@@ -19,16 +19,20 @@ export function Shell({ children }: { children: ReactNode }) {
   const isAr = lang === "ar";
 
   return (
-    <div dir={isAr ? "rtl" : "ltr"} className={cn("min-h-[100dvh] flex flex-col", isAr && "font-sans")}>
+    <div dir={isAr ? "rtl" : "ltr"} lang={lang} className={cn("min-h-[100dvh] flex flex-col", isAr && "font-sans")}>
       <header className="sticky top-0 z-30 backdrop-blur-md bg-background/85 border-b border-border/60">
         <div className="mx-auto max-w-3xl px-5 h-16 flex items-center justify-between gap-3">
-          <Link href="/" data-testid="link-logo" className="flex items-baseline gap-2 shrink-0">
+          <Link
+            href="/"
+            data-testid="link-logo"
+            className="flex items-baseline gap-2 shrink-0 min-h-11 py-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
             <span className="font-arabic text-3xl text-primary leading-none">قُلْ</span>
             {!isAr && <span className="font-display text-lg tracking-tight">Qul</span>}
           </Link>
 
           <div className="flex items-center gap-2">
-            <nav className="hidden md:flex gap-1">
+            <nav aria-label={isAr ? "التنقل الرئيسي" : "Main navigation"} className="hidden md:flex gap-1">
               {NAV.map((n) => {
                 const active = n.href === "/" ? loc === "/" : loc.startsWith(n.href);
                 const label = isAr ? n.ar : n.en;
@@ -36,9 +40,10 @@ export function Shell({ children }: { children: ReactNode }) {
                   <Link
                     key={n.href}
                     href={n.href}
+                    aria-current={active ? "page" : undefined}
                     data-testid={`link-nav-${n.key}`}
                     className={cn(
-                      "relative px-4 py-2 text-sm rounded-full transition-colors",
+                      "relative px-4 min-h-11 inline-flex items-center text-sm rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                       active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
@@ -67,11 +72,11 @@ export function Shell({ children }: { children: ReactNode }) {
                 data-testid="button-lang-ar"
                 aria-pressed={isAr}
                 className={cn(
-                  "px-2.5 min-h-8 rounded-full text-xs font-semibold transition inline-flex items-center gap-1",
+                  "px-3 min-h-11 sm:min-h-9 rounded-full text-xs font-semibold transition inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                   isAr ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Languages className="h-3 w-3 opacity-80" />
+                <Languages className="h-3 w-3 opacity-80" aria-hidden="true" />
                 <span className="font-arabic text-sm leading-none">العربية</span>
               </button>
               <button
@@ -80,7 +85,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 data-testid="button-lang-en"
                 aria-pressed={!isAr}
                 className={cn(
-                  "px-2.5 min-h-8 rounded-full text-xs font-semibold transition",
+                  "px-3 min-h-11 sm:min-h-9 rounded-full text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                   !isAr ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -100,7 +105,10 @@ export function Shell({ children }: { children: ReactNode }) {
         </footer>
       </main>
 
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur border-t border-border pb-[env(safe-area-inset-bottom)]">
+      <nav
+        aria-label={isAr ? "التنقل السفلي" : "Bottom navigation"}
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur border-t border-border pb-[env(safe-area-inset-bottom)]"
+      >
         <div className="grid grid-cols-5">
           {NAV.map((n) => {
             const active = n.href === "/" ? loc === "/" : loc.startsWith(n.href);
@@ -110,13 +118,14 @@ export function Shell({ children }: { children: ReactNode }) {
               <Link
                 key={n.href}
                 href={n.href}
+                aria-current={active ? "page" : undefined}
                 data-testid={`link-tab-${n.key}`}
                 className={cn(
-                  "flex flex-col items-center gap-1 py-3 text-[11px] font-medium transition-colors",
+                  "flex flex-col items-center justify-center gap-1 min-h-14 py-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
               >
-                <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.8} />
+                <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.8} aria-hidden="true" />
                 {label}
                 {active && <motion.span layoutId="tabdot" className="h-1 w-1 rounded-full bg-accent" />}
               </Link>
@@ -142,7 +151,7 @@ export function PageTitle({
   const { isRtl } = useLang();
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mb-8">
-      <p className={cn("text-xs text-accent font-semibold", !isRtl && "uppercase tracking-[0.2em]")}>{eyebrow}</p>
+      <p className={cn("text-xs text-accent-text font-semibold", !isRtl && "uppercase tracking-[0.2em]")}>{eyebrow}</p>
       <div className="flex items-end justify-between gap-4 mt-2">
         <h1 className="font-display text-3xl md:text-4xl leading-tight">{title}</h1>
         {arabic && !isRtl && (
