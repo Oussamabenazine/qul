@@ -11,13 +11,13 @@ const branches = [
     y: 165,
     w: 300,
     h: 110,
-    title: "Etymology & Meaning",
-    lead: "قُلْ — Say / Speak",
+    title: "الاسم والمعنى",
+    lead: "قُلْ — انطق / اقرأ",
     leaves: [
-      { x: 55, y: 132, w: 280, text: "Voice as devotion" },
-      { x: 55, y: 188, w: 280, text: "Breath before letter" },
-      { x: 55, y: 244, w: 280, text: "Oral transmission (Isnad)" },
-      { x: 55, y: 300, w: 280, text: "Practice companion, not Arabic textbook" },
+      { x: 55, y: 132, w: 280, text: "الصوت عبادة وتدبّر" },
+      { x: 55, y: 188, w: 280, text: "النَّفَس قبل الحرف" },
+      { x: 55, y: 244, w: 280, text: "التلقّي والمشافهة والسَّنَد" },
+      { x: 55, y: 300, w: 280, text: "رفيق لتعلّم التلاوة، لا كتاب لتعلّم العربية" },
     ],
   },
   {
@@ -29,12 +29,12 @@ const branches = [
     y: 371,
     w: 315,
     h: 126,
-    title: "Learner & Emotional Arc",
-    lead: "From Hesitation to Quiet Mastery",
+    title: "المتعلّم ورحلته",
+    lead: "من التردّد إلى الطمأنينة والإتقان",
     leaves: [
-      { x: 55, y: 369, w: 260, text: "Fear of mispronouncing → Safe private sanctuary" },
-      { x: 55, y: 425, w: 260, text: "One sound a day · 3-min ritual" },
-      { x: 55, y: 481, w: 260, text: "Lifelong connection with the Quran" },
+      { x: 55, y: 369, w: 260, text: "الخوف من الخطأ ← مساحة خاصة آمنة" },
+      { x: 55, y: 425, w: 260, text: "تدريب قصير، متدرّج وقابل للاستمرار" },
+      { x: 55, y: 481, w: 260, text: "صلة حيّة ودائمة بالقرآن الكريم" },
     ],
   },
   {
@@ -46,12 +46,12 @@ const branches = [
     y: 603,
     w: 300,
     h: 126,
-    title: "The Craft of Recitation",
-    lead: "Tajweed & Vocal Mastery",
+    title: "فنّ التلاوة",
+    lead: "أحكام التجويد وإتقان الأداء",
     leaves: [
-      { x: 55, y: 588, w: 280, text: "Makharij, sifat & giving every letter its right" },
-      { x: 55, y: 644, w: 280, text: "Listen → Slow 0.5× → Speak → Reflect" },
-      { x: 55, y: 700, w: 280, text: "Gentle 2D visual clarity (1st starter lesson: Tafkhim/Tarqiq)" },
+      { x: 55, y: 588, w: 280, text: "المخارج والصفات وإعطاء كل حرف حقّه" },
+      { x: 55, y: 644, w: 280, text: "استمع ← تأنَّ ← تدرّب ← راجع أداءك" },
+      { x: 55, y: 690, w: 280, text: "منهج حفص كامل؛ والحروف المتقاربة طبقة تدريب إضافية" },
     ],
   },
   {
@@ -63,12 +63,12 @@ const branches = [
     y: 165,
     w: 300,
     h: 110,
-    title: "Personality & Voice",
-    lead: "Warm, Grounded, Non-Judgmental",
+    title: "الشخصية ونبرة الخطاب",
+    lead: "هادئة، رحيمة، واضحة وغير حُكمية",
     leaves: [
-      { x: 1265, y: 132, w: 280, text: "“Let’s practice” · “Try again slowly”" },
-      { x: 1265, y: 188, w: 280, text: "“You are building control”" },
-      { x: 1265, y: 244, w: 280, text: "No streaks, points, shame, or cliché arabesque" },
+      { x: 1265, y: 132, w: 280, text: "«لنتدرّب بهدوء» · «جرّب مرة أخرى بتأنٍّ»" },
+      { x: 1265, y: 188, w: 280, text: "«أنت تبني إتقانك خطوةً خطوة»" },
+      { x: 1265, y: 244, w: 280, text: "لا لوم ولا نقاط ولا زينة إسلامية نمطية" },
     ],
   },
   {
@@ -80,12 +80,12 @@ const branches = [
     y: 371,
     w: 315,
     h: 126,
-    title: "Sensory & Cultural Territory",
-    lead: "Modern Islamic Minimalism",
+    title: "المجال الرقمي والثقافي",
+    lead: "منتج تعليمي قرآني، لا زخرفة إسلامية",
     leaves: [
-      { x: 1288, y: 369, w: 260, text: "Acoustic: concentric ripples & stillness" },
-      { x: 1288, y: 425, w: 260, text: "Material: cotton rag, reed nib, raw stone, brass" },
-      { x: 1288, y: 481, w: 260, text: "Light: Fajr dawn & quiet courtyard shadow" },
+      { x: 1288, y: 369, w: 260, text: "شاشات واضحة للمصحف والصوت والتعلّم" },
+      { x: 1288, y: 425, w: 260, text: "تجربة موبايل أولًا، عربية وإنجليزية" },
+      { x: 1288, y: 481, w: 260, text: "الزخرفة تخدم الفهم؛ لا تنافسه" },
     ],
   },
   {
@@ -97,38 +97,38 @@ const branches = [
     y: 603,
     w: 300,
     h: 126,
-    title: "Identity Seeds Next",
-    lead: "Visual System Exploration",
+    title: "عناصر الهوية الرقمية",
+    lead: "علامة · خطوط · أيقونات · واجهات",
     leaves: [
-      { x: 1265, y: 588, w: 280, text: "Logo mark: calligraphic قُلْ & breath-arc" },
-      { x: 1265, y: 644, w: 280, text: "Typography: Quranic Naskh + modern sans" },
-      { x: 1265, y: 700, w: 280, text: "Custom icons & 2D anatomical line illustrations" },
+      { x: 1265, y: 588, w: 280, text: "علامة عربية مقروءة وتعمل بأحجام صغيرة" },
+      { x: 1265, y: 644, w: 280, text: "خط قرآن واضح + خط واجهة متين بالعربية واللاتينية" },
+      { x: 1265, y: 690, w: 280, text: "أيقونات وظيفية ورسوم تعليمية دقيقة" },
     ],
   },
 ];
 
 const keywordGroups = [
   {
-    title: "Soul & Emotion",
-    words: ["Sanctuary", "Devotion", "Unhurried", "Dignity", "Confidence"],
+    title: "الرسالة والشعور",
+    words: ["صلة بالقرآن", "ثقة", "طمأنينة", "إتقان", "مرافقة"],
   },
   {
-    title: "Sound & Craft",
-    words: ["Breath", "Resonance", "Articulation", "Cadence", "Oral Heritage"],
+    title: "طريقة التعلّم",
+    words: ["استماع واعٍ", "تكرار هادف", "تدرّج", "تغذية راجعة رحيمة", "تلقٍّ ومشافهة"],
   },
   {
-    title: "Material & Light",
-    words: ["Fajr Light", "Raw Plaster", "Ink & Cotton", "Still Water", "Warm Brass"],
+    title: "جودة المنتج الرقمي",
+    words: ["وضوح", "تركيز", "سهولة وصول", "خصوصية الصوت", "تقدّم ذو معنى"],
   },
   {
-    title: "Form & Typography",
-    words: ["Qalam Stroke", "Concentric Arc", "Generous Margin", "Tactile Minimal", "Clear Legibility"],
+    title: "لغة الهوية والواجهة",
+    words: ["مقروئية عربية", "علامة قابلة للتصغير", "أيقونات وظيفية", "رسم تعليمي", "اتساق بصري"],
   },
 ];
 
 export function BrandStrategyMindMap() {
   return (
-    <main className="qul-board" aria-label="Qul brand strategy mind map">
+    <main className="qul-board" dir="rtl" lang="ar" aria-label="خريطة استراتيجية علامة قُلْ التجارية">
       <style>{`
         .qul-board {
           --paper: #fbfbf9;
@@ -141,10 +141,11 @@ export function BrandStrategyMindMap() {
           height: 1050px;
           overflow: hidden;
           color: var(--ink);
+           direction: rtl;
           background-color: var(--paper);
           background-image: radial-gradient(#d8d9d3 0.65px, transparent 0.65px);
           background-size: 18px 18px;
-          font-family: 'Plus Jakarta Sans', sans-serif;
+           font-family: 'Amiri', serif;
           box-sizing: border-box;
         }
         .qul-board *, .qul-board *::before, .qul-board *::after { box-sizing: border-box; }
@@ -165,22 +166,21 @@ export function BrandStrategyMindMap() {
           align-items: center;
           gap: 30px;
           background: rgba(251,251,249,.77);
+           direction: rtl;
         }
         .q-header-item { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
         .q-header-item:nth-child(2) { text-align: center; }
-        .q-header-item:nth-child(3) { text-align: right; }
+         .q-header-item:nth-child(3) { text-align: left; }
         .q-overline {
           color: #787a77;
-          font: 500 9px/1.25 'JetBrains Mono', monospace;
-          letter-spacing: .12em;
-          text-transform: uppercase;
+           font: 400 13px/1.25 'Amiri', serif;
+           letter-spacing: 0;
         }
         .q-header-title {
-          font-size: 11px;
+           font-size: 16px;
           font-weight: 700;
-          letter-spacing: .105em;
+           letter-spacing: 0;
           line-height: 1.35;
-          text-transform: uppercase;
         }
         .q-map {
           position: relative;
@@ -200,7 +200,7 @@ export function BrandStrategyMindMap() {
           z-index: 2;
         }
         .q-primary {
-          padding: 15px 17px 13px 20px;
+           padding: 15px 20px 13px 17px;
           background: rgba(251,251,249,.9);
           border: 1px solid #d6d7d1;
           box-shadow: 0 3px 9px rgba(34,36,32,.035);
@@ -210,7 +210,7 @@ export function BrandStrategyMindMap() {
           position: absolute;
           top: 12px;
           bottom: 12px;
-          left: 0;
+           right: 0;
           width: 2px;
           background: var(--branch);
         }
@@ -220,29 +220,28 @@ export function BrandStrategyMindMap() {
           gap: 8px;
           margin-bottom: 11px;
           color: #747672;
-          font: 500 9px/1 'JetBrains Mono', monospace;
-          letter-spacing: .07em;
-          text-transform: uppercase;
+           font: 400 12px/1.2 'Amiri', serif;
+           letter-spacing: 0;
         }
-        .q-primary-index { color: var(--branch); font-size: 10px; }
-        .q-primary-title { font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+         .q-primary-index { color: var(--branch); font: 12px/1 'JetBrains Mono', monospace; direction: ltr; }
+         .q-primary-title { font-size: 14px; font-weight: 700; letter-spacing: 0; }
         .q-primary-lead {
-          font-family: 'Instrument Serif', serif;
-          font-size: 22px;
-          line-height: 1.03;
-          letter-spacing: -.025em;
+           font-family: 'Amiri', serif;
+           font-size: 23px;
+           line-height: 1.15;
+           letter-spacing: 0;
         }
         .q-leaf {
           min-height: 39px;
-          padding: 8px 11px 8px 14px;
+           padding: 8px 14px 8px 11px;
           display: flex;
           align-items: center;
           background: rgba(251,251,249,.79);
-          border-left: 1px solid var(--branch);
+           border-right: 1px solid var(--branch);
           color: #343532;
-          font-size: 10px;
-          line-height: 1.35;
-          letter-spacing: .002em;
+           font-size: 14px;
+           line-height: 1.3;
+           letter-spacing: 0;
         }
         .q-hub {
           left: 700px;
@@ -276,19 +275,19 @@ export function BrandStrategyMindMap() {
           margin-top: 4px;
           font: 500 10px/1 'JetBrains Mono', monospace;
           letter-spacing: .26em;
+           direction: ltr;
         }
         .q-hub-promise {
           margin-top: 10px;
           color: #666862;
-          font: italic 16px/1 'Instrument Serif', serif;
+           font: 400 19px/1 'Amiri', serif;
         }
         .q-hub-caption {
           position: absolute;
           bottom: -24px;
           color: #858781;
-          font: 8px/1 'JetBrains Mono', monospace;
-          letter-spacing: .13em;
-          text-transform: uppercase;
+           font: 400 11px/1 'Amiri', serif;
+           letter-spacing: 0;
           white-space: nowrap;
         }
         .q-keywords {
@@ -305,21 +304,20 @@ export function BrandStrategyMindMap() {
           margin-bottom: 17px;
         }
         .q-keyword-title {
-          font-size: 10px;
+           font-size: 17px;
           line-height: 1.2;
           font-weight: 700;
-          letter-spacing: .12em;
+           letter-spacing: 0;
         }
         .q-keyword-context {
           color: #858781;
-          font: 9px/1.2 'JetBrains Mono', monospace;
-          letter-spacing: .08em;
-          text-transform: uppercase;
+           font: 400 12px/1.2 'Amiri', serif;
+           letter-spacing: 0;
         }
         .q-keyword-groups {
           display: grid;
           grid-template-columns: repeat(4, 1fr);
-          gap: 36px;
+           gap: 28px;
         }
         .q-keyword-group {
           padding-top: 10px;
@@ -328,9 +326,8 @@ export function BrandStrategyMindMap() {
         .q-keyword-group-title {
           margin-bottom: 9px;
           color: #71736f;
-          font: 500 9px/1 'JetBrains Mono', monospace;
-          letter-spacing: .09em;
-          text-transform: uppercase;
+           font: 400 13px/1 'Amiri', serif;
+           letter-spacing: 0;
         }
         .q-keyword-list {
           display: grid;
@@ -343,7 +340,7 @@ export function BrandStrategyMindMap() {
           gap: 8px;
           align-items: baseline;
           min-width: 0;
-          font-size: 10px;
+           font-size: 13px;
           line-height: 1.2;
           white-space: nowrap;
         }
@@ -351,6 +348,7 @@ export function BrandStrategyMindMap() {
           color: #999b95;
           font: 9px/1 'JetBrains Mono', monospace;
           font-variant-numeric: tabular-nums;
+           direction: ltr;
         }
         @media (max-width: 767px) {
           .qul-board { transform-origin: top left; }
@@ -359,18 +357,18 @@ export function BrandStrategyMindMap() {
 
       <header className="q-header">
         <div className="q-header-item">
-          <span className="q-overline">Stage 01 · Brand Strategy Mind Map & Keyword Extraction</span>
+          <span className="q-overline">المرحلة الأولى · خريطة استراتيجية العلامة واستخراج الكلمات</span>
         </div>
         <div className="q-header-item">
-          <span className="q-overline">Qul (قُلْ) — Quran Pronunciation & Tajweed Companion</span>
-          <span className="q-header-title">An open field of meaning, learning & sound</span>
+          <span className="q-overline">قُلْ — رفيق رقمي لإتقان تلاوة القرآن وأحكام التجويد</span>
+          <span className="q-header-title">منهج شامل للتلاوة؛ لا درس واحد ولا هوية زخرفية جاهزة</span>
         </div>
         <div className="q-header-item">
-          <span className="q-overline">Unbiased exploration before moodboards</span>
+          <span className="q-overline">مسودة للمراجعة · لا ألوان ولا اتجاه بصري معتمد بعد</span>
         </div>
       </header>
 
-      <section className="q-map" aria-label="Six strategy branches radiating from the Qul brand idea">
+        <section className="q-map" aria-label="ستة فروع لاستراتيجية علامة قُلْ">
         <svg className="q-wiring" viewBox="0 0 1600 732" aria-hidden="true">
           <defs>
             {branches.map((branch) => (
@@ -462,15 +460,15 @@ export function BrandStrategyMindMap() {
         <div className="q-hub">
           <span className="q-hub-arabic">قُلْ</span>
           <span className="q-hub-latin">QUL</span>
-          <span className="q-hub-promise">Recite with confidence.</span>
-          <span className="q-hub-caption">The center of the practice</span>
+          <span className="q-hub-promise">اقرأ بثقة وطمأنينة</span>
+          <span className="q-hub-caption">جوهر التجربة</span>
         </div>
       </section>
 
-      <section className="q-keywords" aria-label="Twenty selected brand and visual keywords">
+      <section className="q-keywords" aria-label="عشرون كلمة مفتاحية مقترحة للمراجعة">
         <div className="q-keyword-heading">
-          <h2 className="q-keyword-title">20 Selected Brand & Visual Keywords</h2>
-          <span className="q-keyword-context">For web moodboard hunting · Pinterest · Behance · Cosmos</span>
+          <h2 className="q-keyword-title">٢٠ كلمة مفتاحية — مسودة للنقاش والتعديل</h2>
+          <span className="q-keyword-context">من استراتيجية المنتج إلى البحث عن الهوية الرقمية</span>
         </div>
         <div className="q-keyword-groups">
           {keywordGroups.map((group, groupIndex) => (
