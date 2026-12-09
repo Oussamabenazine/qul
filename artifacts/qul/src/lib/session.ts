@@ -14,4 +14,4 @@ export function getSessionId(): string {
     return "anonymous-session";
   }
 }
-export const audioUrl = (file: string) => `${import.meta.env.BASE_URL}audio/${file}`;
+export const audioUrl = (file: string) => `${import.meta.env.BASE_URL}audio/${file}?v=male2`;

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RotateCcw } from "lucide-react";
 import type { Letter } from "@/components/articulation";
+import { useLang } from "@/lib/i18n";
 
 function buildTongueGeometry(heavyFactor: number) {
   // Smooth anatomical 3D tongue built via extruded sagittal profile + sculpted rounded cross-section
@@ -51,6 +52,8 @@ function buildTongueGeometry(heavyFactor: number) {
 }
 
 export function Articulation3D({ letter }: { letter: Letter }) {
+  const { lang } = useLang();
+  const isAr = lang === "ar";
   const containerRef = useRef<HTMLDivElement>(null);
   const targetHeavyRef = useRef(letter === "qaf" ? 1 : 0);
   const resetViewRef = useRef<() => void>(() => {});
@@ -373,7 +376,9 @@ export function Articulation3D({ letter }: { letter: Letter }) {
   if (webglError) {
     return (
       <div className="h-[290px] flex items-center justify-center text-center p-6 text-sm text-muted-foreground">
-        3D preview requires WebGL on this device. Switch to the 2D diagram above to view the articulation guide.
+        {isAr
+          ? "يتطلّب العرض ثلاثي الأبعاد دعم WebGL على هذا الجهاز. يمكنك استخدام الرسم التوضيحي ثنائي الأبعاد."
+          : "3D preview requires WebGL on this device. Switch to the 2D Guide above to view the articulation diagram."}
       </div>
     );
   }
@@ -383,7 +388,7 @@ export function Articulation3D({ letter }: { letter: Letter }) {
       <div ref={containerRef} className="w-full h-[290px] rounded-xl overflow-hidden" />
       <div className="absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none">
         <span className="rounded-full bg-background/85 backdrop-blur px-2.5 py-1 text-[11px] text-muted-foreground border border-border/60">
-          Drag to rotate 3D cutaway
+          {isAr ? "اسحب لتدوير النموذج ثلاثي الأبعاد" : "Drag to rotate 3D cutaway"}
         </span>
         <button
           type="button"
@@ -391,18 +396,18 @@ export function Articulation3D({ letter }: { letter: Letter }) {
           data-testid="button-reset-3d-view"
           className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-background/85 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-foreground border border-border/60 hover:bg-background transition"
         >
-          <RotateCcw className="h-3 w-3" /> Reset
+          <RotateCcw className="h-3 w-3" /> {isAr ? "إعادة" : "Reset"}
         </button>
       </div>
-      <div className="mt-2 flex flex-wrap gap-2 px-1 text-[11px] text-muted-foreground">
+      <div className="mt-2 flex flex-wrap gap-3 px-1 text-[11px] text-muted-foreground justify-center">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#2b3e54]" /> Hard palate
+          <span className="h-2 w-2 rounded-full bg-[#2b3e54]" /> {isAr ? "الحَنَك العَظْمِي" : "Hard palate"}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#c86452]" /> Soft palate & uvula
+          <span className="h-2 w-2 rounded-full bg-[#c86452]" /> {isAr ? "الحَنَك اللَّحْمِي واللَّهَاة" : "Soft palate & uvula"}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#e69528]" /> Makhraj contact
+          <span className="h-2 w-2 rounded-full bg-[#e69528]" /> {isAr ? "نُقْطَة المَخْرَج" : "Makhraj contact"}
         </span>
       </div>
     </div>

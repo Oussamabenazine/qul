@@ -8,6 +8,7 @@ import NotFound from '@/pages/not-found';
 import HomePage from '@/pages/home';
 import LessonPage from '@/pages/lesson';
 import PracticePage from '@/pages/practice';
+import QuizPage from '@/pages/quiz';
 import ProgressPage from '@/pages/progress';
 import { Shell } from '@/components/shell';
 import {
@@ -26,6 +27,7 @@ function Router() {
         <Route path="/" component={HomePage} />
         <Route path="/lesson" component={LessonPage} />
         <Route path="/practice" component={PracticePage} />
+        <Route path="/quiz" component={QuizPage} />
         <Route path="/progress" component={ProgressPage} />
         <Route component={NotFound} />
       </Switch>

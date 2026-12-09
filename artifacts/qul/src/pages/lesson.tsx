@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Check, BookMarked, ExternalLink, Columns2, Square, Mic, Sparkles } from "lucide-react";
+import { ArrowRight, Check, BookMarked, ExternalLink, Columns2, Square, Mic, Sparkles, Box } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCompleteLesson, getGetProgressQueryKey } from "@workspace/api-client-react";
 import { PageTitle } from "@/components/shell";
 import { ArticulationGuide, type Letter } from "@/components/articulation";
+import { Articulation3D } from "@/components/articulation-3d";
 import { AudioButton } from "@/components/audio-button";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import { useSessionId } from "@/hooks/use-session";
@@ -41,7 +42,7 @@ export default function LessonPage() {
   }, [unitParam]);
 
   const [letter, setLetter] = useState<Letter>("qaf");
-  const [compareMode, setCompareMode] = useState(false);
+  const [viewMode, setViewMode] = useState<"2d" | "compare" | "3d">("2d");
   const sessionId = useSessionId();
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -195,34 +196,48 @@ export default function LessonPage() {
                     <button
                       type="button"
                       role="tab"
-                      aria-selected={!compareMode}
-                      onClick={() => setCompareMode(false)}
+                      aria-selected={viewMode === "2d"}
+                      onClick={() => setViewMode("2d")}
                       data-testid="button-view-single"
                       className={cn(
                         "px-3 min-h-9 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition",
-                        !compareMode ? "bg-background text-foreground shadow-xs" : "text-muted-foreground",
+                        viewMode === "2d" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground",
                       )}
                     >
                       <Square className="h-3.5 w-3.5" />
-                      {isAr ? "حرف واحد" : "Single"}
+                      {isAr ? "رسم 2D" : "2D Guide"}
                     </button>
                     <button
                       type="button"
                       role="tab"
-                      aria-selected={compareMode}
-                      onClick={() => setCompareMode(true)}
+                      aria-selected={viewMode === "compare"}
+                      onClick={() => setViewMode("compare")}
                       data-testid="button-view-compare"
                       className={cn(
                         "px-3 min-h-9 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition",
-                        compareMode ? "bg-background text-foreground shadow-xs" : "text-muted-foreground",
+                        viewMode === "compare" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground",
                       )}
                     >
                       <Columns2 className="h-3.5 w-3.5" />
                       {isAr ? "مقارنة ق / ك" : "Compare ق / ك"}
                     </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={viewMode === "3d"}
+                      onClick={() => setViewMode("3d")}
+                      data-testid="button-view-3d"
+                      className={cn(
+                        "px-3 min-h-9 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition",
+                        viewMode === "3d" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground",
+                      )}
+                    >
+                      <Box className="h-3.5 w-3.5" />
+                      {isAr ? "نموذج 3D" : "3D Model"}
+                    </button>
                   </div>
 
-                  {!compareMode && (
+                  {viewMode !== "compare" && (
                     <div role="tablist" aria-label={isAr ? "اختر الحرف" : "Select letter"} className="relative flex rounded-full bg-muted p-1">
                       {(["qaf", "kaf"] as Letter[]).map((l) => (
                         <button
@@ -256,7 +271,7 @@ export default function LessonPage() {
                 </div>
               </div>
 
-              {compareMode ? (
+              {viewMode === "compare" ? (
                 <div className="grid md:grid-cols-2 gap-4">
                   {(["qaf", "kaf"] as Letter[]).map((l) => (
                     <div key={l} className="rounded-2xl bg-background border border-border/70 p-3.5 space-y-3">
@@ -284,7 +299,7 @@ export default function LessonPage() {
               ) : (
                 <div className="grid md:grid-cols-[1.25fr_1fr] gap-6 items-center">
                   <div className="rounded-2xl bg-background border border-border/60 p-3.5">
-                    <ArticulationGuide letter={letter} />
+                    {viewMode === "3d" ? <Articulation3D letter={letter} /> : <ArticulationGuide letter={letter} />}
                   </div>
                   <div className="space-y-4">
                     <div className="flex items-baseline gap-3">

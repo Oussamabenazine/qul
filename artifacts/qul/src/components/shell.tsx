@@ -1,6 +1,6 @@
 import { type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, Home, Mic, LineChart, Languages } from "lucide-react";
+import { BookOpen, Home, Mic, LineChart, Languages, ClipboardCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { useLang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,7 @@ const NAV = [
   { href: "/", key: "home", en: "Home", ar: "الرئيسية", icon: Home },
   { href: "/lesson", key: "lesson", en: "Lesson", ar: "الدرس", icon: BookOpen },
   { href: "/practice", key: "practice", en: "Practice", ar: "التدريب", icon: Mic },
+  { href: "/quiz", key: "quiz", en: "Quiz", ar: "الاختبار", icon: ClipboardCheck },
   { href: "/progress", key: "progress", en: "Progress", ar: "التقدّم", icon: LineChart },
 ];
 
@@ -100,7 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </main>
 
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur border-t border-border pb-[env(safe-area-inset-bottom)]">
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           {NAV.map((n) => {
             const active = n.href === "/" ? loc === "/" : loc.startsWith(n.href);
             const Icon = n.icon;
