@@ -6,5 +6,6 @@ export const modules: ModuleMap = {
   "./components/mockups/qul-brand/SanctuaryNight.tsx": () => import("../components/mockups/qul-brand/SanctuaryNight.tsx"),
   "./components/mockups/qul-moodboards/DawnOnLimestone.tsx": () => import("../components/mockups/qul-moodboards/DawnOnLimestone.tsx"),
   "./components/mockups/qul-moodboards/StillWaterResonance.tsx": () => import("../components/mockups/qul-moodboards/StillWaterResonance.tsx"),
-  "./components/mockups/qul-moodboards/TheQuietMushaf.tsx": () => import("../components/mockups/qul-moodboards/TheQuietMushaf.tsx")
+  "./components/mockups/qul-moodboards/TheQuietMushaf.tsx": () => import("../components/mockups/qul-moodboards/TheQuietMushaf.tsx"),
+  "./components/mockups/qul-strategy/BrandStrategyMindMap.tsx": () => import("../components/mockups/qul-strategy/BrandStrategyMindMap.tsx")
 };
