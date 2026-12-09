@@ -1,6 +1,6 @@
 import "./audio-identity.css";
 
-const chapters = [
+export const chapters = [
   "Makharij", "Sifat", "Nun Sakinah", "Mim Sakinah", "Ghunnah",
   "Al-Mudud", "Tafkhim & Tarqiq", "Al-Qalqalah", "Al-Waqf & Ibtida’",
 ];
@@ -15,7 +15,7 @@ function MarkGlyph({ mode = "q" }: { mode?: "q" | "arabic" | "path" }) {
   return <span className="ai-mark ai-mark-q" aria-label="QUL"><b>Q</b><i /><i /></span>;
 }
 
-function ResonanceIllustration() {
+export function ResonanceIllustration() {
   return (
     <svg className="ai-resonance" viewBox="0 0 430 185" role="img" aria-label="Listen, notice, practice, and continue through a Tajweed chapter">
       <path d="M64 96 C110 96 106 54 158 54 S204 135 254 135 S310 80 366 80" fill="none" stroke="#4B8B7A" strokeWidth="3" strokeLinecap="round" strokeDasharray="3 8" />
@@ -36,11 +36,11 @@ function ResonanceIllustration() {
   );
 }
 
-function AudioWave() {
+export function AudioWave() {
   return <div className="ai-wave" aria-label="Example audio waveform">{[11,18,25,14,29,22,35,17,24,32,15,27,37,20,12,26,33,18,24,14,30,20,11,25,34].map((h, i) => <i key={i} style={{height:h}} />)}</div>;
 }
 
-function PracticeScreen() {
+export function PracticeScreen() {
   return (
     <div className="ai-phone ai-practice-phone">
       <div className="ai-phone-bar"><span>←</span><b>CHAPTER 05 · GHUNNAH</b><span>•••</span></div>
@@ -58,7 +58,7 @@ function PracticeScreen() {
   );
 }
 
-function QuizScreen() {
+export function QuizScreen() {
   return (
     <div className="ai-phone ai-quiz-phone">
       <div className="ai-phone-bar"><span>←</span><b>TAJWEED QUIZ · 01—09</b><span>•••</span></div>

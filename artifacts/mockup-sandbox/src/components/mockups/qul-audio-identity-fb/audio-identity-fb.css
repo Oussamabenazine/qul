@@ -1,0 +1,30 @@
+.ai-board.ai-fb-copy {
+  background: #F9FBFB;
+}
+
+.ai-fb-copy .ai-stage b { color: #397A69; }
+.ai-fb-copy .ai-fb-mark {
+  border-color: #397A69;
+  background: #FFFFFF;
+  color: #397A69;
+}
+.ai-fb-copy .ai-fb-mark > b { color: #397A69; }
+.ai-fb-copy .ai-fb-fine { border-width: 1.25px; }
+.ai-fb-copy .ai-fb-core { border-width: 2px; }
+.ai-fb-copy .ai-fb-bold { border-width: 2.75px; }
+.ai-fb-copy .ai-fb-size-40 { width: 40px; height: 40px; }
+.ai-fb-copy .ai-fb-size-31 { width: 31px; height: 31px; }
+.ai-fb-copy .ai-fb-size-36 { width: 36px; height: 36px; }
+.ai-fb-copy .ai-fb-size-36 > b { font-size: 25px; }
+.ai-fb-copy .ai-fb-size-36 > i { top: 5px; right: 8px; width: 3px; height: 3px; }
+.ai-fb-copy .ai-fb-size-36 > i:last-child { top: 8px; right: 13px; }
+.ai-fb-copy .ai-lockup .ai-fb-size-40 { width: 31px; height: 31px; }
+.ai-fb-copy .ai-lockup .ai-fb-size-40 > b { font-size: 22px; }
+.ai-fb-copy .ai-wordmark-card > p { margin-top: 5px; }
+.ai-fb-copy .ai-fb-mark-options { padding-top: 7px; }
+.ai-fb-copy .ai-fb-mark-options > div { min-height: 58px; padding: 4px 2px; }
+.ai-fb-copy .ai-fb-mark-options .ai-mark { border-radius: 10px 10px 10px 3px; }
+.ai-fb-copy .ai-fb-mark-options small { color: #60766a; font-size: 5.5px; }
+.ai-fb-copy .ai-mark-options > div { background: #F9FBFB; }
+.ai-fb-copy .ai-palette i:nth-child(3) { border-color: #d3dedb; }
+.ai-fb-copy .ai-footer { background: #F9FBFB; }
