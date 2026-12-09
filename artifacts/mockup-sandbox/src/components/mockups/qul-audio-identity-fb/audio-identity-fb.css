@@ -14,10 +14,18 @@
 .ai-fb-copy .ai-fb-bold { border-width: 2.75px; }
 .ai-fb-copy .ai-fb-size-40 { width: 40px; height: 40px; }
 .ai-fb-copy .ai-fb-size-31 { width: 31px; height: 31px; }
+.ai-fb-copy .ai-fb-size-24 { width: 24px; height: 24px; border-radius: 7px 7px 7px 2px; }
 .ai-fb-copy .ai-fb-size-36 { width: 36px; height: 36px; }
+.ai-fb-copy .ai-fb-size-56 { width: 56px; height: 56px; border-radius: 15px 15px 15px 4px; }
+.ai-fb-copy .ai-fb-size-24 > b { font-size: 17px; margin-left: -1px; }
+.ai-fb-copy .ai-fb-size-24 > i { top: 3px; right: 4px; width: 2px; height: 2px; }
+.ai-fb-copy .ai-fb-size-24 > i:last-child { top: 5px; right: 7px; }
 .ai-fb-copy .ai-fb-size-36 > b { font-size: 25px; }
 .ai-fb-copy .ai-fb-size-36 > i { top: 5px; right: 8px; width: 3px; height: 3px; }
 .ai-fb-copy .ai-fb-size-36 > i:last-child { top: 8px; right: 13px; }
+.ai-fb-copy .ai-fb-size-56 > b { font-size: 39px; }
+.ai-fb-copy .ai-fb-size-56 > i { top: 7px; right: 12px; width: 4px; height: 4px; }
+.ai-fb-copy .ai-fb-size-56 > i:last-child { top: 11px; right: 18px; }
 .ai-fb-copy .ai-lockup .ai-fb-size-40 { width: 31px; height: 31px; }
 .ai-fb-copy .ai-lockup .ai-fb-size-40 > b { font-size: 22px; }
 .ai-fb-copy .ai-wordmark-card > p { margin-top: 5px; }
@@ -28,3 +36,11 @@
 .ai-fb-copy .ai-mark-options > div { background: #F9FBFB; }
 .ai-fb-copy .ai-palette i:nth-child(3) { border-color: #d3dedb; }
 .ai-fb-copy .ai-footer { background: #F9FBFB; }
+.ai-fb-copy .ai-fb-size-options > div { min-height: 73px; }
+
+.ai-fb-copy.ai-fb-solid .ai-fb-mark {
+  border: 0;
+  background: #397A69;
+}
+.ai-fb-copy.ai-fb-solid .ai-fb-mark > b { color: #FFFFFF; }
+.ai-fb-copy.ai-fb-solid .ai-fb-mark > i { background: #D39A4B; }

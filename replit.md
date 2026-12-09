@@ -34,4 +34,4 @@ A calm, mobile-first Quran pronunciation and Tajweed companion helping Muslims b
 - User recording uses the browser `MediaRecorder` API with local in-browser playback comparison and self-rating ("Close" / "Need more practice").
 - The curriculum is the primary product structure: Home, Guided Practice, and Quiz organize around the same nine chapters, with deeper topics inside each chapter. Keep letter-pair drills optional and contextual.
 - For future product-UI explorations, retain the user-preferred visual treatment of the English-led curriculum concept as the starting point; current design work is focused on brand identity before returning to screens.
-- Current logo preference to develop: the Stage 06 Q mark with two dots, a green outer stroke, and a white interior. Test stroke weight and the `#F9FBFB` page base in a separate copy; this is still exploratory, not a finalized identity.
+- Current logo preference to develop: a solid green Q mark with a white Q and two yellow dots, without an outer stroke. Test it on the `#F9FBFB` page base in a separate copy; this is still exploratory, not a finalized identity.

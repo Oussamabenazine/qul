@@ -10,7 +10,7 @@ import {
 
 type StrokeWeight = "fine" | "core" | "bold";
 
-function MarkGlyph({ weight = "core", size = "40" }: { weight?: StrokeWeight; size?: "40" | "31" | "36" }) {
+function MarkGlyph({ weight = "core", size = "40" }: { weight?: StrokeWeight; size?: "24" | "31" | "36" | "40" | "56" }) {
   return (
     <span className={`ai-mark ai-mark-q ai-fb-mark ai-fb-${weight} ai-fb-size-${size}`} aria-label="QUL mark: Q with two listening dots and green outline">
       <b>Q</b><i /><i />
@@ -36,12 +36,27 @@ function LogoWeightStudy() {
   );
 }
 
-export function AudioLedIdentityF9FBFB() {
+function LogoSizeStudy() {
+  const sizes: Array<"24" | "40" | "56"> = ["24", "40", "56"];
   return (
-    <main className="ai-board ai-fb-copy" dir="ltr" lang="en">
+    <div className="ai-mark-options ai-fb-mark-options ai-fb-size-options">
+      {sizes.map((size) => (
+        <div key={size}>
+          <MarkGlyph size={size} />
+          <small>{size}px · same logo</small>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function AudioLedIdentityF9FBFB({ treatment = "outline" }: { treatment?: "outline" | "solid" }) {
+  const solid = treatment === "solid";
+  return (
+    <main className={`ai-board ai-fb-copy${solid ? " ai-fb-solid" : ""}`} dir="ltr" lang="en">
       <header className="ai-header">
         <div className="ai-brand"><MarkGlyph /><div><b>QUL</b><span>RECITATION, LEARNED WITH CARE <i lang="ar" dir="rtl">· قُلْ</i></span></div></div>
-        <div className="ai-stage"><small>STAGE 06 COPY · BASE #F9FBFB</small><b>Preferred mark: Q · two dots · green outline</b></div>
+        <div className="ai-stage"><small>STAGE 06 COPY · BASE #F9FBFB</small><b>{solid ? "Preferred mark: green fill · white Q · two yellow dots" : "Preferred mark: Q · two dots · green outline"}</b></div>
       </header>
       <div className="ai-status"><b>Kept:</b><span>English-led hierarchy</span><i/><span>Listen · Notice · Practice</span><i/><span>Nine-chapter curriculum</span><b className="ai-unapproved">Test copy · identity still in progress</b></div>
       <section className="ai-thesis">
@@ -57,10 +72,10 @@ export function AudioLedIdentityF9FBFB() {
         <div className="ai-section-head"><div><small>IDENTITY COPY · #F9FBFB BASE SURFACE</small><h2>Continue the QUL mark without changing its idea.</h2></div><span>Same Stage 06 board · new base-color test</span></div>
         <div className="ai-identity-grid">
           <article className="ai-identity-card ai-wordmark-card ai-fb-wordmark-card">
-            <small>SELECTED MARK · Q + TWO DOTS + GREEN OUTLINE</small>
+            <small>{solid ? "SELECTED MARK · GREEN FILL + WHITE Q + TWO YELLOW DOTS" : "SELECTED MARK · Q + TWO DOTS + GREEN OUTLINE"}</small>
             <div className="ai-lockup"><MarkGlyph /><div><b>QUL</b><span>قُلْ</span></div></div>
-            <LogoWeightStudy />
-            <p><b>Only the outline weight changes.</b> Keep the Q, two dots, white interior, and green outer stroke in every option.</p>
+            {solid ? <LogoSizeStudy /> : <LogoWeightStudy />}
+            <p><b>{solid ? "Keep this mark consistent at every size." : "Only the outline weight changes."}</b> {solid ? "Green badge, white Q, no stroke, and the same two yellow dots." : "Keep the Q, two dots, white interior, and green outer stroke in every option."}</p>
           </article>
           <article className="ai-identity-card">
             <small>COLOR · SOUND WITH MEANING</small>
@@ -95,7 +110,7 @@ export function AudioLedIdentityF9FBFB() {
           <article className="ai-screen-card"><div className="ai-screen-title"><span>02</span><div><b>Quiz · same chapter</b><small>Questions, explanations, and lesson links stay together.</small></div></div><QuizScreen /></article>
         </div>
       </section>
-      <footer className="ai-footer"><b>Copy test:</b><span>Base surface #F9FBFB</span><i/><span>Q + two dots + green outline</span><i/><span>Original Stage 06 and Stage 05 UI reference stay unchanged</span></footer>
+      <footer className="ai-footer"><b>Copy test:</b><span>Base surface #F9FBFB</span><i/><span>{solid ? "Green badge · white Q · two yellow dots" : "Q + two dots + green outline"}</span><i/><span>Original Stage 06 and Stage 05 UI reference stay unchanged</span></footer>
     </main>
   );
 }
