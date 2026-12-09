@@ -1,6 +1,6 @@
 # Qul — Quran Pronunciation & Tajweed Companion
 
-A calm, mobile-first Quran pronunciation and tajweed practice companion helping Muslims build a confident, accurate, and lifelong connection with the Quran. (The current MVP's first starter module focuses on Tafkhim and Tarqiq through the ق / ك contrast, while the brand and product vision span full Quranic recitation mastery.)
+A calm, mobile-first Quran pronunciation and Tajweed companion helping Muslims build a confident, accurate, and lifelong connection with the Quran. The core product is a complete nine-chapter Hafs ‘an ‘Asim Tajweed curriculum: each chapter opens into detailed learning, chapter-specific Guided Practice, and a matching chapter quiz. Contrasting letters such as ق / ك are optional practice examples inside relevant chapters, not the product's main focus.
 
 ## Run & Operate
 
@@ -32,3 +32,4 @@ A calm, mobile-first Quran pronunciation and tajweed practice companion helping 
 - Works without login via an anonymous `qul_session_id` stored in `localStorage`, persisted to PostgreSQL for cross-reload progress tracking.
 - Model audio is stored locally in `artifacts/qul/public/audio/` so playback is fast and reliable without external runtime dependencies.
 - User recording uses the browser `MediaRecorder` API with local in-browser playback comparison and self-rating ("Close" / "Need more practice").
+- The curriculum is the primary product structure: Home, Guided Practice, and Quiz organize around the same nine chapters, with deeper topics inside each chapter. Keep letter-pair drills optional and contextual.

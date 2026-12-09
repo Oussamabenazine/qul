@@ -33,64 +33,102 @@ function AudioBars() {
 }
 
 function HomeScreen() {
+  const chapters = [
+    "Makharij · Articulation",
+    "Sifat · Letter qualities",
+    "Nun Sakinah & Tanwin",
+    "Mim Sakinah",
+    "Ghunnah",
+    "Al-Mudud · Elongation",
+    "Tafkhim & Tarqiq",
+    "Al-Qalqalah",
+    "Al-Waqf & Ibtida’",
+  ];
   return (
     <div className="el-phone el-phone-home">
       <div className="el-phone-header"><div className="el-mini-brand"><QulMark small /><span>QUL</span></div><span className="el-language-pill">العربية</span></div>
-      <div className="el-home-welcome"><small>YOUR RECITATION JOURNEY</small><h4>Learn Tajweed.<br />Recite with confidence.</h4><p>A calm, clear path through Hafs ‘an ‘Asim.</p></div>
-      <div className="el-home-art"><SoundIllustration /></div>
-      <div className="el-progress-head"><b>Your learning path</b><span>3 of 9 units</span></div>
-      <div className="el-progress-line"><i /></div>
-      <div className="el-course">
-        <span className="el-course-icon">01</span>
-        <div><small>UP NEXT · 6 MIN</small><b>Articulation points</b><span>Continue where you left off</span></div>
-        <button aria-label="Continue lesson">→</button>
+      <div className="el-home-welcome"><small>THE HAFS ‘AN ‘ASIM CURRICULUM</small><h4>Nine chapters.<br />One complete journey.</h4><p>Explore a rule, practice it, then check what you know.</p></div>
+      <div className="el-curriculum-progress"><span>YOUR CURRICULUM</span><b>01—09</b><i><em /></i></div>
+      <div className="el-chapter-list">
+        {chapters.map((chapter, index) => (
+          <div className={`el-chapter-row${index === 0 ? " current" : ""}`} key={chapter}>
+            <span>{String(index + 1).padStart(2, "0")}</span><b>{chapter}</b><i>{index === 0 ? "OPEN" : "›"}</i>
+          </div>
+        ))}
       </div>
-      <div className="el-course el-course-muted">
-        <span className="el-course-icon">02</span>
-        <div><small>UNIT 02</small><b>Letter qualities</b><span>Build a clear foundation</span></div>
-        <span className="el-course-chevron">›</span>
-      </div>
+      <div className="el-curriculum-note">Each chapter includes detailed lessons, guided practice, and a chapter quiz.</div>
       <div className="el-phone-nav"><span className="active">⌂<small>Learn</small></span><span>◖<small>Practice</small></span><span>◷<small>Progress</small></span></div>
     </div>
   );
 }
 
-function LessonScreen() {
+function ChapterDetailScreen() {
+  const topics = [
+    ["01", "What is a makhraj?", "Understand the point of articulation"],
+    ["02", "The throat", "Six letters · three points"],
+    ["03", "The tongue", "Explore its different positions"],
+    ["04", "Lips & nasal passage", "Complete the articulation map"],
+  ];
   return (
     <div className="el-phone el-phone-lesson">
-      <div className="el-phone-header"><span className="el-back">←</span><span>ARTICULATION · UNIT 01</span><span className="el-more">•••</span></div>
-      <div className="el-lesson-title"><small>MAKHARIJ · THE LETTERS</small><h4>Meet the letter <em>Qaf</em></h4><p>Notice where the sound begins, then listen to the example.</p></div>
-      <div className="el-lesson-verse" dir="rtl" lang="ar">
-        <small>AL-KAFIRUN · 1</small>
-        <p><mark>قُلْ</mark> يَا أَيُّهَا الْكَافِرُونَ</p>
-        <span>Quranic text remains Arabic and right-to-left</span>
+      <div className="el-phone-header"><span className="el-back">←</span><span>CHAPTER 01 OF 09</span><span className="el-more">•••</span></div>
+      <div className="el-lesson-title"><small>CHAPTER 01 · MAKHARIJ</small><h4>Articulation points</h4><p>Explore where the letters begin, one part of the mouth at a time.</p></div>
+      <div className="el-chapter-summary"><span className="el-chapter-summary-icon">م</span><div><b>What you’ll explore</b><p>Learn the articulation map and how clear makharij support correct recitation.</p></div></div>
+      <div className="el-topic-heading"><b>Explore this chapter</b><span>4 topics</span></div>
+      <div className="el-topic-list">
+        {topics.map(([number, title, detail]) => <div className="el-topic-row" key={number}><span>{number}</span><div><b>{title}</b><small>{detail}</small></div><i>›</i></div>)}
       </div>
-      <div className="el-rule-note">
-        <span className="el-rule-glyph">ق</span>
-        <div><small>MAKHRAJ · POINT OF ARTICULATION</small><b>From the back of the tongue</b><p>Lift the back of the tongue gently. Keep the sound full without pressing.</p></div>
+      <div className="el-chapter-actions">
+        <button className="el-action-practice"><span>◖</span><b>Guided practice</b><small>Apply this chapter</small></button>
+        <button className="el-action-quiz"><span>✓</span><b>Chapter quiz</b><small>Check your understanding</small></button>
       </div>
-      <div className="el-audio-preview"><button className="el-play" aria-label="Play example">▶</button><div><b>Hear the Qaf in context</b><small>Sheikh Al-Husary · Hafs</small></div><span>0.75×</span></div>
-      <button className="el-primary-button">Practice this sound <span>→</span></button>
-      <div className="el-step-indicator"><i /><i className="on" /><i /><i /><span>Lesson 2 of 4</span></div>
+      <div className="el-chapter-source">Classical sources · Hafs ‘an ‘Asim</div>
     </div>
   );
 }
 
-function PracticeScreen() {
+function GuidedPracticeScreen() {
   return (
     <div className="el-phone el-phone-practice">
-      <div className="el-phone-header"><span className="el-back">←</span><span>PRIVATE PRACTICE</span><span className="el-close">×</span></div>
-      <div className="el-practice-head"><small>QAF · SURAH AL-KAFIRUN</small><h4>Listen once.<br />Then try it yourself.</h4></div>
-      <div className="el-practice-verse" dir="rtl" lang="ar"><p>قُلْ يَا أَيُّهَا الْكَافِرُونَ</p><span>Example from the lesson</span></div>
+      <div className="el-phone-header"><span className="el-back">←</span><span>CHAPTER 01 · GUIDED PRACTICE</span><span className="el-close">×</span></div>
+      <div className="el-practice-head"><small>MAKHARIJ · PRACTICE PATH 01 / 04</small><h4>Listen. Notice.<br />Try the letters.</h4></div>
+      <div className="el-practice-steps"><span className="done">1 · Learn</span><i>→</i><span className="active">2 · Listen</span><i>→</i><span>3 · Try</span></div>
+      <div className="el-practice-verse" dir="rtl" lang="ar"><p>ء ه ع ح غ خ</p><span>Six letters articulated from the throat</span></div>
+      <div className="el-practice-prompt"><b>Focus for this listen</b><span>Notice how the articulation point changes across the throat.</span></div>
       <div className="el-player">
-        <div className="el-player-meta"><b>Listen to the example</b><span>0:04 / 0:07</span></div>
+        <div className="el-player-meta"><b>Hear the chapter example</b><span>Example 1 of 3</span></div>
         <AudioBars />
-        <div className="el-player-controls"><button>−15s</button><button className="el-play">▶</button><button>+15s</button><span>0.5×</span></div>
+        <div className="el-player-controls"><button>Replay</button><button className="el-play">▶</button><button>Next example</button><span>0.75×</span></div>
       </div>
-      <div className="el-repeat"><span className="el-repeat-icon">↻</span><div><b>Repeat this example</b><small>Take as many listens as you need</small></div><i className="el-switch" /></div>
-      <button className="el-record-button"><span>●</span> Record your attempt</button>
-      <div className="el-privacy"><span>⌂</span> Your recording stays private on this device.</div>
-      <div className="el-kind-feedback">No score. No rush. Practice at your own pace.</div>
+      <button className="el-record-button"><span>●</span> Try this chapter yourself</button>
+      <div className="el-privacy"><span>⌂</span> Your voice practice stays private.</div>
+      <div className="el-kind-feedback">This chapter includes more practice for each articulation area.</div>
+    </div>
+  );
+}
+
+function ChapterQuizScreen() {
+  const chapters = [
+    "Makharij", "Sifat", "Nun Sakinah", "Mim Sakinah", "Ghunnah",
+    "Al-Mudud", "Tafkhim & Tarqiq", "Al-Qalqalah", "Al-Waqf",
+  ];
+  return (
+    <div className="el-phone el-phone-quiz">
+      <div className="el-phone-header"><span className="el-back">←</span><span>TAJWEED QUIZ · 01—09</span><span className="el-more">•••</span></div>
+      <div className="el-quiz-title"><small>CHOOSE A CHAPTER</small><h4>Practice what you’re learning.</h4><p>Each quiz follows its curriculum chapter.</p></div>
+      <div className="el-quiz-chapters">
+        {chapters.map((chapter, index) => (
+          <div className={`el-quiz-chapter${index === 0 ? " selected" : ""}`} key={chapter}>
+            <span>{String(index + 1).padStart(2, "0")}</span><b>{chapter}</b><small>{index === 0 ? "START QUIZ" : "OPEN"}</small>
+          </div>
+        ))}
+      </div>
+      <div className="el-quiz-question">
+        <small>CHAPTER 01 · SAMPLE QUESTION</small>
+        <b>Which group contains the throat letters?</b>
+        <span>ء · هـ · ع · ح · غ · خ</span>
+      </div>
+      <div className="el-quiz-note">Explore the chapter lesson before or after your quiz.</div>
     </div>
   );
 }
@@ -105,14 +143,14 @@ export function QulEnglishLed() {
       <section className="el-thesis">
         <div className="el-thesis-main">
           <small>THE IDEA</small>
-          <h1>Learn Tajweed.<br /><span>Recite with confidence.</span></h1>
-          <p>QUL leads the English-language brand. The Arabic name remains visible and meaningful; Quranic text stays in Arabic, with its original direction in every interface.</p>
-          <div className="el-thesis-tags"><span>Hafs ‘an ‘Asim</span><span>Learn · Listen · Practice</span><span>Arabic + English</span></div>
+          <h1>Nine chapters.<br /><span>One complete journey.</span></h1>
+          <p>QUL leads the English-language brand for a complete Hafs ‘an ‘Asim Tajweed curriculum. Each chapter opens into detailed learning, guided practice, and its own quiz.</p>
+          <div className="el-thesis-tags"><span>9 curriculum chapters</span><span>Explore · Practice · Quiz</span><span>Arabic + English</span></div>
         </div>
         <div className="el-illustration-card">
           <small>THE LEARNING RHYTHM</small>
           <SoundIllustration />
-          <p>Listen with attention. Notice one thing. Practice without pressure.</p>
+          <p>Explore a chapter. Practice its rules. Check your understanding.</p>
         </div>
       </section>
       <section className="el-system">
@@ -142,19 +180,23 @@ export function QulEnglishLed() {
         </div>
       </section>
       <section className="el-screen-section">
-        <div className="el-system-heading"><div><small>THE BRAND IN REAL TASKS</small><h2>Three screens, one learner journey.</h2></div><span>Arabic examples stay RTL inside English UI</span></div>
+        <div className="el-system-heading"><div><small>THE BRAND IN REAL TASKS</small><h2>Four screens, one curriculum structure.</h2></div><span>Every chapter has learning, guided practice, and a quiz.</span></div>
         <div className="el-screen-grid">
           <article className="el-screen-card">
-            <div className="el-screen-card-head"><span>01</span><div><b>Find your next lesson</b><small>Curriculum · calm progress · clear next step</small></div></div>
+            <div className="el-screen-card-head"><span>01</span><div><b>Browse all nine chapters</b><small>The curriculum is the main product navigation</small></div></div>
             <HomeScreen />
           </article>
           <article className="el-screen-card">
-            <div className="el-screen-card-head"><span>02</span><div><b>Understand one rule</b><small>Quranic example · exact articulation · audio</small></div></div>
-            <LessonScreen />
+            <div className="el-screen-card-head"><span>02</span><div><b>Explore a chapter in depth</b><small>Topics, sources, learning, and next actions</small></div></div>
+            <ChapterDetailScreen />
           </article>
           <article className="el-screen-card">
-            <div className="el-screen-card-head"><span>03</span><div><b>Practice without pressure</b><small>Replay · record locally · no judgment</small></div></div>
-            <PracticeScreen />
+            <div className="el-screen-card-head"><span>03</span><div><b>Practice this chapter</b><small>Chapter-specific prompts and examples</small></div></div>
+            <GuidedPracticeScreen />
+          </article>
+          <article className="el-screen-card">
+            <div className="el-screen-card-head"><span>04</span><div><b>Quiz by chapter</b><small>Choose chapters 01–09, then explore inside</small></div></div>
+            <ChapterQuizScreen />
           </article>
         </div>
       </section>
@@ -163,7 +205,7 @@ export function QulEnglishLed() {
         <span>English-first discovery feels natural</span><i />
         <span>QUL remains connected to قُلْ</span><i />
         <span>Arabic Quran text is never mirrored</span><i />
-        <span>Visuals clarify a teaching step</span>
+        <span>ق / ك stays an optional chapter example</span>
       </footer>
     </main>
   );
