@@ -3,5 +3,8 @@ type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/qul-brand/ManuscriptEditorial.tsx": () => import("../components/mockups/qul-brand/ManuscriptEditorial.tsx"),
   "./components/mockups/qul-brand/ModernMadrasa.tsx": () => import("../components/mockups/qul-brand/ModernMadrasa.tsx"),
-  "./components/mockups/qul-brand/SanctuaryNight.tsx": () => import("../components/mockups/qul-brand/SanctuaryNight.tsx")
+  "./components/mockups/qul-brand/SanctuaryNight.tsx": () => import("../components/mockups/qul-brand/SanctuaryNight.tsx"),
+  "./components/mockups/qul-moodboards/DawnOnLimestone.tsx": () => import("../components/mockups/qul-moodboards/DawnOnLimestone.tsx"),
+  "./components/mockups/qul-moodboards/StillWaterResonance.tsx": () => import("../components/mockups/qul-moodboards/StillWaterResonance.tsx"),
+  "./components/mockups/qul-moodboards/TheQuietMushaf.tsx": () => import("../components/mockups/qul-moodboards/TheQuietMushaf.tsx")
 };
