@@ -7,5 +7,8 @@ export const modules: ModuleMap = {
   "./components/mockups/qul-moodboards/DawnOnLimestone.tsx": () => import("../components/mockups/qul-moodboards/DawnOnLimestone.tsx"),
   "./components/mockups/qul-moodboards/StillWaterResonance.tsx": () => import("../components/mockups/qul-moodboards/StillWaterResonance.tsx"),
   "./components/mockups/qul-moodboards/TheQuietMushaf.tsx": () => import("../components/mockups/qul-moodboards/TheQuietMushaf.tsx"),
-  "./components/mockups/qul-strategy/BrandStrategyMindMap.tsx": () => import("../components/mockups/qul-strategy/BrandStrategyMindMap.tsx")
+  "./components/mockups/qul-strategy/BrandStrategyMindMap.tsx": () => import("../components/mockups/qul-strategy/BrandStrategyMindMap.tsx"),
+  "./components/mockups/qul-web-moodboards/BreathResonanceWater.tsx": () => import("../components/mockups/qul-web-moodboards/BreathResonanceWater.tsx"),
+  "./components/mockups/qul-web-moodboards/LivingInkManuscript.tsx": () => import("../components/mockups/qul-web-moodboards/LivingInkManuscript.tsx"),
+  "./components/mockups/qul-web-moodboards/SacredArchitectureLight.tsx": () => import("../components/mockups/qul-web-moodboards/SacredArchitectureLight.tsx")
 };
