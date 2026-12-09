@@ -33,3 +33,4 @@ A calm, mobile-first Quran pronunciation and Tajweed companion helping Muslims b
 - Model audio is stored locally in `artifacts/qul/public/audio/` so playback is fast and reliable without external runtime dependencies.
 - User recording uses the browser `MediaRecorder` API with local in-browser playback comparison and self-rating ("Close" / "Need more practice").
 - The curriculum is the primary product structure: Home, Guided Practice, and Quiz organize around the same nine chapters, with deeper topics inside each chapter. Keep letter-pair drills optional and contextual.
+- For future product-UI explorations, retain the user-preferred visual treatment of the English-led curriculum concept as the starting point; current design work is focused on brand identity before returning to screens.
