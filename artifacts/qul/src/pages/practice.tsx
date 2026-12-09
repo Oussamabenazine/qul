@@ -1,40 +1,205 @@
 import { useEffect, useState } from "react";
 import { useSearch, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Headphones, BookOpenCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Headphones, BookOpenCheck, Eye, EyeOff } from "lucide-react";
 import { useGetQuranVerse, type DrillType } from "@workspace/api-client-react";
 import { PageTitle } from "@/components/shell";
 import { AudioButton } from "@/components/audio-button";
+import { ArticulationGuide } from "@/components/articulation";
 import { Recorder } from "@/components/recorder";
 import { RatingBar } from "@/components/rating";
 import { useSessionId } from "@/hooks/use-session";
+import { useLang, ArabicTerm } from "@/lib/i18n";
 import { audioUrl } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
-type Item = { key: string; drillType: DrillType; arabic: string; label: string; audio: string; note: string; heavy?: boolean; display?: React.ReactNode };
-type Stage = { id: string; n: string; title: string; ar: string; intro: string; items: Item[] };
+type Item = {
+  key: string;
+  drillType: DrillType;
+  arabic: string;
+  labelEn: string;
+  labelAr: string;
+  audio: string;
+  noteEn: string;
+  noteAr: string;
+  heavy?: boolean;
+  guideLetter?: "qaf" | "kaf";
+  display?: React.ReactNode;
+};
+type Stage = {
+  id: string;
+  nEn: string;
+  nAr: string;
+  titleEn: string;
+  titleAr: string;
+  ar: string;
+  introEn: string;
+  introAr: string;
+  items: Item[];
+};
 
 const STAGES: Stage[] = [
-  { id: "letter", n: "Letter Practice", title: "One sound at a time", ar: "حُرُوف", intro: "Listen to the model, record yourself, then compare.", items: [
-    { key: "qaf", drillType: "letter_qaf", arabic: "قَ", label: "Qa — heavy", audio: "qaf.mp3", heavy: true, note: "Lift the back of the tongue to the uvula. Let the mouth fill." },
-    { key: "kaf", drillType: "letter_kaf", arabic: "كَ", label: "Ka — light", audio: "kaf.mp3", note: "Touch slightly forward on the soft palate. Thin and clear, with a breath." },
-  ]},
-  { id: "slow", n: "Slow Drill", title: "Slowly, deliberately", ar: "بِتَأَنٍّ", intro: "Stretch each sound. Feel exactly where the tongue meets the palate.", items: [
-    { key: "qaf_slow", drillType: "slow_drill", arabic: "قَ", label: "Qa — slow", audio: "qaf-slow.mp3", heavy: true, note: "Hold the deep position a moment before releasing." },
-    { key: "kaf_slow", drillType: "slow_drill", arabic: "كَ", label: "Ka — slow", audio: "kaf-slow.mp3", note: "Keep the tongue flat; let the air escape softly." },
-  ]},
-  { id: "alternation", n: "Alternation Drill", title: "Heavy, light, heavy, light", ar: "تَنَاوُب", intro: "Switch smoothly between the two without letting them blur.", items: [
-    { key: "alternation_qaf_kaf", drillType: "alternation_drill", arabic: "قَ — كَ — قَ — كَ", label: "Qa — Ka — Qa — Ka", audio: "alternation.mp3", note: "The jaw stays relaxed. Only the tongue travels back and forward.",
-      display: <><span className="text-primary">قَ</span> — <span className="text-accent">كَ</span> — <span className="text-primary">قَ</span> — <span className="text-accent">كَ</span></> },
-  ]},
-  { id: "word", n: "Word Drill", title: "One sound changes the meaning", ar: "كَلِمَات", intro: "A heart and a dog differ by a single letter. Pronunciation carries meaning.", items: [
-    { key: "qalb", drillType: "word_drill", arabic: "قَلْب", label: "Qalb — heart", audio: "qalb.mp3", heavy: true, note: "Heavy ق: deep and full. This is the heart." },
-    { key: "kalb", drillType: "word_drill", arabic: "كَلْب", label: "Kalb — dog", audio: "kalb.mp3", note: "Light ك: thin and forward. Say it wrong, and the heart becomes a dog." },
-  ]},
-  { id: "quran", n: "Quranic Application", title: "In the words of the Quran", ar: "تَطْبِيق", intro: "Surah Al-Kafirun, 109:1 — heavy ق in قُلْ, light ك in الْكَافِرُونَ.", items: [
-    { key: "surah_kafirun_1", drillType: "quran_example", arabic: "قُلْ يَا أَيُّهَا الْكَافِرُونَ", label: "Al-Kafirun · 109:1", audio: "quran-example.mp3", note: "Begin deep with قُلْ, then lighten for the ك of الْكَافِرُونَ.",
-      display: <><span className="text-primary underline decoration-2 underline-offset-[14px]">قُ</span>لْ يَا أَيُّهَا الْ<span className="text-accent underline decoration-2 underline-offset-[14px]">كَ</span>افِرُونَ</> },
-  ]},
+  {
+    id: "letter",
+    nEn: "Letter Practice",
+    nAr: "نطق الحرف",
+    titleEn: "One sound at a time",
+    titleAr: "صوتٌ واحد بهدوء",
+    ar: "حُرُوف",
+    introEn: "Listen to the model, record yourself, then compare calmly.",
+    introAr: "استمع للنموذج، سجّل صوتك، ثم قارن نطقك بهدوء.",
+    items: [
+      {
+        key: "qaf",
+        drillType: "letter_qaf",
+        arabic: "قَ",
+        labelEn: "Qa — heavy (Tafkhim)",
+        labelAr: "قَ — حرف مفخّم",
+        audio: "qaf.mp3",
+        heavy: true,
+        guideLetter: "qaf",
+        noteEn: "Lift the deepest back of the tongue to the soft palate & uvula. Let fullness fill the mouth.",
+        noteAr: "ارفع أقصى اللسان نحو الحنك اللحمي واللهاة، ودع صدى التفخيم يملأ الفم.",
+      },
+      {
+        key: "kaf",
+        drillType: "letter_kaf",
+        arabic: "كَ",
+        labelEn: "Ka — light (Tarqiq)",
+        labelAr: "كَ — حرف مرقّق",
+        audio: "kaf.mp3",
+        guideLetter: "kaf",
+        noteEn: "Touch slightly forward where hard & soft palate meet. Thin, clear, with a soft breath (Hams).",
+        noteAr: "تقدّم قليلًا أمام مخرج القاف مع إبقاء اللسان منخفضًا، وأخرج الصوت رقيقًا مع همسٍ لطيف.",
+      },
+    ],
+  },
+  {
+    id: "slow",
+    nEn: "Slow Drill",
+    nAr: "التدريب البطيء",
+    titleEn: "Slowly, deliberately",
+    titleAr: "ببطءٍ وتأنٍّ",
+    ar: "بِتَأَنٍّ",
+    introEn: "Stretch each sound. Notice exactly where the tongue meets the roof of the mouth.",
+    introAr: "تأنَّ في كل صوت لتشعر بدقة بموضع التقاء اللسان بالحنك الأعلى.",
+    items: [
+      {
+        key: "qaf_slow",
+        drillType: "slow_drill",
+        arabic: "قَ",
+        labelEn: "Qa — slow",
+        labelAr: "قَ — ببطء",
+        audio: "qaf-slow.mp3",
+        heavy: true,
+        guideLetter: "qaf",
+        noteEn: "Hold the deep back-tongue position a moment before releasing cleanly.",
+        noteAr: "أثبت أقصى اللسان في العمق لحظةً قبل الإطلاق الواضح.",
+      },
+      {
+        key: "kaf_slow",
+        drillType: "slow_drill",
+        arabic: "كَ",
+        labelEn: "Ka — slow",
+        labelAr: "كَ — ببطء",
+        audio: "kaf-slow.mp3",
+        guideLetter: "kaf",
+        noteEn: "Keep the tongue flatter and let a gentle breath release forward.",
+        noteAr: "أبقِ اللسان منخفضًا ودع النفس الخفيف ينساب إلى الأمام.",
+      },
+    ],
+  },
+  {
+    id: "alternation",
+    nEn: "Alternation Drill",
+    nAr: "التناوب",
+    titleEn: "Heavy, light, heavy, light",
+    titleAr: "مفخّم، مرقّق، مفخّم، مرقّق",
+    ar: "تَنَاوُب",
+    introEn: "Switch smoothly between the two without letting them blur together.",
+    introAr: "انتقل بسلاسة بين المخرجين دون أن يطغى أحدهما على الآخر.",
+    items: [
+      {
+        key: "alternation_qaf_kaf",
+        drillType: "alternation_drill",
+        arabic: "قَ — كَ — قَ — كَ",
+        labelEn: "Qa — Ka — Qa — Ka",
+        labelAr: "قَ — كَ — قَ — كَ",
+        audio: "alternation.mp3",
+        noteEn: "Keep the jaw relaxed. Only the tongue shifts back for ق and slightly forward for ك.",
+        noteAr: "أرخِ الفكّ؛ حركة خفيفة للسان إلى الخلف في القاف وإلى الأمام قليلًا في الكاف.",
+        display: (
+          <>
+            <span className="text-primary">قَ</span> — <span className="text-accent">كَ</span> —{" "}
+            <span className="text-primary">قَ</span> — <span className="text-accent">كَ</span>
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    id: "word",
+    nEn: "Word Drill",
+    nAr: "كلمات متقابلة",
+    titleEn: "One sound changes the meaning",
+    titleAr: "حرفٌ واحد يغيّر المعنى",
+    ar: "كَلِمَات",
+    introEn: "A heart and a dog differ by a single articulation point. Clear pronunciation protects meaning.",
+    introAr: "الفرق بين «قَلْب» و«كَلْب» هو مخرجٌ واحد فقط؛ إتقان الحرف يحفظ المعنى.",
+    items: [
+      {
+        key: "qalb",
+        drillType: "word_drill",
+        arabic: "قَلْب",
+        labelEn: "Qalb — heart",
+        labelAr: "قَلْب — بمعنى الفؤاد",
+        audio: "qalb.mp3",
+        heavy: true,
+        guideLetter: "qaf",
+        noteEn: "Heavy ق: deep and full. Keep the following ل light and clear.",
+        noteAr: "قافٌ مفخّمة عميقة، ثم لامٌ مرقّقة واضحة.",
+      },
+      {
+        key: "kalb",
+        drillType: "word_drill",
+        arabic: "كَلْب",
+        labelEn: "Kalb — dog",
+        labelAr: "كَلْب — بكافٍ مرقّقة",
+        audio: "kalb.mp3",
+        guideLetter: "kaf",
+        noteEn: "Light ك: thin and slightly forward. Notice how clearly it contrasts with قَلْب.",
+        noteAr: "كافٌ مرقّقة خفيفة إلى الأمام؛ لاحظ الفرق الواضح بينها وبين «قَلْب».",
+      },
+    ],
+  },
+  {
+    id: "quran",
+    nEn: "Quranic Application",
+    nAr: "تطبيق قرآني",
+    titleEn: "In the words of the Quran",
+    titleAr: "في آيات القرآن الكريم",
+    ar: "تَطْبِيق",
+    introEn: "Surah Al-Kafirun, 109:1 — deep ق in قُلْ, light ك in الْكَافِرُونَ.",
+    introAr: "سورة الكافرون (١٠٩:١) — تفخيم القاف في «قُلْ»، وترقيق الكاف في «الْكَافِرُونَ».",
+    items: [
+      {
+        key: "surah_kafirun_1",
+        drillType: "quran_example",
+        arabic: "قُلْ يَا أَيُّهَا الْكَافِرُونَ",
+        labelEn: "Surah Al-Kafirun · 109:1",
+        labelAr: "سورة الكافرون · الآية ١",
+        audio: "quran-example.mp3",
+        noteEn: "Begin full and grounded with قُلْ, then lighten cleanly for the ك of الْكَافِرُونَ.",
+        noteAr: "ابدأ بتفخيمٍ متزن في «قُلْ»، ثم انتقل بسلاسة إلى ترقيق الكاف في «الْكَافِرُونَ».",
+        display: (
+          <>
+            <span className="text-primary underline decoration-2 underline-offset-[14px]">قُ</span>لْ يَا أَيُّهَا الْ
+            <span className="text-accent underline decoration-2 underline-offset-[14px]">كَ</span>افِرُونَ
+          </>
+        ),
+      },
+    ],
+  },
 ];
 
 function stageFromParam(d: string | null): number {
@@ -46,64 +211,113 @@ function stageFromParam(d: string | null): number {
   if (s.includes("slow")) return 1;
   return 0;
 }
-function itemFromParam(d: string | null) { return d && /kaf(?!ir)|kalb/i.test(d) && !/altern/i.test(d) ? 1 : 0; }
+function itemFromParam(d: string | null) {
+  return d && /kaf(?!ir)|kalb/i.test(d) && !/altern/i.test(d) ? 1 : 0;
+}
 
 export default function PracticePage() {
+  const { lang } = useLang();
+  const isAr = lang === "ar";
   const search = useSearch();
   const [, nav] = useLocation();
   const drillParam = new URLSearchParams(search).get("drill");
   const sessionId = useSessionId();
   const [stage, setStage] = useState(() => stageFromParam(drillParam));
   const [itemIdx, setItemIdx] = useState(() => itemFromParam(drillParam));
+  const [showGuide, setShowGuide] = useState(false);
   const [dir, setDir] = useState(1);
   const { data: quranVerse } = useGetQuranVerse({ verseKey: "109:1" });
 
-  useEffect(() => { setStage(stageFromParam(drillParam)); setItemIdx(itemFromParam(drillParam)); }, [drillParam]);
+  useEffect(() => {
+    setStage(stageFromParam(drillParam));
+    setItemIdx(itemFromParam(drillParam));
+  }, [drillParam]);
 
   const s = STAGES[stage];
   const item = s.items[Math.min(itemIdx, s.items.length - 1)];
 
   const go = (i: number) => {
     if (i < 0 || i >= STAGES.length) return;
-    setDir(i > stage ? 1 : -1); setStage(i); setItemIdx(0);
+    setDir(i > stage ? 1 : -1);
+    setStage(i);
+    setItemIdx(0);
     nav(`/practice?drill=${STAGES[i].id}`, { replace: true });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
     <div>
-      <PageTitle eyebrow={`Stage ${stage + 1} of ${STAGES.length}`} title="Practice: ق / ك" arabic="تَدْرِيب" />
+      <PageTitle
+        eyebrow={isAr ? `المرحلة ${stage + 1} من ${STAGES.length}` : `Stage ${stage + 1} of ${STAGES.length}`}
+        title={isAr ? "التدريب الصوتي: ق / ك" : "Guided Practice: ق / ك"}
+        arabic="تَدْرِيب"
+      />
 
       <div className="flex gap-1.5 mb-6" role="tablist">
         {STAGES.map((st, i) => (
-          <button key={st.id} onClick={() => go(i)} data-testid={`button-stage-${st.id}`} aria-label={st.n} aria-selected={i === stage}
-            className="flex-1 min-h-11 flex flex-col justify-end gap-1.5 group">
-            <span className={cn("text-[10px] font-medium text-left truncate hidden sm:block", i === stage ? "text-primary" : "text-muted-foreground")}>{st.n}</span>
+          <button
+            key={st.id}
+            onClick={() => go(i)}
+            data-testid={`button-stage-${st.id}`}
+            aria-label={isAr ? st.nAr : st.nEn}
+            aria-selected={i === stage}
+            className="flex-1 min-h-11 flex flex-col justify-end gap-1.5 group"
+          >
+            <span className={cn("text-[10px] font-medium text-start truncate hidden sm:block", i === stage ? "text-primary" : "text-muted-foreground")}>
+              {isAr ? st.nAr : st.nEn}
+            </span>
             <span className="h-1.5 rounded-full bg-muted overflow-hidden">
-              <motion.span className="block h-full bg-primary rounded-full" initial={false} animate={{ scaleX: i <= stage ? 1 : 0 }} style={{ originX: 0 }} transition={{ duration: 0.5 }} />
+              <motion.span
+                className="block h-full bg-primary rounded-full"
+                initial={false}
+                animate={{ scaleX: i <= stage ? 1 : 0 }}
+                style={{ originX: isAr ? 1 : 0 }}
+                transition={{ duration: 0.5 }}
+              />
             </span>
           </button>
         ))}
       </div>
 
       <AnimatePresence mode="wait" custom={dir}>
-        <motion.div key={s.id} custom={dir} initial={{ opacity: 0, x: 30 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 * dir }} transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}>
+        <motion.div
+          key={s.id}
+          custom={dir}
+          initial={{ opacity: 0, x: 30 * dir * (isAr ? -1 : 1) }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -30 * dir * (isAr ? -1 : 1) }}
+          transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+        >
           <div className="flex items-end justify-between gap-4 mb-4">
             <div>
-              <p className="text-xs uppercase tracking-[0.18em] text-accent font-semibold">{s.n}</p>
-              <h2 className="font-display text-2xl mt-1">{s.title}</h2>
-              <p className="text-sm text-muted-foreground mt-1">{s.intro}</p>
+              <p className={cn("text-xs text-accent font-semibold", !isAr && "uppercase tracking-[0.18em]")}>
+                {isAr ? s.nAr : s.nEn}
+              </p>
+              <h2 className="font-display text-2xl mt-1">{isAr ? s.titleAr : s.titleEn}</h2>
+              <p className="text-sm text-muted-foreground mt-1">{isAr ? s.introAr : s.introEn}</p>
             </div>
-            <span dir="rtl" lang="ar" className="font-arabic text-2xl text-muted-foreground hidden sm:block">{s.ar}</span>
+            {!isAr && <span dir="rtl" lang="ar" className="font-arabic text-2xl text-muted-foreground hidden sm:block">{s.ar}</span>}
           </div>
 
           {s.items.length > 1 && (
             <div className="grid grid-cols-2 gap-2 mb-4">
               {s.items.map((it, i) => (
-                <button key={it.key} onClick={() => setItemIdx(i)} data-testid={`button-item-${it.key}`}
-                  className={cn("rounded-2xl border min-h-14 px-4 flex items-center justify-between transition",
-                    i === itemIdx ? (it.heavy ? "bg-primary text-primary-foreground border-primary" : "bg-accent text-accent-foreground border-accent") : "bg-card border-border")}>
-                  <span className="text-sm font-medium">{it.heavy ? "Heavy" : "Light"}</span>
+                <button
+                  key={it.key}
+                  onClick={() => setItemIdx(i)}
+                  data-testid={`button-item-${it.key}`}
+                  className={cn(
+                    "rounded-2xl border min-h-14 px-4 flex items-center justify-between transition",
+                    i === itemIdx
+                      ? it.heavy
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-accent text-accent-foreground border-accent"
+                      : "bg-card border-border",
+                  )}
+                >
+                  <span className="text-sm font-medium">
+                    {it.heavy ? (isAr ? "مفخّم" : "Heavy") : (isAr ? "مرقّق" : "Light")}
+                  </span>
                   <span dir="rtl" lang="ar" className="font-arabic text-2xl">{it.arabic}</span>
                 </button>
               ))}
@@ -111,37 +325,120 @@ export default function PracticePage() {
           )}
 
           <AnimatePresence mode="wait">
-            <motion.div key={item.key} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.25 }}
-              className="rounded-[2rem] bg-card border border-border overflow-hidden">
-              <div className={cn("relative px-6 py-10 text-center", item.drillType === "alternation_drill" || item.drillType === "quran_example" ? "bg-secondary/60" : item.heavy ? "bg-primary/[0.06]" : "bg-accent/10")}>
+            <motion.div
+              key={item.key}
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.25 }}
+              className="rounded-[2rem] bg-card border border-border overflow-hidden"
+            >
+              <div
+                className={cn(
+                  "relative px-6 py-10 text-center",
+                  item.drillType === "alternation_drill" || item.drillType === "quran_example"
+                    ? "bg-secondary/60"
+                    : item.heavy
+                      ? "bg-primary/[0.06]"
+                      : "bg-accent/10",
+                )}
+              >
                 <div className="absolute inset-0 girih opacity-30" />
-                <p dir="rtl" lang="ar" data-testid={`text-arabic-${item.key}`}
-                  className={cn("relative font-arabic leading-[1.6]", item.arabic.length > 12 ? "text-4xl md:text-5xl" : "text-7xl md:text-8xl", !item.display && (item.heavy ? "text-primary" : "text-accent"))}>
+                <p
+                  dir="rtl"
+                  lang="ar"
+                  data-testid={`text-arabic-${item.key}`}
+                  className={cn(
+                    "relative font-arabic leading-[1.6]",
+                    item.arabic.length > 12 ? "text-4xl md:text-5xl" : "text-7xl md:text-8xl",
+                    !item.display && (item.heavy ? "text-primary" : "text-accent"),
+                  )}
+                >
                   {item.display ?? item.arabic}
                 </p>
-                <p className="relative mt-2 text-sm font-medium text-muted-foreground">{item.label}</p>
+                <p className="relative mt-2 text-sm font-medium text-muted-foreground">
+                  {isAr ? item.labelAr : item.labelEn}
+                </p>
                 {item.drillType === "quran_example" && quranVerse && (
                   <div className="relative mt-3 inline-flex flex-col items-center gap-1">
-                    <p className="text-xs italic text-muted-foreground">“{quranVerse.translation}”</p>
+                    {!isAr && <p className="text-xs italic text-muted-foreground">“{quranVerse.translation}”</p>}
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-background/80 border border-border/70 px-3 py-1 text-[11px] text-muted-foreground">
                       <BookOpenCheck className="h-3 w-3 text-primary" />
-                      {quranVerse.surahName} {quranVerse.verseKey} · Juz {quranVerse.juzNumber} · Page {quranVerse.pageNumber} · {quranVerse.source}
+                      {isAr
+                        ? `سورة الكافرون ${quranVerse.verseKey} · الجزء ${quranVerse.juzNumber} · صفحة ${quranVerse.pageNumber}`
+                        : `${quranVerse.surahName} ${quranVerse.verseKey} · Juz ${quranVerse.juzNumber} · Page ${quranVerse.pageNumber}`}
                     </span>
                   </div>
                 )}
               </div>
+
               <div className="p-5 space-y-5">
-                <p className="text-sm leading-relaxed flex gap-2"><Headphones className="h-4 w-4 mt-0.5 text-accent shrink-0" />{item.note}</p>
-                <div>
-                  <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">1 · Listen</p>
-                  <AudioButton src={audioUrl(item.audio)} label="Play model recitation" testId={`button-play-model-${item.key}`} className="w-full" />
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-sm leading-relaxed flex gap-2">
+                    <Headphones className="h-4 w-4 mt-0.5 text-accent shrink-0" />
+                    <span>
+                      {isAr ? item.noteAr : item.noteEn}
+                      {!isAr && item.heavy && <> (<ArabicTerm ar="التَّفْخِيم" en="Tafkhim" />)</>}
+                      {!isAr && item.guideLetter === "kaf" && <> (<ArabicTerm ar="التَّرْقِيق" en="Tarqiq" />)</>}
+                    </span>
+                  </p>
                 </div>
+
+                {/* Optional Instant 2D Articulation Peek right inside Practice */}
+                {item.guideLetter && (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setShowGuide((v) => !v)}
+                      data-testid="button-toggle-practice-guide"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline underline-offset-4"
+                    >
+                      {showGuide ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      {showGuide
+                        ? isAr ? "إخفاء الرسم التوضيحي للمخرج" : "Hide 2D tongue guide"
+                        : isAr ? "اعرض الرسم التوضيحي للمخرج (2D)" : "Show 2D tongue & mouth guide"}
+                    </button>
+                    {showGuide && (
+                      <div className="mt-3 rounded-2xl bg-background border border-border/60 p-3">
+                        <ArticulationGuide letter={item.guideLetter} />
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div>
-                  <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">2 · Record & compare</p>
+                  <p className={cn("text-xs text-muted-foreground mb-2", !isAr && "uppercase tracking-widest")}>
+                    {isAr ? "١ · استمع للنموذج" : "1 · Listen"}
+                  </p>
+                  <div className="grid sm:grid-cols-[1.4fr_1fr] gap-2">
+                    <AudioButton
+                      src={audioUrl(item.audio)}
+                      label={isAr ? "تشغيل التلاوة النموذجية" : "Play model recitation"}
+                      testId={`button-play-model-${item.key}`}
+                      className="w-full"
+                    />
+                    <AudioButton
+                      src={audioUrl(item.audio)}
+                      label={isAr ? "استمع ببطء (٠.٥×)" : "Listen slowly (0.5×)"}
+                      testId={`button-play-slow-${item.key}`}
+                      variant="soft"
+                      playbackRate={0.65}
+                      className="w-full"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <p className={cn("text-xs text-muted-foreground mb-2", !isAr && "uppercase tracking-widest")}>
+                    {isAr ? "٢ · سجّل وقارن صوتك" : "2 · Record & compare"}
+                  </p>
                   <Recorder resetKey={item.key} />
                 </div>
+
                 <div>
-                  <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">3 · Rate yourself</p>
+                  <p className={cn("text-xs text-muted-foreground mb-2", !isAr && "uppercase tracking-widest")}>
+                    {isAr ? "٣ · قيّم نطقك بصدق" : "3 · Rate yourself"}
+                  </p>
                   <RatingBar sessionId={sessionId} drillType={item.drillType} itemKey={item.key} arabicText={item.arabic} />
                 </div>
               </div>
@@ -151,17 +448,32 @@ export default function PracticePage() {
       </AnimatePresence>
 
       <div className="flex justify-between gap-3 mt-6">
-        <button onClick={() => go(stage - 1)} disabled={stage === 0} data-testid="button-prev-stage"
-          className="flex items-center gap-2 rounded-full border border-border bg-card px-5 min-h-12 text-sm font-medium disabled:opacity-40">
-          <ArrowLeft className="h-4 w-4" /> Back
+        <button
+          onClick={() => go(stage - 1)}
+          disabled={stage === 0}
+          data-testid="button-prev-stage"
+          className="flex items-center gap-2 rounded-full border border-border bg-card px-5 min-h-12 text-sm font-medium disabled:opacity-40"
+        >
+          <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+          {isAr ? "السابق" : "Back"}
         </button>
         {stage < STAGES.length - 1 ? (
-          <button onClick={() => go(stage + 1)} data-testid="button-next-stage" className="flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 min-h-12 text-sm font-semibold">
-            {STAGES[stage + 1].n} <ArrowRight className="h-4 w-4" />
+          <button
+            onClick={() => go(stage + 1)}
+            data-testid="button-next-stage"
+            className="flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 min-h-12 text-sm font-semibold"
+          >
+            {isAr ? STAGES[stage + 1].nAr : STAGES[stage + 1].nEn}
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" />
           </button>
         ) : (
-          <button onClick={() => nav("/progress")} data-testid="button-see-progress" className="flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 min-h-12 text-sm font-semibold">
-            See progress <ArrowRight className="h-4 w-4" />
+          <button
+            onClick={() => nav("/progress")}
+            data-testid="button-see-progress"
+            className="flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 min-h-12 text-sm font-semibold"
+          >
+            {isAr ? "اعرض تقدّمك" : "See progress"}
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" />
           </button>
         )}
       </div>
