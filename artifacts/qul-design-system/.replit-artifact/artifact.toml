@@ -1,0 +1,19 @@
+kind = "design-system"
+previewPath = "/qul-design-system/"
+title = "QUL Design System"
+description = "The reusable design system for QUL’s English-led Quran pronunciation and Tajweed companion. It documents the approved QUL identity, light and dark tokens, typography for English and Arabic Quran content, instructional icon and illustration language, and source-faithful interface components for the nine-chapter curriculum."
+version = "1.0.0"
+id = "artifacts/qul-design-system"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/qul-design-system/" ]
+localPort = 18674
+
+[services.development]
+run = "pnpm --filter @workspace/qul-design-system run dev"
+
+[services.env]
+PORT = "18674"
+BASE_PATH = "/qul-design-system/"
