@@ -4,6 +4,7 @@ export const modules: ModuleMap = {
   "./components/mockups/qul-brand/ManuscriptEditorial.tsx": () => import("../components/mockups/qul-brand/ManuscriptEditorial.tsx"),
   "./components/mockups/qul-brand/ModernMadrasa.tsx": () => import("../components/mockups/qul-brand/ModernMadrasa.tsx"),
   "./components/mockups/qul-brand/SanctuaryNight.tsx": () => import("../components/mockups/qul-brand/SanctuaryNight.tsx"),
+  "./components/mockups/qul-concepts/VisualTranslation.tsx": () => import("../components/mockups/qul-concepts/VisualTranslation.tsx"),
   "./components/mockups/qul-home-reframed/ListeningPath.tsx": () => import("../components/mockups/qul-home-reframed/ListeningPath.tsx"),
   "./components/mockups/qul-layouts/HomeCurriculumRail.tsx": () => import("../components/mockups/qul-layouts/HomeCurriculumRail.tsx"),
   "./components/mockups/qul-moodboards/DawnOnLimestone.tsx": () => import("../components/mockups/qul-moodboards/DawnOnLimestone.tsx"),
