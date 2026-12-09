@@ -16,9 +16,9 @@ function buildTongueGeometry(heavyFactor: number) {
     const x = pos.getX(i); // -1.6 (tip) to +1.6 (root)
     const z = pos.getZ(i); // -0.675 to +0.675
 
-    // Normalized 0 (tip) -> 1 (back root)
-    const t = (x + 1.6) / 3.2;
-    const zNorm = Math.abs(z) / 0.675; // 0 center, 1 lateral edge
+    // Normalized 0 (tip) -> 1 (back root), clamped to prevent negative float NaN in Math.pow
+    const t = Math.max(0, Math.min(1, (x + 1.6) / 3.2));
+    const zNorm = Math.min(1, Math.abs(z) / 0.675); // 0 center, 1 lateral edge
 
     // Taper width at front tip and gently at root
     const widthScale = Math.sin(Math.pow(t, 0.72) * Math.PI * 0.92) * 0.95 + 0.12;
@@ -297,11 +297,11 @@ export function Articulation3D({ letter }: { letter: Letter }) {
 
     let currentHeavy = targetHeavyRef.current;
     let animId = 0;
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      const t = (performance.now() - startTime) * 0.001;
 
       // Smoothly interpolate heavy factor
       const target = targetHeavyRef.current;
