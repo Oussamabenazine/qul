@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
 .ql-board {
   --ql-base: #F9FBFB;
@@ -147,8 +147,8 @@
 
 .ql-options {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
   margin-top: 13px;
 }
 
@@ -236,8 +236,7 @@
   font-size: 37px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -.095em;
-  transform: translate(-1px, 1px);
+  letter-spacing: 0;
 }
 
 .ql-mark i {
@@ -255,59 +254,17 @@
   right: 18px;
 }
 
-.ql-word-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
-}
-
 .ql-wordmark {
   color: var(--ql-ink);
   font-size: 36px;
   font-weight: 700;
   line-height: .93;
   font-kerning: normal;
-  letter-spacing: -.065em;
-  padding-right: .065em;
+  letter-spacing: -.055em;
+  padding-right: .055em;
 }
 
-.ql-arabic {
-  color: var(--ql-green);
-  font-family: "IBM Plex Sans Arabic", sans-serif;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -.025em;
-  margin-bottom: 2px;
-}
-
-.ql-bilingual .ql-word-stack { gap: 0; }
-.ql-bilingual .ql-word-stack { align-items: stretch; }
-.ql-bilingual .ql-wordmark {
-  font-size: 31px;
-  text-align: center;
-  letter-spacing: -.065em;
-  padding-right: .065em;
-}
-.ql-bilingual .ql-arabic {
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1;
-  text-align: center;
-  transform: scaleX(1.35);
-  transform-origin: center;
-  letter-spacing: -.01em;
-  margin-bottom: 1px;
-}
-
-.ql-vertical .ql-word-stack { align-items: center; }
-.ql-vertical .ql-arabic { text-align: center; }
-.ql-vertical.ql-bilingual { gap: 10px; }
-.ql-vertical.ql-bilingual .ql-word-stack { gap: 0; align-items: stretch; }
-.ql-vertical.ql-bilingual .ql-wordmark,
-.ql-vertical.ql-bilingual .ql-arabic { text-align: center; }
-.ql-vertical.ql-bilingual .ql-mark { margin-bottom: 0; }
+.ql-vertical .ql-wordmark { text-align: center; }
 
 .ql-axis {
   position: absolute;
@@ -425,7 +382,6 @@
 
 @media (max-width: 1050px) {
   .ql-board { padding: 42px 34px 28px; }
-  .ql-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ql-stage { height: 220px; }
 }
 
