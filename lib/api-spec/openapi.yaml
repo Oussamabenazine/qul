@@ -1,0 +1,269 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Qul Quran Pronunciation Trainer API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: progress
+    description: Learner practice progress operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /progress:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Get learner practice progress summary
+      description: Returns completed lessons, practiced sounds and words, recent attempts, and next recommended drill for an anonymous session
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Learner progress summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressSummary"
+    delete:
+      operationId: resetProgress
+      tags: [progress]
+      summary: Reset learner progress for a session
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Reset progress summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressSummary"
+  /progress/lesson:
+    post:
+      operationId: completeLesson
+      tags: [progress]
+      summary: Mark the Tafkhim & Tarqiq lesson completed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonCompletionInput"
+      responses:
+        "200":
+          description: Updated progress summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressSummary"
+  /progress/attempts:
+    post:
+      operationId: recordAttempt
+      tags: [progress]
+      summary: Record a pronunciation practice attempt and self-rating
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PracticeAttemptInput"
+      responses:
+        "201":
+          description: Recorded practice attempt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PracticeAttempt"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    DrillType:
+      type: string
+      enum:
+        - letter_qaf
+        - letter_kaf
+        - slow_drill
+        - alternation_drill
+        - word_drill
+        - quran_example
+    SelfRating:
+      type: string
+      enum:
+        - close
+        - need_more_practice
+    LessonCompletionInput:
+      type: object
+      required:
+        - sessionId
+      properties:
+        sessionId:
+          type: string
+          minLength: 1
+    PracticeAttemptInput:
+      type: object
+      required:
+        - sessionId
+        - drillType
+        - itemKey
+        - arabicText
+        - rating
+      properties:
+        sessionId:
+          type: string
+          minLength: 1
+        drillType:
+          $ref: "#/components/schemas/DrillType"
+        itemKey:
+          type: string
+          minLength: 1
+        arabicText:
+          type: string
+          minLength: 1
+        rating:
+          $ref: "#/components/schemas/SelfRating"
+    PracticeAttempt:
+      type: object
+      required:
+        - id
+        - sessionId
+        - drillType
+        - itemKey
+        - arabicText
+        - rating
+        - createdAt
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: string
+        drillType:
+          $ref: "#/components/schemas/DrillType"
+        itemKey:
+          type: string
+        arabicText:
+          type: string
+        rating:
+          $ref: "#/components/schemas/SelfRating"
+        createdAt:
+          type: string
+    PracticedItemSummary:
+      type: object
+      required:
+        - itemKey
+        - arabicText
+        - label
+        - attemptsCount
+        - closeCount
+        - needMorePracticeCount
+        - lastRating
+        - lastPracticedAt
+      properties:
+        itemKey:
+          type: string
+        arabicText:
+          type: string
+        label:
+          type: string
+        attemptsCount:
+          type: integer
+        closeCount:
+          type: integer
+        needMorePracticeCount:
+          type: integer
+        lastRating:
+          type: ["string", "null"]
+        lastPracticedAt:
+          type: ["string", "null"]
+    RecommendedDrill:
+      type: object
+      required:
+        - drillKey
+        - title
+        - arabicPrompt
+        - reason
+        - route
+      properties:
+        drillKey:
+          type: string
+        title:
+          type: string
+        arabicPrompt:
+          type: string
+        reason:
+          type: string
+        route:
+          type: string
+    ProgressSummary:
+      type: object
+      required:
+        - sessionId
+        - lessonCompleted
+        - soundsPracticed
+        - wordsPracticed
+        - drillsCompleted
+        - totalAttempts
+        - closeAttempts
+        - completionPercent
+        - nextRecommendedDrill
+        - recentAttempts
+      properties:
+        sessionId:
+          type: string
+        lessonCompleted:
+          type: boolean
+        soundsPracticed:
+          type: array
+          items:
+            $ref: "#/components/schemas/PracticedItemSummary"
+        wordsPracticed:
+          type: array
+          items:
+            $ref: "#/components/schemas/PracticedItemSummary"
+        drillsCompleted:
+          type: array
+          items:
+            type: string
+        totalAttempts:
+          type: integer
+        closeAttempts:
+          type: integer
+        completionPercent:
+          type: integer
+        nextRecommendedDrill:
+          $ref: "#/components/schemas/RecommendedDrill"
+        recentAttempts:
+          type: array
+          items:
+            $ref: "#/components/schemas/PracticeAttempt"

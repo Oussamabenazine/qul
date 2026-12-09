@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Qul — Quran Pronunciation Trainer"
+description = "A calm, mobile-first Quran pronunciation and tajweed trainer focused on Tafkhim and Tarqiq (heavy and light sounds) through the ق / ك contrast, featuring a 2D articulation guide, model audio, voice recording and comparison, structured drills, and progress tracking."
+version = "1.0.0"
+id = "artifacts/qul"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19404
+
+[services.development]
+run = "pnpm --filter @workspace/qul run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/qul", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/qul/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19404"
+BASE_PATH = "/"

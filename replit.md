@@ -1,0 +1,34 @@
+# Qul — Quran Pronunciation Trainer
+
+A calm, mobile-first Quran pronunciation and tajweed trainer focused on Tafkhim and Tarqiq (heavy and light sounds) through the ق / ك contrast.
+
+## Run & Operate
+
+- `pnpm --filter @workspace/api-server run dev` — run the API server
+- `pnpm --filter @workspace/qul run dev` — run the Qul web app
+- `pnpm run typecheck` — full typecheck across all packages
+- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from `lib/api-spec/openapi.yaml`
+- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
+- Required env: `DATABASE_URL` — Postgres connection string
+
+## Stack
+
+- pnpm workspaces, Node.js 24, TypeScript 5.9
+- Frontend: React + Vite (`artifacts/qul`), Tailwind CSS, Framer Motion, Wouter, TanStack Query
+- API: Express 5 (`artifacts/api-server`)
+- DB: PostgreSQL + Drizzle ORM (`lib/db`)
+- Validation & API codegen: OpenAPI 3.1 + Orval (`lib/api-spec`, `lib/api-zod`, `lib/api-client-react`)
+
+## Where things live
+
+- `artifacts/qul/` — Mobile-first React frontend (`src/pages/home.tsx`, `lesson.tsx`, `practice.tsx`, `progress.tsx`, `src/components/articulation.tsx`, `recorder.tsx`, `audio-button.tsx`)
+- `artifacts/qul/public/audio/` — Local Arabic model audio files (`qaf.mp3`, `kaf.mp3`, `qaf-slow.mp3`, `kaf-slow.mp3`, `alternation.mp3`, `qalb.mp3`, `kalb.mp3`, `quran-example.mp3`)
+- `lib/api-spec/openapi.yaml` — OpenAPI contract for progress endpoints
+- `lib/db/src/schema/practice.ts` — PostgreSQL schema (`practice_sessions`, `practice_attempts`)
+- `artifacts/api-server/src/routes/progress.ts` — Express routes for anonymous session progress tracking
+
+## Architecture decisions
+
+- Works without login via an anonymous `qul_session_id` stored in `localStorage`, persisted to PostgreSQL for cross-reload progress tracking.
+- Model audio is stored locally in `artifacts/qul/public/audio/` so playback is fast and reliable without external runtime dependencies.
+- User recording uses the browser `MediaRecorder` API with local in-browser playback comparison and self-rating ("Close" / "Need more practice").
