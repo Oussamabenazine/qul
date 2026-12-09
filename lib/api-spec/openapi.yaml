@@ -100,8 +100,54 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PracticeAttempt"
+  /quran/verse:
+    get:
+      operationId: getQuranVerse
+      tags: [progress]
+      summary: Fetch verified Quranic verse from Quran Foundation API
+      description: Proxies Quran Foundation v4 API with graceful fallback for Surah Al-Kafirun 109:1
+      parameters:
+        - name: verseKey
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Verified Quranic verse data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuranVerse"
 components:
   schemas:
+    QuranVerse:
+      type: object
+      required:
+        - verseKey
+        - surahName
+        - textUthmani
+        - translation
+        - juzNumber
+        - pageNumber
+        - source
+      properties:
+        verseKey:
+          type: string
+        surahName:
+          type: string
+        textUthmani:
+          type: string
+        textTajweed:
+          type: ["string", "null"]
+        translation:
+          type: string
+        juzNumber:
+          type: integer
+        pageNumber:
+          type: integer
+        source:
+          type: string
     HealthStatus:
       type: object
       properties:

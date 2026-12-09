@@ -5,6 +5,18 @@
  * Qul Quran Pronunciation Trainer API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface QuranVerse {
+  verseKey: string;
+  surahName: string;
+  textUthmani: string;
+  /** @nullable */
+  textTajweed?: string | null;
+  translation: string;
+  juzNumber: number;
+  pageNumber: number;
+  source: string;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -97,5 +109,9 @@ export type GetProgressParams = {
 export type ResetProgressParams = {
   /** @minLength 1 */
   sessionId: string;
+};
+
+export type GetQuranVerseParams = {
+  verseKey?: string;
 };
 

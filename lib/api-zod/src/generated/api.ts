@@ -219,3 +219,23 @@ export const RecordAttemptResponse = zod.object({
 })
 
 
+/**
+ * Proxies Quran Foundation v4 API with graceful fallback for Surah Al-Kafirun 109:1
+ * @summary Fetch verified Quranic verse from Quran Foundation API
+ */
+export const GetQuranVerseQueryParams = zod.object({
+  "verseKey": zod.coerce.string().optional()
+})
+
+export const GetQuranVerseResponse = zod.object({
+  "verseKey": zod.string(),
+  "surahName": zod.string(),
+  "textUthmani": zod.string(),
+  "textTajweed": zod.string().nullish(),
+  "translation": zod.string(),
+  "juzNumber": zod.int(),
+  "pageNumber": zod.int(),
+  "source": zod.string()
+})
+
+

@@ -9,7 +9,7 @@ const SOON = [
   ["More tajweed rules", "Ghunnah, madd, qalqalah"],
   ["Personalized pronunciation feedback", "Guidance shaped to your voice"],
   ["Recitation analysis", "Listen across a whole ayah"],
-  ["Full 3D mouth and tongue simulation", "Rotate and inspect every makhraj"],
+  ["Full 3D animation for all 28 letters", "Expand our 3D ق / ك cutaway to every makhraj"],
   ["Teacher review", "Share a recording with your teacher"],
 ];
 

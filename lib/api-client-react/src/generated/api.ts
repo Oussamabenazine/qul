@@ -26,11 +26,13 @@ import type {
 
 import type {
   GetProgressParams,
+  GetQuranVerseParams,
   HealthStatus,
   LessonCompletionInput,
   PracticeAttempt,
   PracticeAttemptInput,
   ProgressSummary,
+  QuranVerse,
   ResetProgressParams
 } from './api.schemas';
 
@@ -538,4 +540,125 @@ export const useRecordAttempt = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getRecordAttemptMutationOptions(options), queryClient);
     }
+
+export const getGetQuranVerseUrl = (params?: GetQuranVerseParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/quran/verse?${stringifiedParams}` : `/api/quran/verse`
+}
+
+/**
+ * Proxies Quran Foundation v4 API with graceful fallback for Surah Al-Kafirun 109:1
+ * @summary Fetch verified Quranic verse from Quran Foundation API
+ */
+export const getQuranVerse = async (params?: GetQuranVerseParams, options?: Parameters<typeof customFetch>[1]): Promise<QuranVerse> => {
+
+  return customFetch<QuranVerse>(getGetQuranVerseUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetQuranVerseQueryKey = (params?: GetQuranVerseParams,) => {
+    return [
+    `/api/quran/verse`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetQuranVerseQueryOptions = <TData = Awaited<ReturnType<typeof getQuranVerse>>, TError = ErrorType<unknown>>(params?: GetQuranVerseParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuranVerse>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetQuranVerseQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQuranVerse>>> = ({ signal }) => getQuranVerse(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQuranVerse>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetQuranVerseQueryResult = NonNullable<Awaited<ReturnType<typeof getQuranVerse>>>
+export type GetQuranVerseQueryError = ErrorType<unknown>
+
+
+/**
+ * Proxies Quran Foundation v4 API with graceful fallback for Surah Al-Kafirun 109:1
+ * @summary Fetch verified Quranic verse from Quran Foundation API
+ */
+export function useGetQuranVerse<TData = Awaited<ReturnType<typeof getQuranVerse>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetQuranVerseParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuranVerse>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getQuranVerse>>,
+          TError,
+          Awaited<ReturnType<typeof getQuranVerse>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Proxies Quran Foundation v4 API with graceful fallback for Surah Al-Kafirun 109:1
+ * @summary Fetch verified Quranic verse from Quran Foundation API
+ */
+export function useGetQuranVerse<TData = Awaited<ReturnType<typeof getQuranVerse>>, TError = ErrorType<unknown>>(
+ params?: GetQuranVerseParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuranVerse>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getQuranVerse>>,
+          TError,
+          Awaited<ReturnType<typeof getQuranVerse>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Proxies Quran Foundation v4 API with graceful fallback for Surah Al-Kafirun 109:1
+ * @summary Fetch verified Quranic verse from Quran Foundation API
+ */
+export function useGetQuranVerse<TData = Awaited<ReturnType<typeof getQuranVerse>>, TError = ErrorType<unknown>>(
+ params?: GetQuranVerseParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuranVerse>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Proxies Quran Foundation v4 API with graceful fallback for Surah Al-Kafirun 109:1
+ * @summary Fetch verified Quranic verse from Quran Foundation API
+ */
+export function useGetQuranVerse<TData = Awaited<ReturnType<typeof getQuranVerse>>, TError = ErrorType<unknown>>(
+ params?: GetQuranVerseParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuranVerse>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetQuranVerseQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
