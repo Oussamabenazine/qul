@@ -1,6 +1,6 @@
-# Qul — Quran Pronunciation Trainer
+# Qul — Quran Pronunciation & Tajweed Companion
 
-A calm, mobile-first Quran pronunciation and tajweed trainer focused on Tafkhim and Tarqiq (heavy and light sounds) through the ق / ك contrast.
+A calm, mobile-first Quran pronunciation and tajweed practice companion helping Muslims build a confident, accurate, and lifelong connection with the Quran. (The current MVP's first starter module focuses on Tafkhim and Tarqiq through the ق / ك contrast, while the brand and product vision span full Quranic recitation mastery.)
 
 ## Run & Operate
 

@@ -46,12 +46,12 @@ const branches = [
     y: 603,
     w: 300,
     h: 126,
-    title: "The Craft of Sound",
-    lead: "Tafkhim (ق) & Tarqiq (ك)",
+    title: "The Craft of Recitation",
+    lead: "Tajweed & Vocal Mastery",
     leaves: [
-      { x: 55, y: 588, w: 280, text: "Weight (dome resonance) vs. Air (crisp edge)" },
+      { x: 55, y: 588, w: 280, text: "Makharij, sifat & giving every letter its right" },
       { x: 55, y: 644, w: 280, text: "Listen → Slow 0.5× → Speak → Reflect" },
-      { x: 55, y: 700, w: 280, text: "Gentle 2D tongue / mouth clarity" },
+      { x: 55, y: 700, w: 280, text: "Gentle 2D visual clarity (1st starter lesson: Tafkhim/Tarqiq)" },
     ],
   },
   {
@@ -114,7 +114,7 @@ const keywordGroups = [
   },
   {
     title: "Sound & Craft",
-    words: ["Breath", "Resonance", "Weight & Air", "Cadence", "Oral Heritage"],
+    words: ["Breath", "Resonance", "Articulation", "Cadence", "Oral Heritage"],
   },
   {
     title: "Material & Light",
