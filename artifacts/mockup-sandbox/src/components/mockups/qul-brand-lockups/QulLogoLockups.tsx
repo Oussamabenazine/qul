@@ -1,6 +1,6 @@
 import "./qul-logo-lockups.css";
 
-type LockupProps = { vertical?: boolean };
+type LockupProps = { size?: "master" | "medium" | "small" | "micro" };
 
 function QulMark() {
   return (
@@ -12,18 +12,19 @@ function QulMark() {
   );
 }
 
-function Lockup({ vertical = false }: LockupProps) {
+function Lockup({ size = "master" }: LockupProps) {
   return (
-    <div className={`ql-lockup${vertical ? " ql-vertical" : " ql-horizontal"}`}>
+    <div className={`ql-lockup ql-size-${size}`}>
       <QulMark />
       <span className="ql-wordmark">QUL</span>
     </div>
   );
 }
 
-const options = [
-  { number: "01", title: "Horizontal lockup", note: "Mark leads · wordmark follows", vertical: false },
-  { number: "02", title: "Vertical lockup", note: "Mark above · wordmark below", vertical: true },
+const sizeChecks = [
+  { size: "medium" as const, badge: "40 px", context: "Compact navigation" },
+  { size: "small" as const, badge: "32 px", context: "Dense interface" },
+  { size: "micro" as const, badge: "24 px", context: "Smallest check" },
 ];
 
 export function QulLogoLockups() {
@@ -32,8 +33,8 @@ export function QulLogoLockups() {
       <header className="ql-header">
         <div className="ql-heading">
           <div className="ql-eyebrow"><span>QUL / IDENTITY STUDY</span><i /></div>
-          <h1>One name.<br /><em>Two arrangements.</em></h1>
-          <p>A focused comparison of the QUL English wordmark in two clear, considered arrangements.</p>
+          <h1>One name.<br /><em>One arrangement.</em></h1>
+          <p>The horizontal English lockup leads. A few smaller proofs check that the same mark stays legible as it scales down.</p>
         </div>
         <aside className="ql-status">
           <span className="ql-status-mark"><i /></span>
@@ -44,26 +45,33 @@ export function QulLogoLockups() {
         </aside>
       </header>
 
-        <section className="ql-study" aria-label="Two English QUL logo lockup arrangements">
+      <section className="ql-study" aria-label="QUL horizontal English lockup study">
         <div className="ql-study-top">
-          <span>LOCKUP COMPARISON</span>
-          <span>FIXED MARK · #397A69 / #D39A4B</span>
+          <span>MASTER LOCKUP · HORIZONTAL</span>
+          <span>PREFERRED DIRECTION · EXPLORATORY</span>
         </div>
-        <div className="ql-options">
-          {options.map((option) => (
-            <article className="ql-option" key={option.number}>
-              <div className="ql-option-meta">
-                <span>{option.number}</span>
-                <small>ENGLISH ONLY</small>
-              </div>
-              <div className="ql-stage">
-                <Lockup vertical={option.vertical} />
-                <span className={`ql-axis ${option.vertical ? "ql-axis-vertical" : ""}`} aria-hidden="true" />
-              </div>
-              <div className="ql-option-caption">
-                <h2>{option.title}</h2>
-                <p>{option.note}</p>
-              </div>
+        <article className="ql-master">
+          <div className="ql-master-stage">
+            <Lockup />
+            <span className="ql-axis" aria-hidden="true" />
+          </div>
+          <div className="ql-master-caption">
+            <div><small>01 / MASTER</small><h2>Mark leads. QUL follows.</h2></div>
+            <p>Solid green badge · white Q · two yellow dots<br />Tightened wordmark · no outer stroke</p>
+          </div>
+        </article>
+      </section>
+
+      <section className="ql-scale" aria-label="Smaller horizontal lockup size checks">
+        <div className="ql-scale-heading">
+          <div><small>02 / SIZE CHECK</small><h2>One lockup, scaled down.</h2></div>
+          <p>Same horizontal relationship throughout.<br />No alternate arrangements.</p>
+        </div>
+        <div className="ql-scale-row">
+          {sizeChecks.map((sample) => (
+            <article className="ql-size-sample" key={sample.size}>
+              <div className="ql-size-stage"><Lockup size={sample.size} /></div>
+              <div className="ql-size-caption"><b>{sample.badge}</b><span>{sample.context}</span></div>
             </article>
           ))}
         </div>
@@ -81,14 +89,14 @@ export function QulLogoLockups() {
           <span className="ql-note-index">B</span>
           <div>
             <small>WORDMARK FIT</small>
-            <p>QUL is tightened as a unit, while preserving open counters and enough air between letters to stay balanced.</p>
+            <p>QUL is optically tightened, while preserving open counters and enough air between letters to stay balanced.</p>
           </div>
         </div>
         <div className="ql-note ql-note-mark">
           <span className="ql-note-index">C</span>
           <div>
             <small>MARK HELD CONSTANT</small>
-            <p>Solid green badge, white Q, two yellow listening dots. The Q is centered in the badge; the mark stays unchanged across both arrangements.</p>
+            <p>Solid green badge, geometrically centered white Q, two fixed yellow listening dots, and no outer stroke.</p>
           </div>
         </div>
       </section>

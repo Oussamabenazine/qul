@@ -47,9 +47,10 @@
 
 .ql-eyebrow,
 .ql-study-top,
-.ql-option-meta,
 .ql-note small,
 .ql-status small,
+.ql-scale-heading small,
+.ql-master-caption small,
 .ql-footer {
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -145,46 +146,14 @@
 
 .ql-study-top span:last-child { color: var(--ql-green); }
 
-.ql-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+.ql-master {
   margin-top: 13px;
-}
-
-.ql-option {
-  min-width: 0;
   border: 1px solid var(--ql-line);
   background: rgba(255,255,255,.46);
-  transition: transform .25s ease, border-color .25s ease;
 }
 
-.ql-option:hover {
-  transform: translateY(-3px);
-  border-color: #AFC9BF;
-}
-
-.ql-option-meta {
-  height: 39px;
-  padding: 0 15px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #E5ECE9;
-  color: #6F847B;
-  font-size: 9px;
-}
-
-.ql-option-meta > span {
-  font-size: 10px;
-  color: var(--ql-green);
-  font-weight: 700;
-}
-
-.ql-option-meta small { font-size: 8px; }
-
-.ql-stage {
-  height: 250px;
+.ql-master-stage {
+  height: 300px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -192,20 +161,20 @@
   overflow: hidden;
 }
 
-.ql-stage::before {
+.ql-master-stage::before {
   content: "";
   position: absolute;
-  width: 180px;
-  height: 180px;
+  width: 218px;
+  height: 218px;
   border: 1px solid rgba(57,122,105,.075);
   border-radius: 50%;
 }
 
-.ql-stage::after {
+.ql-master-stage::after {
   content: "";
   position: absolute;
-  width: 132px;
-  height: 132px;
+  width: 158px;
+  height: 158px;
   border: 1px solid rgba(57,122,105,.075);
   border-radius: 50%;
 }
@@ -217,8 +186,7 @@
   align-items: center;
 }
 
-.ql-horizontal { gap: 17px; }
-.ql-vertical { flex-direction: column; gap: 13px; }
+.ql-lockup { gap: 17px; }
 
 .ql-mark {
   width: 54px;
@@ -233,10 +201,12 @@
 }
 
 .ql-mark b {
+  display: block;
   font-size: 37px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0;
+  font-family: "Space Grotesk", sans-serif;
 }
 
 .ql-mark i {
@@ -264,7 +234,112 @@
   padding-right: .055em;
 }
 
-.ql-vertical .ql-wordmark { text-align: center; }
+.ql-size-medium .ql-mark { width: 40px; height: 40px; border-radius: 12px 12px 12px 3px; }
+.ql-size-medium .ql-mark b { font-size: 28px; }
+.ql-size-medium .ql-mark i { top: 7px; right: 8px; width: 3px; height: 3px; }
+.ql-size-medium .ql-mark i:last-child { top: 12px; right: 13px; }
+.ql-size-medium .ql-wordmark { font-size: 28px; }
+.ql-size-medium { gap: 13px; }
+
+.ql-size-small .ql-mark { width: 32px; height: 32px; border-radius: 9px 9px 9px 2px; }
+.ql-size-small .ql-mark b { font-size: 22px; }
+.ql-size-small .ql-mark i { top: 5px; right: 6px; width: 2.5px; height: 2.5px; }
+.ql-size-small .ql-mark i:last-child { top: 9px; right: 10px; }
+.ql-size-small .ql-wordmark { font-size: 23px; }
+.ql-size-small { gap: 10px; }
+
+.ql-size-micro .ql-mark { width: 24px; height: 24px; border-radius: 7px 7px 7px 2px; }
+.ql-size-micro .ql-mark b { font-size: 17px; }
+.ql-size-micro .ql-mark i { top: 4px; right: 4px; width: 2px; height: 2px; }
+.ql-size-micro .ql-mark i:last-child { top: 7px; right: 7px; }
+.ql-size-micro .ql-wordmark { font-size: 18px; }
+.ql-size-micro { gap: 8px; }
+
+.ql-master-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 17px 20px;
+  border-top: 1px solid #E5ECE9;
+}
+
+.ql-master-caption small,
+.ql-scale-heading small {
+  color: var(--ql-green);
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.ql-master-caption h2,
+.ql-scale-heading h2 {
+  margin: 5px 0 0;
+  color: var(--ql-ink);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -.035em;
+}
+
+.ql-master-caption p {
+  margin: 0;
+  color: #71847D;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: right;
+}
+
+.ql-scale {
+  margin-top: 29px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ql-line);
+}
+
+.ql-scale-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+
+.ql-scale-heading h2 { font-size: 17px; }
+.ql-scale-heading p {
+  margin: 0;
+  color: #7A8D85;
+  font-size: 9px;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.ql-scale-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--ql-line);
+  background: rgba(255,255,255,.38);
+}
+
+.ql-size-sample + .ql-size-sample { border-left: 1px solid var(--ql-line); }
+.ql-size-stage {
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ql-size-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid #E5ECE9;
+  padding: 8px 12px;
+  color: #758780;
+  font-size: 8px;
+}
+
+.ql-size-caption b {
+  color: var(--ql-green);
+  font-size: 9px;
+  font-weight: 700;
+}
 
 .ql-axis {
   position: absolute;
@@ -289,37 +364,6 @@
 
 .ql-axis::before { left: 0; }
 .ql-axis::after { right: 0; background: var(--ql-gold); }
-
-.ql-axis-vertical {
-  width: 1px;
-  height: 24px;
-  bottom: 13px;
-}
-
-.ql-axis-vertical::before,
-.ql-axis-vertical::after { left: -2px; }
-.ql-axis-vertical::before { top: 0; }
-.ql-axis-vertical::after { top: auto; bottom: 0; right: auto; }
-
-.ql-option-caption {
-  padding: 14px 15px 16px;
-  border-top: 1px solid #E5ECE9;
-}
-
-.ql-option-caption h2 {
-  margin: 0;
-  color: var(--ql-ink);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: -.025em;
-}
-
-.ql-option-caption p {
-  margin: 5px 0 0;
-  color: #7C8D87;
-  font-size: 9px;
-  line-height: 1.45;
-}
 
 .ql-notes {
   display: grid;
@@ -382,7 +426,7 @@
 
 @media (max-width: 1050px) {
   .ql-board { padding: 42px 34px 28px; }
-  .ql-stage { height: 220px; }
+  .ql-master-stage { height: 270px; }
 }
 
 @media (max-width: 640px) {
@@ -390,9 +434,14 @@
   .ql-header { align-items: flex-start; flex-direction: column; gap: 22px; padding-bottom: 25px; }
   .ql-heading h1 { font-size: 42px; }
   .ql-status { align-self: stretch; }
-  .ql-study-top { font-size: 7px; }
-  .ql-options { grid-template-columns: 1fr; gap: 10px; }
-  .ql-stage { height: 205px; }
+  .ql-study-top { font-size: 7px; gap: 12px; }
+  .ql-master-stage { height: 220px; }
+  .ql-master-caption { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .ql-master-caption p { text-align: left; }
+  .ql-scale-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .ql-scale-heading p { text-align: left; }
+  .ql-size-stage { height: 76px; }
+  .ql-size-caption { align-items: flex-start; flex-direction: column; gap: 3px; padding: 7px; }
   .ql-notes { grid-template-columns: 1fr; }
   .ql-note { min-height: auto; padding: 14px 0; }
   .ql-note + .ql-note { border-left: 0; border-top: 1px solid var(--ql-line); padding-left: 0; }
@@ -400,5 +449,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ql-option { transition: none; }
+  .ql-master { transition: none; }
 }
