@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSearch, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Headphones } from "lucide-react";
-import type { DrillType } from "@workspace/api-client-react";
+import { ArrowLeft, ArrowRight, Headphones, BookOpenCheck } from "lucide-react";
+import { useGetQuranVerse, type DrillType } from "@workspace/api-client-react";
 import { PageTitle } from "@/components/shell";
 import { AudioButton } from "@/components/audio-button";
 import { Recorder } from "@/components/recorder";
@@ -56,6 +56,7 @@ export default function PracticePage() {
   const [stage, setStage] = useState(() => stageFromParam(drillParam));
   const [itemIdx, setItemIdx] = useState(() => itemFromParam(drillParam));
   const [dir, setDir] = useState(1);
+  const { data: quranVerse } = useGetQuranVerse({ verseKey: "109:1" });
 
   useEffect(() => { setStage(stageFromParam(drillParam)); setItemIdx(itemFromParam(drillParam)); }, [drillParam]);
 
@@ -119,6 +120,15 @@ export default function PracticePage() {
                   {item.display ?? item.arabic}
                 </p>
                 <p className="relative mt-2 text-sm font-medium text-muted-foreground">{item.label}</p>
+                {item.drillType === "quran_example" && quranVerse && (
+                  <div className="relative mt-3 inline-flex flex-col items-center gap-1">
+                    <p className="text-xs italic text-muted-foreground">“{quranVerse.translation}”</p>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-background/80 border border-border/70 px-3 py-1 text-[11px] text-muted-foreground">
+                      <BookOpenCheck className="h-3 w-3 text-primary" />
+                      {quranVerse.surahName} {quranVerse.verseKey} · Juz {quranVerse.juzNumber} · Page {quranVerse.pageNumber} · {quranVerse.source}
+                    </span>
+                  </div>
+                )}
               </div>
               <div className="p-5 space-y-5">
                 <p className="text-sm leading-relaxed flex gap-2"><Headphones className="h-4 w-4 mt-0.5 text-accent shrink-0" />{item.note}</p>

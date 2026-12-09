@@ -8,12 +8,14 @@
 
 export * from './drillType';
 export * from './getProgressParams';
+export * from './getQuranVerseParams';
 export * from './healthStatus';
 export * from './lessonCompletionInput';
 export * from './practiceAttempt';
 export * from './practiceAttemptInput';
 export * from './practicedItemSummary';
 export * from './progressSummary';
+export * from './quranVerse';
 export * from './recommendedDrill';
 export * from './resetProgressParams';
 export * from './selfRating';
