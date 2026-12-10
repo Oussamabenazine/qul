@@ -1,16 +1,23 @@
-import { createContext, useContext, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 
 export type Theme = "light" | "dark";
 
 const THEME_STORAGE_KEY = "qul-theme";
 
-function getInitialTheme(): Theme {
+function getSavedTheme(): Theme | null {
   try {
-    return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    return savedTheme === "light" || savedTheme === "dark" ? savedTheme : null;
   } catch (error) {
     console.warn("Unable to read the saved QUL theme preference.", error);
-    return "light";
+    return null;
   }
+}
+
+function getSystemTheme(): Theme {
+  return typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
 }
 
 const ThemeContext = createContext<{
@@ -19,24 +26,42 @@ const ThemeContext = createContext<{
 } | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [savedTheme, setSavedTheme] = useState<Theme | null>(getSavedTheme);
+  const [systemTheme, setSystemTheme] = useState<Theme>(getSystemTheme);
+  const theme = savedTheme ?? systemTheme;
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!mediaQuery) return;
+
+    const updateSystemTheme = (event: MediaQueryListEvent) => {
+      setSystemTheme(event.matches ? "dark" : "light");
+    };
+
+    setSystemTheme(mediaQuery.matches ? "dark" : "light");
+    mediaQuery.addEventListener("change", updateSystemTheme);
+    return () => mediaQuery.removeEventListener("change", updateSystemTheme);
+  }, []);
 
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
     root.style.colorScheme = theme;
-
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch (error) {
-      console.warn("Unable to save the QUL theme preference.", error);
-    }
   }, [theme]);
 
   const value = useMemo(
     () => ({
       theme,
-      toggleTheme: () => setTheme((currentTheme) => currentTheme === "light" ? "dark" : "light"),
+      toggleTheme: () => {
+        const nextTheme = theme === "light" ? "dark" : "light";
+        setSavedTheme(nextTheme);
+
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+        } catch (error) {
+          console.warn("Unable to save the QUL theme preference.", error);
+        }
+      },
     }),
     [theme],
   );
