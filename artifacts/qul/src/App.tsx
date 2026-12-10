@@ -12,6 +12,7 @@ import PracticePage from '@/pages/practice';
 import QuizPage from '@/pages/quiz';
 import ProgressPage from '@/pages/progress';
 import { Shell } from '@/components/shell';
+import { ThemeProvider } from '@/lib/theme';
 import {
   Route,
   Switch,
@@ -45,16 +46,18 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <MotionConfig reducedMotion="user">
-        <LanguageProvider>
-          <TooltipProvider>
-            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-              <Shell>
-                <Router />
-              </Shell>
-            </WouterRouter>
-            <Toaster />
-          </TooltipProvider>
-        </LanguageProvider>
+        <ThemeProvider>
+          <LanguageProvider>
+            <TooltipProvider>
+              <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+                <Shell>
+                  <Router />
+                </Shell>
+              </WouterRouter>
+              <Toaster />
+            </TooltipProvider>
+          </LanguageProvider>
+        </ThemeProvider>
       </MotionConfig>
     </QueryClientProvider>
   );

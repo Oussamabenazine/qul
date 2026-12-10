@@ -1,10 +1,11 @@
 import { type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, Home, Mic, LineChart, Languages, ClipboardCheck } from "lucide-react";
+import { BookOpen, Home, Mic, LineChart, Languages, ClipboardCheck, Moon, Sun } from "lucide-react";
 import { motion } from "framer-motion";
 import { QulLogo } from "@workspace/qul-design-system/components/qul-logo";
 import { cn } from "@workspace/qul-design-system/lib/utils";
 import { useLang } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 
 const NAV = [
   { href: "/", key: "home", en: "Home", ar: "الرئيسية", icon: Home },
@@ -17,7 +18,9 @@ const NAV = [
 export function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
   const { lang, setLang } = useLang();
+  const { theme, toggleTheme } = useTheme();
   const isAr = lang === "ar";
+  const isDark = theme === "dark";
 
   return (
     <div dir={isAr ? "rtl" : "ltr"} lang={lang} className={cn("min-h-[100dvh] flex flex-col", isAr && "font-sans")}>
@@ -93,6 +96,23 @@ export function Shell({ children }: { children: ReactNode }) {
                 EN
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              data-testid="button-theme-toggle"
+              aria-label={isAr
+                ? (isDark ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن")
+                : (isDark ? "Switch to light mode" : "Switch to dark mode")}
+              aria-pressed={isDark}
+              title={isAr ? (isDark ? "الوضع الفاتح" : "الوضع الداكن") : (isDark ? "Light mode" : "Dark mode")}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-muted px-3 min-h-11 sm:min-h-9 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+            >
+              {isDark
+                ? <Sun className="h-4 w-4" aria-hidden="true" />
+                : <Moon className="h-4 w-4" aria-hidden="true" />}
+              <span>{isAr ? (isDark ? "فاتح" : "داكن") : (isDark ? "Light" : "Dark")}</span>
+            </button>
           </div>
         </div>
       </header>
