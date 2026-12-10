@@ -2,8 +2,8 @@
 type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/qul-audio-identity/AudioLedIdentity.tsx": () => import("../components/mockups/qul-audio-identity/AudioLedIdentity.tsx"),
-  "./components/mockups/qul-audio-identity-solid/AudioLedIdentitySolidGreen.tsx": () => import("../components/mockups/qul-audio-identity-solid/AudioLedIdentitySolidGreen.tsx"),
   "./components/mockups/qul-audio-identity-fb/AudioLedIdentityF9FBFB.tsx": () => import("../components/mockups/qul-audio-identity-fb/AudioLedIdentityF9FBFB.tsx"),
+  "./components/mockups/qul-audio-identity-solid/AudioLedIdentitySolidGreen.tsx": () => import("../components/mockups/qul-audio-identity-solid/AudioLedIdentitySolidGreen.tsx"),
   "./components/mockups/qul-brand/ManuscriptEditorial.tsx": () => import("../components/mockups/qul-brand/ManuscriptEditorial.tsx"),
   "./components/mockups/qul-brand/ModernMadrasa.tsx": () => import("../components/mockups/qul-brand/ModernMadrasa.tsx"),
   "./components/mockups/qul-brand/SanctuaryNight.tsx": () => import("../components/mockups/qul-brand/SanctuaryNight.tsx"),

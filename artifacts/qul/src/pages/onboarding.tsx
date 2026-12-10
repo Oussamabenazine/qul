@@ -1,10 +1,24 @@
 import { useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Link, useLocation } from "wouter";
-import { ArrowRight, BookOpen, Check, CircleHelp, Lightbulb } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookMarked,
+  BookOpen,
+  Check,
+  CircleHelp,
+  ClipboardCheck,
+  Lightbulb,
+  Mic,
+  Sparkles,
+} from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@workspace/qul-design-system/components/ui/alert";
 import { Badge } from "@workspace/qul-design-system/components/ui/badge";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/qul-design-system/components/ui/card";
 import { Label } from "@workspace/qul-design-system/components/ui/label";
+import { Progress } from "@workspace/qul-design-system/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@workspace/qul-design-system/components/ui/radio-group";
 import {
   Select,
@@ -18,125 +32,177 @@ import { QUIZ_QUESTIONS } from "@/data/quiz-questions";
 import { useOnboarding, type Familiarity, type LearningGoal } from "@/hooks/use-onboarding";
 import { useLang } from "@/lib/i18n";
 
+const STEP_COUNT = 7;
+
 const COPY = {
   en: {
-    eyebrow: "A gentle place to begin",
-    title: "Find your starting point",
-    intro: "QUL is a guest-first, chapter-by-chapter companion for learning Hafs Tajweed. Choose a path that feels right for you; you can change it at any time.",
+    step: (current: number) => `Step ${current} of ${STEP_COUNT}`,
+    skip: "Skip setup",
+    back: "Back",
+    next: "Continue",
+    welcomeEyebrow: "A gentle place to begin",
+    welcomeTitle: "Find your starting point",
+    welcomeIntro: "QUL is a guest-first companion for learning the complete Hafs Tajweed curriculum, one chapter at a time.",
+    welcomeDetail: "Every chapter connects a clear lesson, Guided Practice, and a matching quiz. Start where you are; you can change your path at any time.",
+    chapters: "Nine connected chapters",
+    learn: "Learn",
+    learnDetail: "Explore the rule",
+    practice: "Guided Practice",
+    practiceDetail: "Try the chapter prompts",
+    quiz: "Chapter quiz",
+    quizDetail: "Check understanding",
     goalHeading: "What would help you most right now?",
+    goalIntro: "There is no wrong place to begin.",
     goalOptions: [
       ["foundations", "Start with the foundations", "Build a calm base across the core rules."],
       ["strengthen", "Strengthen rules I know", "Revisit familiar topics and make the ideas clearer."],
       ["chapter", "Focus on a chapter", "Choose one area to explore first."],
     ],
     familiarityHeading: "How familiar does Tajweed feel today?",
+    familiarityIntro: "This helps us frame a useful suggestion, not judge your knowledge.",
     familiarityOptions: [
-      ["new", "I’m new to these rules"],
-      ["some-rules", "I know some rules already"],
-      ["reviewing", "I’m reviewing what I’ve learned"],
+      ["new", "I’m new to these rules", "I would like a clear first step."],
+      ["some-rules", "I know some rules already", "I would like to connect ideas I have met before."],
+      ["reviewing", "I’m reviewing what I’ve learned", "I would like to revisit and refresh."],
     ],
-    chapterHeading: "Choose a starting chapter (optional)",
-    noChapter: "No chapter selected",
-    checkHeading: "Optional theory check",
-    checkIntro: "Optionally scan all nine chapters: each starts with one question, and a correct answer unlocks one follow-up. You can also check one chapter or skip this.",
-    checkDisclaimer: "This checks theory questions only, not recitation ability. Content review is still pending. It is not a grade or a claim of mastery.",
-    checkChapterPrompt: "Choose a chapter above for a focused check, or start the nine-chapter scan.",
+    chapterHeading: "Would you like to focus on a chapter?",
+    chapterIntro: "Optional. You can explore all nine chapters whenever you like.",
+    noChapter: "Choose later",
+    checkHeading: "Would a theory check help?",
+    checkIntro: "You can check one chapter, take a gentle look across all nine, or skip the check entirely.",
     checkAll: "Check all nine chapters",
-    checkOne: "Check selected chapter",
-    checkProgress: (current: string | number, total: string | number) => `Chapter ${current} of ${total}`,
+    checkAllDetail: "One starting question in each chapter. A correct answer can unlock one follow-up.",
+    checkOne: "Check my selected chapter",
+    checkOneDetail: "Start with the chapter you chose.",
+    noChapterSelected: "Choose a chapter in the previous step to check just that chapter.",
+    skipCheck: "Skip the theory check",
+    disclaimerTitle: "A note about this check",
+    disclaimer: "These are theory questions only. They do not assess recitation ability, and they are not a grade or a claim of mastery.",
+    pending: "Content review by a qualified Tajweed teacher is still pending.",
+    questionBaseline: "Starting question",
+    questionFollowUp: "Follow-up question",
+    chapterOf: (number: string, total: number) => `Chapter ${number} of ${total}`,
     nextChapter: "Next chapter",
-    finishCheck: "Finish check",
-    stopCheck: "Stop check",
-    allResults: "Your chapter suggestions",
-    notChecked: "Not checked",
-    baseline: "Starting question",
-    followUp: "Follow-up question",
+    finishCheck: "See suggestions",
+    continueFollowUp: "Continue to one follow-up",
+    answerPrompt: "Choose an answer when you are ready.",
     correct: "That answer matches the chapter explanation.",
-    incorrect: "This may be a good topic to review.",
-    resultHeading: "A suggestion for this chapter",
+    incorrect: "This may be a useful place to review.",
+    explanation: "Why this answer",
+    resultTitle: "A provisional suggestion",
     resultReview: "Review this chapter",
     resultFamiliar: "This chapter may feel familiar",
     resultReady: "Ready to try practice",
-    explanation: "Why this answer",
-    suggestionOnly: "These signals are provisional suggestions from theory questions.",
-    startHeading: "Your suggested starting chapter",
-    startFromGoal: "Based on the path you chose, you could begin here.",
-    override: "To change this suggestion, use the chapter selector above.",
-    lesson: "Explore this chapter",
-    practice: "Try guided practice",
+    resultNote: "A small theory check offers a starting hint only. You can choose a different chapter or learning activity.",
+    allResults: "Suggestions across the chapters",
+    notChecked: "Not checked",
+    recommendationHeading: "A place to start",
+    recommendationIntro: "Based on your choices and any theory-check signals, this chapter may be a useful next step.",
+    override: "Choose any chapter instead. This is a suggestion, not a placement decision.",
+    exploreLesson: "Explore lesson",
+    tryPractice: "Guided Practice",
+    takeQuiz: "Chapter quiz",
     continueGuest: "Continue as a guest",
-    skip: "Skip setup",
     localNotice: "Your choices stay on this device. No account is needed.",
-    completed: "Your preferences are saved on this device.",
-    reviewPending: "Lesson content is still awaiting expert review.",
+    saved: "Your preferences are saved on this device.",
   },
   ar: {
-    eyebrow: "بداية هادئة",
-    title: "اختر نقطة البداية المناسبة",
-    intro: "قُلْ رفيقٌ للتعلّم برواية حفص عن عاصم، فصلًا بعد فصل، مع البدء كضيف. اختر المسار الذي يناسبك، ويمكنك تغييره متى شئت.",
+    step: (current: number) => `الخطوة ${current} من ${STEP_COUNT}`,
+    skip: "تجاوز الإعداد",
+    back: "رجوع",
+    next: "متابعة",
+    welcomeEyebrow: "بداية هادئة",
+    welcomeTitle: "اختر نقطة البداية المناسبة",
+    welcomeIntro: "قُلْ رفيقٌ للبدء كضيف وتعلّم منهج التجويد الكامل برواية حفص، فصلًا بعد فصل.",
+    welcomeDetail: "يجمع كل فصل بين درس واضح وتدريب موجّه واختبار خاص به. ابدأ من حيث أنت، ويمكنك تغيير المسار متى شئت.",
+    chapters: "تسعة فصول مترابطة",
+    learn: "التعلّم",
+    learnDetail: "استكشف الحكم",
+    practice: "التدريب الموجّه",
+    practiceDetail: "جرّب أمثلة الفصل",
+    quiz: "اختبار الفصل",
+    quizDetail: "تحقّق من الفهم",
     goalHeading: "ما الذي يساعدك الآن؟",
+    goalIntro: "لا توجد بداية خاطئة.",
     goalOptions: [
       ["foundations", "البدء بالأساسيات", "بناء أساس هادئ في الأحكام الرئيسية."],
       ["strengthen", "تعزيز الأحكام التي أعرفها", "مراجعة الموضوعات المألوفة وتوضيحها."],
       ["chapter", "التركيز على فصل", "اختيار مجال واحد للبدء به."],
     ],
     familiarityHeading: "ما مدى ألفتك بأحكام التجويد؟",
+    familiarityIntro: "يساعدنا ذلك على تقديم اقتراح مناسب، لا على تقييم معرفتك.",
     familiarityOptions: [
-      ["new", "أنا جديد على هذه الأحكام"],
-      ["some-rules", "أعرف بعض الأحكام"],
-      ["reviewing", "أراجع ما تعلمته"],
+      ["new", "أنا جديد على هذه الأحكام", "أرغب في خطوة أولى واضحة."],
+      ["some-rules", "أعرف بعض الأحكام", "أرغب في ربط أفكار عرفتها من قبل."],
+      ["reviewing", "أراجع ما تعلمته", "أرغب في التذكّر والتجديد."],
     ],
-    chapterHeading: "اختر فصل البداية (اختياري)",
-    noChapter: "لم يتم اختيار فصل",
-    checkHeading: "تحقّق نظري اختياري",
-    checkIntro: "يمكنك إجراء تحقّق اختياري للفصول التسعة: يبدأ كل فصل بسؤال، وتُتاح متابعة عند الإجابة الصحيحة. ويمكنك التحقّق من فصل واحد أو تخطّي ذلك.",
-    checkDisclaimer: "هذا التحقّق للأسئلة النظرية فقط، ولا يقيس القدرة على التلاوة. المراجعة العلمية للمحتوى ما زالت معلّقة. لا توجد درجة أو ادعاء بالإتقان.",
-    checkChapterPrompt: "اختر فصلًا أعلاه للتحقّق منه، أو ابدأ التحقّق من الفصول التسعة.",
-    checkAll: "تحقّق من الفصول التسعة",
-    checkOne: "تحقّق من الفصل المحدد",
-    checkProgress: (current: string | number, total: string | number) => `الفصل ${current} من ${total}`,
+    chapterHeading: "هل ترغب في التركيز على فصل؟",
+    chapterIntro: "هذا اختياري. يمكنك استكشاف الفصول التسعة متى شئت.",
+    noChapter: "أختار لاحقًا",
+    checkHeading: "هل يفيدك التحقّق النظري؟",
+    checkIntro: "يمكنك التحقّق من فصل واحد أو إلقاء نظرة هادئة على الفصول التسعة أو تخطي ذلك تمامًا.",
+    checkAll: "التحقّق من الفصول التسعة",
+    checkAllDetail: "سؤال أساسي في كل فصل، وقد تتبعه متابعة واحدة عند الإجابة الصحيحة.",
+    checkOne: "التحقّق من الفصل المحدد",
+    checkOneDetail: "ابدأ بالفصل الذي اخترته.",
+    noChapterSelected: "اختر فصلًا في الخطوة السابقة للتحقّق منه وحده.",
+    skipCheck: "تخطّي التحقّق النظري",
+    disclaimerTitle: "ملاحظة حول هذا التحقّق",
+    disclaimer: "هذه أسئلة نظرية فقط. لا تقيس القدرة على التلاوة، وليست درجة أو ادعاءً بالإتقان.",
+    pending: "ما زال المحتوى بانتظار مراجعة معلّم تجويد مؤهّل.",
+    questionBaseline: "السؤال الأساسي",
+    questionFollowUp: "سؤال متابعة",
+    chapterOf: (number: string, total: number) => `الفصل ${number} من ${total}`,
     nextChapter: "الفصل التالي",
-    finishCheck: "إنهاء التحقّق",
-    stopCheck: "إيقاف التحقّق",
-    allResults: "اقتراحات الفصول",
-    notChecked: "لم يتم التحقّق",
-    baseline: "السؤال الأساسي",
-    followUp: "سؤال متابعة",
+    finishCheck: "عرض الاقتراحات",
+    continueFollowUp: "المتابعة إلى سؤال واحد",
+    answerPrompt: "اختر إجابة عندما تكون مستعدًا.",
     correct: "تتوافق الإجابة مع شرح الفصل.",
     incorrect: "قد يكون من المفيد مراجعة هذا الموضوع.",
-    resultHeading: "اقتراح لهذا الفصل",
+    explanation: "سبب الإجابة",
+    resultTitle: "اقتراح أولي",
     resultReview: "مراجعة هذا الفصل",
     resultFamiliar: "قد يكون هذا الفصل مألوفًا",
     resultReady: "يمكنك تجربة التدريب",
-    explanation: "سبب الإجابة",
-    suggestionOnly: "هذه مؤشرات أولية للاقتراح، مستندة إلى أسئلة نظرية.",
-    startHeading: "الفصل المقترح للبدء",
-    startFromGoal: "بناءً على المسار الذي اخترته، يمكنك البدء هنا.",
-    override: "لتغيير هذا الاقتراح، استخدم قائمة الفصول أعلاه.",
-    lesson: "استكشف هذا الفصل",
-    practice: "جرّب التدريب الموجّه",
+    resultNote: "يقدّم التحقّق النظري تلميحًا أوليًا فقط. يمكنك اختيار فصل أو نشاط آخر.",
+    allResults: "اقتراحات الفصول",
+    notChecked: "لم يتم التحقّق",
+    recommendationHeading: "بداية مقترحة",
+    recommendationIntro: "قد يكون هذا الفصل خطوة مناسبة بناءً على اختياراتك ومؤشرات التحقّق النظري.",
+    override: "يمكنك اختيار أي فصل آخر. هذا اقتراح وليس قرارًا بتحديد مستواك.",
+    exploreLesson: "استكشف الدرس",
+    tryPractice: "التدريب الموجّه",
+    takeQuiz: "اختبار الفصل",
     continueGuest: "المتابعة كضيف",
-    skip: "تجاوز الإعداد",
     localNotice: "تبقى اختياراتك على هذا الجهاز. لا حاجة إلى حساب.",
-    completed: "حُفظت تفضيلاتك على هذا الجهاز.",
-    reviewPending: "ما زال المحتوى بانتظار مراجعة خبير.",
+    saved: "حُفظت تفضيلاتك على هذا الجهاز.",
   },
 } as const;
 
 type UnitId = (typeof HAFS_UNITS)[number]["id"];
+type Step = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+const STEP_TITLES = {
+  en: ["Welcome", "Your goal", "Your familiarity", "A chapter", "Theory check", "Questions", "Your starting point"],
+  ar: ["مرحبًا", "هدفك", "مدى الألفة", "الفصل", "تحقّق نظري", "الأسئلة", "نقطة البداية"],
+};
 
 export default function OnboardingPage() {
   const { lang } = useLang();
+  const prefersReducedMotion = useReducedMotion();
   const isAr = lang === "ar";
   const copy = isAr ? COPY.ar : COPY.en;
+  const titles = isAr ? STEP_TITLES.ar : STEP_TITLES.en;
   const [, setLocation] = useLocation();
   const { preferences, updatePreferences, saveChapterCheck } = useOnboarding();
-  const [baselineAnswer, setBaselineAnswer] = useState<string | null>(null);
-  const [followUpAnswer, setFollowUpAnswer] = useState<string | null>(null);
-  const [checkFinished, setCheckFinished] = useState(false);
+  const [step, setStep] = useState<Step>(0);
   const [assessmentMode, setAssessmentMode] = useState<"none" | "single" | "all">("none");
   const [allChapterIndex, setAllChapterIndex] = useState(0);
   const [allCheckComplete, setAllCheckComplete] = useState(false);
+  const [questionPhase, setQuestionPhase] = useState<"baseline" | "follow-up">("baseline");
+  const [baselineAnswer, setBaselineAnswer] = useState<string | null>(null);
+  const [followUpAnswer, setFollowUpAnswer] = useState<string | null>(null);
+  const [checkFinished, setCheckFinished] = useState(false);
 
   const selectedUnit = HAFS_UNITS.find((unit) => unit.id === preferences.selectedChapter);
   const assessmentUnit = assessmentMode === "all"
@@ -153,9 +219,11 @@ export default function OnboardingPage() {
   const baseline = questions[0];
   const followUp = questions[1];
   const baselineCorrect = baselineAnswer === baseline?.correctId;
-  const signal = assessmentUnit
-    ? preferences.chapterChecks[assessmentUnit.id]
-    : undefined;
+  const currentQuestion = questionPhase === "follow-up" && followUp ? followUp : baseline;
+  const currentAnswer = questionPhase === "follow-up" ? followUpAnswer : baselineAnswer;
+  const currentSignal = assessmentUnit ? preferences.chapterChecks[assessmentUnit.id] : undefined;
+  const currentStepTitle = titles[step];
+  const progressPercent = ((step + 1) / STEP_COUNT) * 100;
 
   const firstReviewUnit = HAFS_UNITS.find(
     (unit) => preferences.chapterChecks[unit.id]?.suggestion === "review",
@@ -163,11 +231,14 @@ export default function OnboardingPage() {
   const firstFamiliarUnit = HAFS_UNITS.find(
     (unit) => preferences.chapterChecks[unit.id]?.suggestion === "familiar",
   );
+  const firstReadyUnit = HAFS_UNITS.find(
+    (unit) => preferences.chapterChecks[unit.id]?.suggestion === "ready-to-practice",
+  );
   const defaultStartId: UnitId = preferences.selectedChapter
     ? preferences.selectedChapter as UnitId
     : preferences.goal === "foundations" || preferences.familiarity === "new"
       ? "makharij"
-      : firstReviewUnit?.id ?? firstFamiliarUnit?.id ?? "makharij";
+      : firstReviewUnit?.id ?? firstFamiliarUnit?.id ?? firstReadyUnit?.id ?? "makharij";
   const suggestedUnit = HAFS_UNITS.find((unit) => unit.id === defaultStartId) ?? HAFS_UNITS[0];
   const savedSignal = preferences.chapterChecks[suggestedUnit.id];
   const recommendationLabel = savedSignal?.suggestion === "review"
@@ -176,78 +247,73 @@ export default function OnboardingPage() {
       ? copy.resultReady
       : savedSignal?.suggestion === "familiar"
         ? copy.resultFamiliar
-        : copy.startFromGoal;
+        : copy.recommendationIntro;
 
-  const setChapter = (value: string) => {
+  const selectChapter = (value: string) => {
     updatePreferences({ selectedChapter: value === "none" ? null : value });
-    if (assessmentMode === "single") {
-      setBaselineAnswer(null);
-      setFollowUpAnswer(null);
-      setCheckFinished(false);
-    }
+    if (assessmentMode === "single") resetQuestionState();
   };
 
-  const startAllCheck = () => {
-    updatePreferences({ chapterChecks: {} });
-    setAssessmentMode("all");
-    setAllChapterIndex(0);
-    setAllCheckComplete(false);
+  function resetQuestionState() {
+    setQuestionPhase("baseline");
     setBaselineAnswer(null);
     setFollowUpAnswer(null);
     setCheckFinished(false);
-  };
+  }
 
-  const startSingleCheck = () => {
-    setAssessmentMode("single");
-    setAllCheckComplete(false);
-    setBaselineAnswer(null);
-    setFollowUpAnswer(null);
-    setCheckFinished(false);
-  };
-
-  const stopCheck = () => {
-    setAssessmentMode("none");
-    setBaselineAnswer(null);
-    setFollowUpAnswer(null);
-    setCheckFinished(false);
-  };
-
-  const advanceAllCheck = () => {
-    if (allChapterIndex === HAFS_UNITS.length - 1) {
-      setAssessmentMode("none");
-      setAllCheckComplete(true);
+  const goBack = () => {
+    if (step === 0) return;
+    if (step === 6 && assessmentMode === "none" && !allCheckComplete) {
+      setStep(4);
       return;
     }
-    setAllChapterIndex((index) => index + 1);
-    setBaselineAnswer(null);
-    setFollowUpAnswer(null);
-    setCheckFinished(false);
+    setStep((current) => Math.max(0, current - 1) as Step);
   };
 
-  const answerBaseline = (optionId: string) => {
-    if (!assessmentUnit || !baseline || baselineAnswer) return;
-    setBaselineAnswer(optionId);
-    if (optionId !== baseline.correctId) {
+  const skipSetup = () => {
+    updatePreferences({ completed: true });
+    setLocation("/");
+  };
+
+  const continueAsGuest = () => {
+    updatePreferences({ completed: true });
+    setLocation(`/lesson?unit=${suggestedUnit.id}`);
+  };
+
+  const startCheck = (mode: "single" | "all") => {
+    if (mode === "all") updatePreferences({ chapterChecks: {} });
+    setAssessmentMode(mode);
+    setAllChapterIndex(0);
+    setAllCheckComplete(false);
+    resetQuestionState();
+    setStep(5);
+  };
+
+  const skipCheck = () => {
+    setAssessmentMode("none");
+    setAllCheckComplete(false);
+    resetQuestionState();
+    setStep(6);
+  };
+
+  const answerQuestion = (optionId: string) => {
+    if (!assessmentUnit || !currentQuestion || currentAnswer) return;
+    const isCorrect = optionId === currentQuestion.correctId;
+
+    if (questionPhase === "baseline") {
+      setBaselineAnswer(optionId);
+      if (isCorrect && followUp) return;
+
       saveChapterCheck(assessmentUnit.id, {
-        baseline: "needs-review",
+        baseline: isCorrect ? "correct" : "needs-review",
         followUp: "not-offered",
-        suggestion: "review",
+        suggestion: isCorrect ? "familiar" : "review",
       });
       setCheckFinished(true);
-    } else if (!followUp) {
-      saveChapterCheck(assessmentUnit.id, {
-        baseline: "correct",
-        followUp: "not-offered",
-        suggestion: "familiar",
-      });
-      setCheckFinished(true);
+      return;
     }
-  };
 
-  const answerFollowUp = (optionId: string) => {
-    if (!assessmentUnit || !followUp || followUpAnswer) return;
     setFollowUpAnswer(optionId);
-    const isCorrect = optionId === followUp.correctId;
     saveChapterCheck(assessmentUnit.id, {
       baseline: "correct",
       followUp: isCorrect ? "correct" : "needs-review",
@@ -256,19 +322,37 @@ export default function OnboardingPage() {
     setCheckFinished(true);
   };
 
-  const finish = (destination: "home" | "chapter") => {
-    updatePreferences({ completed: true });
-    setLocation(destination === "chapter" ? `/lesson?unit=${suggestedUnit.id}` : "/");
+  const continueFromQuestion = () => {
+    if (!assessmentUnit) return;
+    if (questionPhase === "baseline" && baselineCorrect && followUp) {
+      setQuestionPhase("follow-up");
+      return;
+    }
+    if (assessmentMode === "all") {
+      if (allChapterIndex >= HAFS_UNITS.length - 1) {
+        setAllCheckComplete(true);
+        setStep(6);
+        return;
+      }
+      setAllChapterIndex((index) => index + 1);
+      resetQuestionState();
+      return;
+    }
+    setStep(6);
   };
 
-  const optionButtons = (question: typeof baseline, answer: string | null, onAnswer: (id: string) => void) => {
+  const optionButtons = (question: typeof baseline, answer: string | null) => {
     if (!question) return null;
     const isAnswered = answer !== null;
-    const correct = answer === question.correctId;
+    const isCorrect = answer === question.correctId;
     return (
-      <>
+      <div className="space-y-4">
         {question.arabicSample && (
-          <div dir="rtl" lang="ar" className="rounded-lg bg-secondary/60 border border-border px-4 py-4 text-center font-quran text-3xl text-primary">
+          <div
+            dir="rtl"
+            lang="ar"
+            className="rounded-lg border border-border bg-secondary/60 px-4 py-5 text-center font-quran text-3xl leading-relaxed text-primary"
+          >
             {question.arabicSample}
           </div>
         )}
@@ -279,111 +363,346 @@ export default function OnboardingPage() {
               <Button
                 key={option.id}
                 type="button"
-                variant={chosen ? (correct ? "secondary" : "outline") : "outline"}
+                variant={chosen ? (isCorrect ? "secondary" : "outline") : "outline"}
                 disabled={isAnswered}
-                onClick={() => onAnswer(option.id)}
+                onClick={() => answerQuestion(option.id)}
                 data-testid={`button-placement-${question.id}-${option.id}`}
                 className="h-auto min-h-11 w-full justify-between whitespace-normal py-3 text-start"
               >
                 <span>{isAr ? option.ar : option.en}</span>
-                {isAnswered && option.id === question.correctId && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />}
+                {isAnswered && option.id === question.correctId && (
+                  <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
+                )}
               </Button>
             );
           })}
         </div>
-        {isAnswered && (
-          <div role="status" className="rounded-lg border border-border bg-muted/50 p-4">
-            <p className="text-sm font-semibold text-primary">{correct ? copy.correct : copy.incorrect}</p>
-            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+        {isAnswered ? (
+          <Alert data-testid="placement-answer-feedback" className="bg-muted/50">
+            <AlertTitle className="text-primary">{isCorrect ? copy.correct : copy.incorrect}</AlertTitle>
+            <AlertDescription>
               <span className="font-medium text-foreground">{copy.explanation}: </span>
               {isAr ? question.explanationAr : question.explanationEn}
-            </p>
-          </div>
+            </AlertDescription>
+          </Alert>
+        ) : (
+          <p className="text-sm text-muted-foreground">{copy.answerPrompt}</p>
         )}
-      </>
+      </div>
     );
   };
 
-  return (
-    <div className="space-y-8">
-      <header className="space-y-3">
-        <Badge variant="secondary">{copy.eyebrow}</Badge>
-        <h1 className="font-display text-3xl leading-tight md:text-4xl">{copy.title}</h1>
-        <p className="max-w-2xl text-muted-foreground leading-relaxed">{copy.intro}</p>
-        <p className="text-sm text-muted-foreground">{copy.localNotice}</p>
-      </header>
-
-      {preferences.completed && (
-        <div role="status" className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-primary">
-          {copy.completed}
+  const renderWelcome = () => (
+    <Card className="relative overflow-hidden border-primary/20 bg-gradient-to-br from-primary/10 via-background to-accent/10">
+      <div aria-hidden="true" className="pointer-events-none absolute -end-8 -top-12 h-44 w-44 rounded-full border border-primary/10" />
+      <div aria-hidden="true" className="pointer-events-none absolute -end-2 -top-6 h-32 w-32 rounded-full border border-primary/10" />
+      <CardContent className="relative space-y-6 p-6 md:p-8">
+        <div className="flex items-center gap-3">
+          <span className="grid h-11 w-11 place-items-center rounded-lg bg-primary/10 text-primary">
+            <BookMarked aria-hidden="true" className="h-5 w-5" />
+          </span>
+          <Badge variant="secondary">{copy.chapters}</Badge>
         </div>
-      )}
+        <div className="max-w-2xl space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-primary">{copy.welcomeEyebrow}</p>
+          <h1 className="font-display text-3xl leading-tight md:text-4xl">{copy.welcomeTitle}</h1>
+          <p className="text-lg leading-relaxed">{copy.welcomeIntro}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">{copy.welcomeDetail}</p>
+        </div>
+        <div className="flex items-center gap-1.5" aria-label={copy.chapters}>
+          {HAFS_UNITS.map((unit) => (
+            <span
+              key={unit.id}
+              className="h-1.5 flex-1 rounded-full bg-primary/60 first:bg-primary"
+              aria-hidden="true"
+            />
+          ))}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            { icon: BookOpen, title: copy.learn, detail: copy.learnDetail },
+            { icon: Mic, title: copy.practice, detail: copy.practiceDetail },
+            { icon: ClipboardCheck, title: copy.quiz, detail: copy.quizDetail },
+          ].map(({ icon: Icon, title, detail }) => (
+            <div key={title} className="flex items-start gap-3 rounded-lg border border-border/70 bg-card/80 p-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-secondary text-primary">
+                <Icon aria-hidden="true" className="h-4 w-4" />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold">{title}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{detail}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
 
+  const renderGoal = () => (
+    <Card>
+      <CardHeader>
+        <CardTitle className="font-display text-2xl">{copy.goalHeading}</CardTitle>
+        <p className="text-sm text-muted-foreground">{copy.goalIntro}</p>
+      </CardHeader>
+      <CardContent>
+        <RadioGroup
+          value={preferences.goal}
+          onValueChange={(value) => updatePreferences({ goal: value as LearningGoal })}
+          className="grid gap-3"
+          aria-label={copy.goalHeading}
+        >
+          {copy.goalOptions.map(([value, label, description], index) => (
+            <Label
+              key={value}
+              htmlFor={`goal-${value}`}
+              data-testid={`option-goal-${value}`}
+              className="flex min-h-20 cursor-pointer items-start gap-3 rounded-lg border border-border bg-card p-4 text-start transition-colors hover:border-primary/50"
+            >
+              <RadioGroupItem id={`goal-${value}`} value={value} className="mt-1" />
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-secondary text-xs font-semibold text-primary">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span>
+                <span className="block font-semibold">{label}</span>
+                <span className="mt-1 block text-sm font-normal leading-relaxed text-muted-foreground">{description}</span>
+              </span>
+            </Label>
+          ))}
+        </RadioGroup>
+      </CardContent>
+    </Card>
+  );
+
+  const renderFamiliarity = () => (
+    <Card>
+      <CardHeader>
+        <CardTitle className="font-display text-2xl">{copy.familiarityHeading}</CardTitle>
+        <p className="text-sm text-muted-foreground">{copy.familiarityIntro}</p>
+      </CardHeader>
+      <CardContent>
+        <RadioGroup
+          value={preferences.familiarity}
+          onValueChange={(value) => updatePreferences({ familiarity: value as Familiarity })}
+          className="grid gap-3"
+          aria-label={copy.familiarityHeading}
+        >
+          {copy.familiarityOptions.map(([value, label, description]) => (
+            <Label
+              key={value}
+              htmlFor={`familiarity-${value}`}
+              data-testid={`option-familiarity-${value}`}
+              className="flex min-h-20 cursor-pointer items-start gap-3 rounded-lg border border-border bg-card p-4 text-start transition-colors hover:border-primary/50"
+            >
+              <RadioGroupItem id={`familiarity-${value}`} value={value} className="mt-1" />
+              <span>
+                <span className="block font-semibold">{label}</span>
+                <span className="mt-1 block text-sm font-normal leading-relaxed text-muted-foreground">{description}</span>
+              </span>
+            </Label>
+          ))}
+        </RadioGroup>
+      </CardContent>
+    </Card>
+  );
+
+  const renderChapter = () => (
+    <Card>
+      <CardHeader>
+        <CardTitle className="font-display text-2xl">{copy.chapterHeading}</CardTitle>
+        <p className="text-sm text-muted-foreground leading-relaxed">{copy.chapterIntro}</p>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <Select value={preferences.selectedChapter ?? "none"} onValueChange={selectChapter}>
+          <SelectTrigger aria-label={copy.chapterHeading} data-testid="select-onboarding-chapter">
+            <SelectValue placeholder={copy.noChapter} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">{copy.noChapter}</SelectItem>
+            {HAFS_UNITS.map((unit) => (
+              <SelectItem key={unit.id} value={unit.id}>
+                {unit.number} · {isAr ? unit.titleAr : unit.titleEn}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {selectedUnit && (
+          <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+              {isAr ? `الفصل ${selectedUnit.number}` : `Chapter ${selectedUnit.number}`}
+            </p>
+            <h3 className="mt-1 font-display text-lg">{isAr ? selectedUnit.titleAr : selectedUnit.titleEn}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              {isAr ? selectedUnit.shortAr : selectedUnit.shortEn}
+            </p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+
+  const renderCheckChoice = () => (
+    <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle>{copy.goalHeading}</CardTitle>
+          <CardTitle className="font-display text-2xl">{copy.checkHeading}</CardTitle>
+          <p className="text-sm leading-relaxed text-muted-foreground">{copy.checkIntro}</p>
         </CardHeader>
-        <CardContent>
-          <RadioGroup
-            value={preferences.goal}
-            onValueChange={(value) => updatePreferences({ goal: value as LearningGoal })}
-            className="grid gap-3 md:grid-cols-3"
-            aria-label={copy.goalHeading}
-          >
-            {copy.goalOptions.map(([value, label, description]) => (
-              <Label
-                key={value}
-                htmlFor={`goal-${value}`}
-                data-testid={`option-goal-${value}`}
-                className="flex min-h-24 cursor-pointer items-start gap-3 rounded-lg border border-border p-4 text-start hover:border-primary/50"
-              >
-                <RadioGroupItem id={`goal-${value}`} value={value} className="mt-1" />
-                <span>
-                  <span className="block font-semibold">{label}</span>
-                  <span className="mt-1 block text-sm font-normal text-muted-foreground">{description}</span>
-                </span>
-              </Label>
-            ))}
-          </RadioGroup>
+        <CardContent className="space-y-4">
+          <Alert className="border-accent/40 bg-accent/10">
+            <CircleHelp aria-hidden="true" className="h-4 w-4" />
+            <AlertTitle>{copy.disclaimerTitle}</AlertTitle>
+            <AlertDescription className="space-y-2">
+              <p>{copy.disclaimer}</p>
+              <p>{copy.pending}</p>
+            </AlertDescription>
+          </Alert>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => startCheck("all")}
+              data-testid="button-placement-all-chapters"
+              className="h-auto min-h-24 flex-col items-start whitespace-normal p-4 text-start"
+            >
+              <span className="flex items-center gap-2 font-semibold">
+                <BookMarked aria-hidden="true" className="h-4 w-4 text-primary" />
+                {copy.checkAll}
+              </span>
+              <span className="whitespace-normal text-xs font-normal leading-relaxed text-muted-foreground">
+                {copy.checkAllDetail}
+              </span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => startCheck("single")}
+              disabled={!selectedUnit}
+              data-testid="button-placement-selected-chapter"
+              className="h-auto min-h-24 flex-col items-start whitespace-normal p-4 text-start"
+            >
+              <span className="flex items-center gap-2 font-semibold">
+                <BookOpen aria-hidden="true" className="h-4 w-4 text-primary" />
+                {copy.checkOne}
+              </span>
+              <span className="whitespace-normal text-xs font-normal leading-relaxed text-muted-foreground">
+                {selectedUnit ? copy.checkOneDetail : copy.noChapterSelected}
+              </span>
+            </Button>
+          </div>
         </CardContent>
       </Card>
+      <div className="flex justify-center">
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={skipCheck}
+          data-testid="button-placement-skip"
+        >
+          {copy.skipCheck}
+        </Button>
+      </div>
+    </div>
+  );
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{copy.familiarityHeading}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <RadioGroup
-            value={preferences.familiarity}
-            onValueChange={(value) => updatePreferences({ familiarity: value as Familiarity })}
-            className="grid gap-3 md:grid-cols-3"
-            aria-label={copy.familiarityHeading}
-          >
-            {copy.familiarityOptions.map(([value, label]) => (
-              <Label
-                key={value}
-                htmlFor={`familiarity-${value}`}
-                className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-border p-4 text-start hover:border-primary/50"
+  const renderQuestions = () => {
+    if (!assessmentUnit || !currentQuestion) {
+      return (
+        <Card>
+          <CardContent className="p-6 text-sm text-muted-foreground">{copy.noChapterSelected}</CardContent>
+        </Card>
+      );
+    }
+    const currentSignalLabel = currentSignal?.suggestion === "review"
+      ? copy.resultReview
+      : currentSignal?.suggestion === "ready-to-practice"
+        ? copy.resultReady
+        : copy.resultFamiliar;
+
+    return (
+      <div className="space-y-4">
+        <Card className="overflow-hidden">
+          <div className="h-1.5 bg-muted">
+            <motion.div
+              className="h-full origin-start bg-primary"
+              initial={false}
+              animate={{ scaleX: questionPhase === "follow-up" ? 1 : 0.5 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.25 }}
+            />
+          </div>
+          <CardHeader>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Badge variant="secondary" data-testid="placement-chapter-progress">
+                {assessmentMode === "all"
+                  ? copy.chapterOf(assessmentUnit.number, HAFS_UNITS.length)
+                  : `${isAr ? `الفصل ${assessmentUnit.number}` : `Chapter ${assessmentUnit.number}`}`}
+              </Badge>
+              <Badge variant="outline">
+                {questionPhase === "baseline" ? copy.questionBaseline : copy.questionFollowUp}
+              </Badge>
+            </div>
+            <CardTitle className="font-display text-xl leading-snug md:text-2xl">
+              {isAr ? currentQuestion.promptAr : currentQuestion.promptEn}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            {optionButtons(currentQuestion, currentAnswer)}
+            {checkFinished && currentSignal && (
+              <div role="status" className="rounded-lg border border-primary/30 bg-primary/5 p-4">
+                <p className="font-semibold text-primary">{copy.resultTitle}</p>
+                <p className="mt-1 text-sm font-medium">{currentSignalLabel}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy.resultNote}</p>
+              </div>
+            )}
+            {baselineAnswer && baselineCorrect && followUp && questionPhase === "baseline" && (
+              <Button
+                type="button"
+                onClick={() => setQuestionPhase("follow-up")}
+                data-testid="button-placement-follow-up"
+                className="w-full sm:w-auto"
               >
-                <RadioGroupItem id={`familiarity-${value}`} value={value} />
-                <span className="font-medium">{label}</span>
-              </Label>
-            ))}
-          </RadioGroup>
-        </CardContent>
-      </Card>
+                {copy.continueFollowUp}
+                <ArrowRight aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
+              </Button>
+            )}
+            {checkFinished && (
+              <Button
+                type="button"
+                onClick={continueFromQuestion}
+                data-testid={assessmentMode === "all" ? "button-placement-next-chapter" : "button-placement-finish-selected"}
+              >
+                {assessmentMode === "all"
+                  ? allChapterIndex === HAFS_UNITS.length - 1 ? copy.finishCheck : copy.nextChapter
+                  : copy.next}
+                <ArrowRight aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    );
+  };
 
-      <Card>
+  const renderSuggestion = () => (
+    <div className="space-y-4">
+      <Card className="border-primary/30 bg-gradient-to-br from-primary/5 via-card to-accent/10">
         <CardHeader>
-          <CardTitle>{copy.chapterHeading}</CardTitle>
+          <div className="flex items-start gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+              <Lightbulb aria-hidden="true" className="h-5 w-5" />
+            </span>
+            <div className="space-y-1">
+              <CardTitle className="font-display text-2xl">{copy.recommendationHeading}</CardTitle>
+              <p className="text-sm leading-relaxed text-muted-foreground">{recommendationLabel}</p>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
-          <Select value={preferences.selectedChapter ?? "none"} onValueChange={setChapter}>
-            <SelectTrigger aria-label={copy.chapterHeading} data-testid="select-onboarding-chapter">
-              <SelectValue placeholder={copy.noChapter} />
+        <CardContent className="space-y-4">
+          <Select value={suggestedUnit.id} onValueChange={selectChapter}>
+            <SelectTrigger aria-label={copy.recommendationHeading} data-testid="select-suggested-chapter">
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">{copy.noChapter}</SelectItem>
               {HAFS_UNITS.map((unit) => (
                 <SelectItem key={unit.id} value={unit.id}>
                   {unit.number} · {isAr ? unit.titleAr : unit.titleEn}
@@ -391,160 +710,155 @@ export default function OnboardingPage() {
               ))}
             </SelectContent>
           </Select>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <CircleHelp aria-hidden="true" className="h-5 w-5 text-primary" />
-            {copy.checkHeading}
-          </CardTitle>
-          <p className="text-sm text-muted-foreground leading-relaxed">{copy.checkIntro}</p>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <div className="rounded-lg border border-accent/40 bg-accent/10 p-4 text-sm leading-relaxed">
-            <p className="font-semibold">{copy.checkDisclaimer}</p>
-            <p className="mt-2 text-muted-foreground">{copy.reviewPending}</p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant={assessmentMode === "all" ? "default" : "outline"}
-              onClick={startAllCheck}
-              data-testid="button-placement-all-chapters"
-            >
-              {copy.checkAll}
-            </Button>
-            <Button
-              type="button"
-              variant={assessmentMode === "single" ? "default" : "outline"}
-              onClick={startSingleCheck}
-              disabled={!selectedUnit}
-              data-testid="button-placement-selected-chapter"
-            >
-              {copy.checkOne}
-            </Button>
-            {assessmentMode !== "none" && (
-              <Button type="button" variant="ghost" onClick={stopCheck} data-testid="button-placement-stop">
-                {copy.stopCheck}
-              </Button>
-            )}
-          </div>
-
-          {assessmentMode === "all" && assessmentUnit && (
-            <Badge variant="secondary" data-testid="placement-chapter-progress">
-              {copy.checkProgress(assessmentUnit.number, HAFS_UNITS.length)} · {isAr ? assessmentUnit.titleAr : assessmentUnit.titleEn}
-            </Badge>
-          )}
-
-          {!assessmentUnit ? (
-            <p className="text-sm text-muted-foreground">{copy.checkChapterPrompt}</p>
-          ) : !baseline ? (
-            <p className="text-sm text-muted-foreground">{copy.checkChapterPrompt}</p>
-          ) : (
-            <div className="space-y-4">
-              <div>
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-primary">{copy.baseline}</p>
-                <h3 className="font-display text-lg leading-snug">{isAr ? baseline.promptAr : baseline.promptEn}</h3>
-              </div>
-              {optionButtons(baseline, baselineAnswer, answerBaseline)}
-
-              {baselineAnswer && baselineCorrect && followUp && (
-                <div className="space-y-4 border-s border-border ps-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-primary">{copy.followUp}</p>
-                  <h3 className="font-display text-lg leading-snug">{isAr ? followUp.promptAr : followUp.promptEn}</h3>
-                  {optionButtons(followUp, followUpAnswer, answerFollowUp)}
-                </div>
-              )}
-
-              {checkFinished && signal && (
-                <div role="status" className="rounded-lg border border-primary/30 bg-primary/5 p-4">
-                  <p className="font-semibold text-primary">{copy.resultHeading}</p>
-                  <p className="mt-1 text-sm font-medium">
-                    {signal.suggestion === "review" ? copy.resultReview : signal.suggestion === "ready-to-practice" ? copy.resultReady : copy.resultFamiliar}
-                  </p>
-                  <p className="mt-2 text-sm text-muted-foreground">{copy.suggestionOnly}</p>
-                </div>
-              )}
-              {assessmentMode === "all" && checkFinished && (
-                <Button type="button" onClick={advanceAllCheck} data-testid="button-placement-next-chapter">
-                  {allChapterIndex === HAFS_UNITS.length - 1 ? copy.finishCheck : copy.nextChapter}
-                </Button>
-              )}
-              {baselineAnswer && baselineCorrect && !followUp && (
-                <div role="status" className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
-                  {copy.resultFamiliar}
-                </div>
-              )}
-            </div>
-          )}
-
-          {allCheckComplete && (
-            <div role="status" className="rounded-lg border border-primary/30 bg-primary/5 p-4">
-              <p className="font-semibold text-primary">{copy.allResults}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{copy.suggestionOnly}</p>
-              <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {HAFS_UNITS.map((unit) => {
-                  const chapterSignal = preferences.chapterChecks[unit.id];
-                  const label = chapterSignal?.suggestion === "review"
-                    ? copy.resultReview
-                    : chapterSignal?.suggestion === "ready-to-practice"
-                      ? copy.resultReady
-                      : chapterSignal?.suggestion === "familiar"
-                        ? copy.resultFamiliar
-                        : copy.notChecked;
-                  return (
-                    <div key={unit.id} className="flex items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-2">
-                      <span className="text-sm font-medium">{unit.number}. {isAr ? unit.titleAr : unit.titleEn}</span>
-                      <Badge variant={chapterSignal ? "secondary" : "outline"}>{label}</Badge>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card className="border-primary/30">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Lightbulb aria-hidden="true" className="h-5 w-5 text-primary" />
-            {copy.startHeading}
-          </CardTitle>
-          <p className="text-sm text-muted-foreground">{recommendationLabel}</p>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="rounded-lg border border-border bg-muted/50 px-4 py-3 font-semibold">
-            {suggestedUnit.number} · {isAr ? suggestedUnit.titleAr : suggestedUnit.titleEn}
-          </p>
           <p className="text-sm text-muted-foreground">{copy.override}</p>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild variant="outline" className="gap-2">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Button asChild variant="outline" className="h-auto min-h-12 whitespace-normal py-3">
               <Link href={`/lesson?unit=${suggestedUnit.id}`} data-testid="link-onboarding-lesson">
                 <BookOpen aria-hidden="true" className="h-4 w-4" />
-                {copy.lesson}
+                {copy.exploreLesson}
               </Link>
             </Button>
-            <Button asChild variant="outline" className="gap-2">
+            <Button asChild variant="outline" className="h-auto min-h-12 whitespace-normal py-3">
               <Link href={`/practice?unit=${suggestedUnit.id}`} data-testid="link-onboarding-practice">
-                {copy.practice}
+                <Mic aria-hidden="true" className="h-4 w-4" />
+                {copy.tryPractice}
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="h-auto min-h-12 whitespace-normal py-3">
+              <Link href={`/quiz?unit=${suggestedUnit.id}`} data-testid="link-onboarding-quiz">
+                <ClipboardCheck aria-hidden="true" className="h-4 w-4" />
+                {copy.takeQuiz}
               </Link>
             </Button>
           </div>
         </CardContent>
       </Card>
 
-      <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <Button type="button" variant="ghost" onClick={() => finish("home")} data-testid="button-onboarding-skip">
+      {allCheckComplete && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{copy.allResults}</CardTitle>
+            <p className="text-sm text-muted-foreground">{copy.resultNote}</p>
+          </CardHeader>
+          <CardContent className="grid gap-2 sm:grid-cols-2">
+            {HAFS_UNITS.map((unit) => {
+              const chapterSignal = preferences.chapterChecks[unit.id];
+              const label = chapterSignal?.suggestion === "review"
+                ? copy.resultReview
+                : chapterSignal?.suggestion === "ready-to-practice"
+                  ? copy.resultReady
+                  : chapterSignal?.suggestion === "familiar"
+                    ? copy.resultFamiliar
+                    : copy.notChecked;
+              return (
+                <div
+                  key={unit.id}
+                  data-testid={`placement-signal-${unit.id}`}
+                  className="flex items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-2"
+                >
+                  <span className="text-sm font-medium">{unit.number}. {isAr ? unit.titleAr : unit.titleEn}</span>
+                  <Badge variant={chapterSignal ? "secondary" : "outline"}>{label}</Badge>
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+
+  const renderCurrentStep = () => {
+    switch (step) {
+      case 0: return renderWelcome();
+      case 1: return renderGoal();
+      case 2: return renderFamiliarity();
+      case 3: return renderChapter();
+      case 4: return renderCheckChoice();
+      case 5: return renderQuestions();
+      case 6: return renderSuggestion();
+    }
+  };
+
+  const canContinue = step >= 0 && step <= 3;
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-6">
+      <header className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Sparkles aria-hidden="true" className="h-4 w-4 text-primary" />
+            <span className="text-xs font-semibold uppercase tracking-wide text-primary">{currentStepTitle}</span>
+          </div>
+          <Badge variant="secondary" data-testid="onboarding-step-count">{copy.step(step + 1)}</Badge>
+        </div>
+        <Progress
+          value={progressPercent}
+          aria-valuenow={progressPercent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={copy.step(step + 1)}
+          className="h-2"
+        />
+        <div className="grid grid-cols-7 gap-1" aria-hidden="true">
+          {titles.map((title, index) => (
+            <span key={title} className={`h-1 rounded-full ${index <= step ? "bg-primary" : "bg-muted"}`} />
+          ))}
+        </div>
+      </header>
+
+      {preferences.completed && (
+        <div role="status" className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-primary">
+          {copy.saved}
+        </div>
+      )}
+
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={step}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+          data-testid={`onboarding-step-${step}`}
+        >
+          {renderCurrentStep()}
+        </motion.div>
+      </AnimatePresence>
+
+      <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={skipSetup}
+          data-testid="button-onboarding-skip"
+          className="justify-start"
+        >
           {copy.skip}
         </Button>
-        <Button type="button" onClick={() => finish("chapter")} data-testid="button-onboarding-continue" className="gap-2">
-          {copy.continueGuest}
-          <ArrowRight aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
-        </Button>
+        <div className="flex gap-2">
+          {step > 0 && (
+            <Button type="button" variant="outline" onClick={goBack} data-testid="button-onboarding-back">
+              <ArrowLeft aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
+              {copy.back}
+            </Button>
+          )}
+          {canContinue && (
+            <Button
+              type="button"
+              onClick={() => setStep((current) => Math.min(6, current + 1) as Step)}
+              data-testid="button-onboarding-next"
+            >
+              {copy.next}
+              <ArrowRight aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
+            </Button>
+          )}
+          {step === 6 && (
+            <Button type="button" onClick={continueAsGuest} data-testid="button-onboarding-continue">
+              {copy.continueGuest}
+              <ArrowRight aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );
