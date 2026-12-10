@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A dated overview of QUL's product state, completed work, active tasks, queued work, and ideas awaiting a shared roadmap.">
+  <title>QUL Project Progress Overview</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #F9FBFB;
+      --surface: #FFFFFF;
+      --ink: #203C4A;
+      --green: #397A69;
+      --green-soft: #E6F0EB;
+      --amber: #D39A4B;
+      --amber-soft: #FBF2E4;
+      --coral: #D97961;
+      --coral-soft: #FBECE8;
+      --muted: #536862;
+      --line: #D8E3DF;
+      --soft: #EDF2F0;
+      --blue: #69718F;
+      --shadow: 0 16px 40px rgba(32, 60, 74, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--paper); }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: #286452; text-underline-offset: .18em; }
+    a:hover { color: #1F5143; }
+    a:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+    .wrap { width: min(1120px, calc(100% - 36px)); margin: 0 auto; }
+    .hero {
+      padding: clamp(36px, 7vw, 78px) 0 36px;
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 92% 10%, rgba(211,154,75,.13), transparent 23rem),
+        linear-gradient(115deg, var(--paper), #F2F7F4);
+    }
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--green);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { line-height: 1.15; letter-spacing: -.025em; }
+    h1 { max-width: 850px; margin: 0; font-size: clamp(2.2rem, 6vw, 4.5rem); }
+    h2 { margin: 0 0 16px; font-size: clamp(1.55rem, 3vw, 2.2rem); }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; }
+    p { margin: 0 0 12px; }
+    .lead { max-width: 790px; margin: 18px 0 0; color: var(--muted); font-size: clamp(1rem, 1.8vw, 1.2rem); }
+    .snapshot-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 22px; color: var(--muted); font-size: .9rem; }
+    .snapshot-meta span { display: inline-flex; align-items: center; gap: 7px; }
+    .snapshot-meta span::before { width: 7px; height: 7px; border-radius: 50%; background: var(--green); content: ""; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 26px 0 0;
+    }
+    .summary-card, .card {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .summary-card { padding: 18px; }
+    .summary-card strong { display: block; font-size: 1.55rem; letter-spacing: -.03em; }
+    .summary-card span { display: block; margin-top: 2px; color: var(--muted); font-size: .9rem; }
+    .summary-card.active { border-top: 4px solid var(--green); }
+    .summary-card.queued { border-top: 4px solid var(--amber); }
+    .summary-card.merged { border-top: 4px solid #6E9C8B; }
+    .nav-wrap { border-bottom: 1px solid var(--line); background: rgba(255,255,255,.82); }
+    nav { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 14px 0; }
+    nav a { font-size: .9rem; font-weight: 700; text-decoration: none; }
+    main { padding: 28px 0 64px; }
+    section { scroll-margin-top: 20px; margin: 0 0 34px; }
+    .section-lead { max-width: 820px; margin: -5px 0 18px; color: var(--muted); }
+    .callout {
+      border-left: 5px solid var(--green);
+      border-radius: 12px;
+      background: var(--green-soft);
+      padding: 15px 18px;
+    }
+    .callout.warn { border-color: var(--amber); background: var(--amber-soft); }
+    .callout.risk { border-color: var(--coral); background: var(--coral-soft); }
+    .callout p:last-child { margin-bottom: 0; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .03em;
+      white-space: nowrap;
+    }
+    .status::before { width: 7px; height: 7px; border-radius: 50%; background: currentColor; content: ""; }
+    .status.done { color: #285F4F; background: var(--green-soft); }
+    .status.active { color: #FFFFFF; background: var(--green); }
+    .status.queued { color: #74521F; background: var(--amber-soft); }
+    .status.risk { color: #863B31; background: var(--coral-soft); }
+    .status.idea { color: #4F5675; background: #ECEEF5; }
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .flow-step { position: relative; border-top: 4px solid var(--green); padding: 14px 4px 0; }
+    .flow-step:nth-child(2) { border-color: var(--coral); }
+    .flow-step:nth-child(3) { border-color: var(--amber); }
+    .flow-step:nth-child(4) { border-color: var(--blue); }
+    .flow-step .label { display: block; margin-bottom: 4px; color: var(--muted); font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .flow-step strong { display: block; margin-bottom: 5px; }
+    .flow-step p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .card { padding: 19px; }
+    .card p:last-child { margin-bottom: 0; }
+    .card ul { margin: 8px 0 0; padding-left: 20px; }
+    .card li { margin: 6px 0; }
+    .task-list { display: grid; gap: 10px; }
+    .task {
+      display: grid;
+      grid-template-columns: minmax(210px, .9fr) minmax(125px, .28fr) minmax(0, 1.2fr);
+      gap: 12px 18px;
+      align-items: start;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      padding: 14px 16px;
+    }
+    .task-title { font-weight: 750; }
+    .task-title small { display: block; margin-bottom: 4px; color: var(--muted); font-size: .76rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .task p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .list-check { margin: 10px 0 0; padding: 0; list-style: none; }
+    .list-check li { position: relative; margin: 9px 0; padding-left: 25px; }
+    .list-check li::before { position: absolute; left: 0; top: .05em; color: var(--green); font-weight: 900; content: "✓"; }
+    .list-open li::before { color: var(--amber); content: "○"; }
+    .steps { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: roadmap-step; }
+    .steps li { position: relative; margin: 11px 0; padding-left: 36px; counter-increment: roadmap-step; }
+    .steps li::before {
+      position: absolute;
+      left: 0;
+      top: -.05em;
+      display: grid;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green);
+      content: counter(roadmap-step);
+      font-size: .82rem;
+      font-weight: 850;
+    }
+    .code { border-radius: 5px; background: var(--soft); padding: 1px 5px; font: .9em ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+    .small { color: var(--muted); font-size: .88rem; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .link-chip { display: inline-block; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 7px 12px; font-size: .88rem; font-weight: 700; }
+    details { border-top: 1px solid var(--line); padding: 13px 0; }
+    summary { cursor: pointer; font-weight: 750; }
+    .idea-group { margin: 10px 0 16px; }
+    .idea-group h3 { margin-bottom: 5px; }
+    footer { border-top: 1px solid var(--line); padding: 18px 0 28px; color: var(--muted); font-size: .85rem; }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 24px, 640px); }
+      .summary { grid-template-columns: 1fr; gap: 8px; }
+      .summary-card { padding: 13px 15px; }
+      .summary-card strong { font-size: 1.3rem; }
+      .flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+      .grid-2, .two-col { grid-template-columns: 1fr; }
+      .task { grid-template-columns: 1fr; gap: 7px; }
+      nav { gap: 8px 14px; }
+    }
+    @media print {
+      html, body { background: #fff; }
+      .hero { padding: 22px 0; }
+      .nav-wrap { display: none; }
+      .wrap { width: 100%; }
+      main { padding: 18px 0; }
+      section { break-inside: avoid; margin-bottom: 22px; }
+      .summary-card, .card { box-shadow: none; }
+      a { color: inherit; }
+      .task { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">QUL · Project overview</p>
+      <h1>Where QUL stands—and what remains.</h1>
+      <p class="lead">One place to see what is already built, what is actively being worked on, what is queued, and which ideas still need a shared priority order.</p>
+      <div class="snapshot-meta">
+        <span>Snapshot: 10 December 2026</span>
+        <span>Checked against the current task board and visible app code</span>
+        <span>Nine-chapter Hafs ‘an ‘Asim Tajweed curriculum</span>
+      </div>
+      <div class="summary" aria-label="Current task count">
+        <div class="summary-card merged">
+          <strong>5 merged</strong>
+          <span>of 10 accepted tracked tasks</span>
+        </div>
+        <div class="summary-card active">
+          <strong>1 in progress</strong>
+          <span>Task #2 · Multi-Unit Progress and API Hardening</span>
+        </div>
+        <div class="summary-card queued">
+          <strong>4 queued</strong>
+          <span>Accepted work not started in the main app</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="nav-wrap">
+    <nav class="wrap" aria-label="Sections">
+      <a href="#snapshot">Snapshot</a>
+      <a href="#product-now">App today</a>
+      <a href="#multi-unit">Multi-unit progress</a>
+      <a href="#completed">Done</a>
+      <a href="#task-board">Task board</a>
+      <a href="#risks">Risks</a>
+      <a href="#ideas">Ideas</a>
+      <a href="#sequence">Suggested order</a>
+    </nav>
+  </div>
+
+  <main class="wrap">
+    <section id="snapshot">
+      <h2>How to read this snapshot</h2>
+      <div class="callout warn">
+        <p><strong>The task count is not the project-completion percentage.</strong> Five of ten accepted task cards are merged (50% by card count), but the tasks differ in size. The product goal itself does not have a reliable single percentage yet.</p>
+        <p>“Done” means the work is merged or the artifact exists. “In progress” means the task board says work is active. “Queued” means accepted work has not started. “Idea” means something you raised that has not been turned into an agreed task or sequence.</p>
+      </div>
+    </section>
+
+    <section id="product-now">
+      <h2>What the learner can do in the app today</h2>
+      <p class="section-lead">The nine-chapter study foundation exists, but the chapter context does not yet continue through practice, quiz, and progress.</p>
+      <div class="flow-grid">
+        <article class="flow-step">
+          <span class="label">Home and lessons</span>
+          <strong>9 study units</strong>
+          <p>Home links to nine Hafs study guides. Lessons include rules, examples, tips, and citations. Interactive voice practice is currently concentrated in Unit 07.</p>
+        </article>
+        <article class="flow-step">
+          <span class="label">Guided Practice</span>
+          <strong>Global ق / ك drills</strong>
+          <p>Finishing a lesson opens the shared practice route, so the selected chapter is lost. Practice remains organized around the starter letter-pair module.</p>
+        </article>
+        <article class="flow-step">
+          <span class="label">Quiz</span>
+          <strong>8 mixed questions</strong>
+          <p>The questions carry unit labels and sources, but the quiz is one mixed route rather than an assessment selected for the current chapter.</p>
+        </article>
+        <article class="flow-step">
+          <span class="label">Progress</span>
+          <strong>Starter-module score</strong>
+          <p>The progress view measures one starter lesson plus six global drills—not completion across all nine curriculum units.</p>
+        </article>
+      </div>
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <h3>Access and trust</h3>
+          <p>Guest progress uses an anonymous session stored in the browser. There is no required sign-in. A short teacher disclaimer already appears in the app shell; the fuller wording about theoretical study and teacher validation remains an idea.</p>
+        </div>
+        <div class="card">
+          <h3>Languages and visual system</h3>
+          <p>English and Arabic UI content exist, and the separate QUL design-system artifact is complete. Applying that system to the product screens is still queued; a complete localization and mixed RTL/LTR audit is not marked complete.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="multi-unit">
+      <h2>The active item: Multi-Unit Progress</h2>
+      <div class="callout">
+        <p><span class="status active">In progress</span> <strong>Task #2 · Multi-Unit Progress and API Hardening</strong></p>
+        <p>The task board marks this work active in a separate work environment. Its changes are not yet visible in the main app, so the current screens and database still show the older single-module model.</p>
+      </div>
+      <div class="two-col" style="margin-top:14px">
+        <article class="card">
+          <h3>What the visible app tracks now</h3>
+          <ul>
+            <li>One <span class="code">lesson_completed</span> flag for the anonymous session.</li>
+            <li>Six starter drills, mostly organized around Qaf/Kaf sounds, words, and practice stages.</li>
+            <li>A progress ring whose denominator is seven milestones: one lesson plus six drills.</li>
+            <li>Practice attempts and recommendations for that starter module.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>What Task #2 is intended to deliver</h3>
+          <ul>
+            <li>Completion recorded separately for each of the nine units.</li>
+            <li>Unit-level and overall progress with a clear denominator.</li>
+            <li>Bounded, scalable progress history and safer anonymous-session handling.</li>
+            <li>More reliable Quran verse input, caching, and API error handling.</li>
+          </ul>
+        </article>
+      </div>
+      <p class="small" style="margin-top:12px">Evidence checked in the visible app: the progress page, progress API/schema, and current Quran verse route. Main references: <span class="code">artifacts/qul/src/pages/progress.tsx</span>, <span class="code">artifacts/api-server/src/routes/progress.ts</span>, <span class="code">lib/db/src/schema/practice.ts</span>.</p>
+    </section>
+
+    <section id="completed">
+      <h2>What is already done</h2>
+      <div class="grid-2">
+        <article class="card">
+          <h3>Product and brand direction</h3>
+          <ul class="list-check">
+            <li>The core direction is the full nine-chapter Tajweed curriculum; ق / ك is contextual practice, not the product’s main identity.</li>
+            <li>The English-only horizontal QUL lockup and the green badge, centered white Q, and two yellow dots are confirmed.</li>
+            <li>The pre-redesign UI is preserved on the read-only branch <span class="code">before-qul-ui-redesign</span>.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Design and UX foundations</h3>
+          <ul class="list-check">
+            <li>Task #7 · Build QUL’s complete design system — merged.</li>
+            <li>Task #12 · Map QUL’s Main User Flows — merged; current and recommended journeys are documented.</li>
+            <li>The sitemap and UX project guide exist as visual HTML and PDF documents.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Engineering and guidance</h3>
+          <ul class="list-check">
+            <li>Task #1 · Clarity, Accessibility, and 3D Polish — merged, including improved mobile and bilingual semantics and more efficient 3D rendering.</li>
+            <li>Task #8 · Keep QUL development guidance reusable — merged; QUL-specific development and design handoff guidance exists.</li>
+            <li>Task #11 · Fix 2 dependency vulnerabilities — merged.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Research and BuildGood</h3>
+          <ul class="list-check">
+            <li>The public app and public repository were verified.</li>
+            <li>The BuildGood and competitor analysis deck is complete and available as a separate artifact.</li>
+            <li>The deck identifies what has not been verified: portal submission and demo video.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="task-board">
+      <h2>Accepted project tasks</h2>
+      <p class="section-lead">These are the ten current tracked tasks. The status labels below use plain language; queued tasks have not started in the main app.</p>
+      <div class="task-list" role="list" aria-label="Project task status">
+        <article class="task" role="listitem">
+          <div class="task-title"><small>Task #1</small>Clarity, Accessibility, and 3D Polish</div>
+          <div><span class="status done">Merged</span></div>
+          <p>Clarified unit messaging, mobile accessibility, bilingual semantics, and 3D rendering behavior.</p>
+        </article>
+        <article class="task" role="listitem">
+          <div class="task-title"><small>Task #2</small>Multi-Unit Progress and API Hardening</div>
+          <div><span class="status active">In progress</span></div>
+          <p>Per-unit completion, clearer progress totals, safer API behavior, and scalable progress queries. Its changes are not yet visible in the main app.</p>
+        </article>
+        <article class="task" role="listitem">
+          <div class="task-title"><small>Task #3</small>Tajweed Highlights and Ear-Training Drills</div>
+          <div><span class="status queued">Queued</span></div>
+          <p>Depends on the multi-unit foundation; adds Tajweed highlights and listening practice beyond the starter drill.</p>
+        </article>
+        <article class="task" role="listitem">
+          <div class="task-title"><small>Task #4</small>Automated Tests and Dark Mode Tokens</div>
+          <div><span class="status queued">Queued</span></div>
+          <p>Tests core API and app behavior and completes product-level dark-mode tokens and switching after progress work.</p>
+        </article>
+        <article class="task" role="listitem">
+          <div class="task-title"><small>Task #7</small>Build QUL’s complete design system</div>
+          <div><span class="status done">Merged</span></div>
+          <p>The separate QUL design-system artifact and documented visual foundations are complete.</p>
+        </article>
+        <article class="task" role="listitem">
+          <div class="task-title"><small>Task #8</small>Keep QUL development guidance reusable</div>
+          <div><span class="status done">Merged</span></div>
+          <p>Reusable QUL development and design-system handoff guidance is in place.</p>
+        </article>
+        <article class="task" role="listitem">
+          <div class="task-title"><small>Task #9</small>Apply the QUL design system to the app</div>
+          <div><span class="status queued">Queued</span></div>
+          <p>Product screens still need an incremental migration from local styles and components to the shared system.</p>
+        </article>
+        <article class="task" role="listitem">
+          <div class="task-title"><small>Task #10</small>Catch chapter gaps before learners meet them</div>
+          <div><span class="status queued">Queued</span></div>
+          <p>Review all nine chapters for matching learning content, practice, and quiz coverage after the active foundation stabilizes.</p>
+        </article>
+        <article class="task" role="listitem">
+          <div class="task-title"><small>Task #11</small>Fix 2 dependency vulnerabilities</div>
+          <div><span class="status done">Merged</span></div>
+          <p>The two recorded dependency fixes are merged.</p>
+        </article>
+        <article class="task" role="listitem">
+          <div class="task-title"><small>Task #12</small>Map QUL’s Main User Flows</div>
+          <div><span class="status done">Merged</span></div>
+          <p>The current routes and proposed chapter-first journey are mapped and documented.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="risks">
+      <h2>Important gaps that remain visible</h2>
+      <div class="callout risk">
+        <p><span class="status risk">High priority</span> <strong>Quran Foundation integration and source handling</strong></p>
+        <p>The visible Quran route still calls the deprecated <span class="code">api.quran.com/api/v4</span> host without the current OAuth flow, and a static API-derived verse and translation fallback remains in the public source. No accessible Quran Foundation or translation credit was found in the visible app code. The required Content API or MCP is not the same thing as optional sign-in or Quran ID.</p>
+        <p>Current QF documentation: <a href="https://api-docs.quran.foundation/llms.txt">Content API overview</a> · <a href="https://api-docs.quran.foundation/legal/developer-terms/">Developer terms</a>.</p>
+      </div>
+      <div class="grid-2" style="margin-top:14px">
+        <article class="card">
+          <h3>Chapter context still breaks</h3>
+          <p>Lesson completion opens generic practice; the quiz is mixed; the Progress page counts the starter module. The learner’s selected chapter does not yet travel through the whole lesson → practice → quiz → progress loop.</p>
+        </article>
+        <article class="card">
+          <h3>Some quality work is partial</h3>
+          <p>Task #1 improved accessibility, but it does not mean every screen has passed a full accessibility audit. The design system has light and dark tokens, but product-level dark-mode behavior and testing remain queued.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="ideas">
+      <h2>Ideas to include when we agree on one roadmap</h2>
+      <p class="section-lead"><span class="status idea">Ideas · not active tasks</span> These are the important directions you raised. They are not counted as complete, active, or queued project tasks.</p>
+      <div class="grid-2">
+        <article class="card idea-group">
+          <h3>Trust and Quran content</h3>
+          <ul class="list-open">
+            <li>Keep guest mode and add optional authentication.</li>
+            <li>Use Quran Foundation Ayat as selected practice material; consider tafsir as optional context. Verify rights and credit for every resource.</li>
+            <li>Fact-check Tajweed explanations, verse examples, translations, and learning claims.</li>
+            <li>Make the teacher’s role clear: QUL supports theoretical study and guided practice; a qualified teacher validates recitation and proficiency.</li>
+          </ul>
+        </article>
+        <article class="card idea-group">
+          <h3>Learning and motivation</h3>
+          <ul class="list-open">
+            <li>Add onboarding and transparent, adjustable difficulty guidance.</li>
+            <li>Use focused learning cards with an assessment for that same concept or chapter.</li>
+            <li>Consider gentle daily goals centered on learning and applying a rule—not only counting Ayat or reading volume.</li>
+            <li>Position QUL during Ramadan as a complement to reading: small, consistent Tajweed learning that supports more confident recitation.</li>
+          </ul>
+        </article>
+        <article class="card idea-group">
+          <h3>Inclusive product foundations</h3>
+          <ul class="list-open">
+            <li>Support light and dark modes.</li>
+            <li>Support correct RTL and LTR behavior, including mixed Arabic Quran text in an English interface.</li>
+            <li>Improve accessibility and localization as shared foundations, not as last-minute screen polish.</li>
+          </ul>
+        </article>
+        <article class="card idea-group">
+          <h3>Teaching visuals</h3>
+          <ul class="list-open">
+            <li>Explore a small set of concept-specific 3D teaching models rather than generic decoration.</li>
+            <li>The exact “2 3D model” scope still needs clarification before it becomes a requirement.</li>
+            <li>The current QF API documentation lists tafsir and word-by-word translation resources; no dedicated Gharib al-Qur’an resource was found in the published Content API docs.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="sequence">
+      <h2>A sensible order to discuss—not an approved task list</h2>
+      <ol class="steps">
+        <li><strong>Protect trust and eligibility:</strong> resolve current Quran Foundation API usage, source/translation credits, and teacher-reviewed content.</li>
+        <li><strong>Finish the progress foundation:</strong> let Task #2 land, then verify chapter-specific completion and honest progress denominators.</li>
+        <li><strong>Complete one learner journey:</strong> one chapter’s cards → selected Ayat → guided practice → matching quiz → progress, with clear onboarding and difficulty choices.</li>
+        <li><strong>Make the experience inclusive:</strong> apply accessibility, localization, RTL/LTR, and theme behavior as screens are built and tested.</li>
+        <li><strong>Expand only after review:</strong> repeat the loop across nine chapters, then decide where optional sign-in, daily goals, tafsir, or 3D teaching aids add real learner value.</li>
+      </ol>
+      <div class="callout warn" style="margin-top:14px">
+        <p><strong>Nothing in this section starts work.</strong> This is a suggested sequence to make the eventual to-do list coherent; it needs your agreement first.</p>
+      </div>
+    </section>
+
+    <section id="references">
+      <h2>Related references and update rule</h2>
+      <div class="card">
+        <p><strong>Project sources checked:</strong> current project task board; current QUL app and API code; <span class="code">replit.md</span>; existing sitemap and UX guide; the BuildGood analysis deck.</p>
+        <p><strong>Useful files:</strong> <span class="code">artifacts/qul/docs/qul-app-sitemap.html</span>, <span class="code">artifacts/qul/docs/qul-ux-project-guide.html</span>, <span class="code">artifacts/qul/src/pages/lesson.tsx</span>, <span class="code">artifacts/qul/src/pages/practice.tsx</span>, <span class="code">artifacts/qul/src/pages/quiz.tsx</span>, <span class="code">artifacts/qul/src/pages/progress.tsx</span>.</p>
+        <p><strong>Public links verified:</strong> <a href="https://qul-quran-pronunciation-trainer.replit.app">QUL app</a> · <a href="https://github.com/Oussamabenazine/qul">QUL repository</a>.</p>
+        <p><strong>Refresh this snapshot</strong> when a task changes state, code is merged, or you approve a product direction. This is a dated document, not a live connection to the task board.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">QUL Project Progress Overview · Snapshot dated 10 December 2026 · Internal planning document</div>
+  </footer>
+</body>
+</html>
