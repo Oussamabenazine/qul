@@ -43,6 +43,20 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => mediaQuery.removeEventListener("change", updateSystemTheme);
   }, []);
 
+  useEffect(() => {
+    const updateSavedTheme = (event: StorageEvent) => {
+      if (event.key !== THEME_STORAGE_KEY && event.key !== null) return;
+
+      const nextTheme = event.newValue === "light" || event.newValue === "dark"
+        ? event.newValue
+        : null;
+      setSavedTheme((currentTheme) => currentTheme === nextTheme ? currentTheme : nextTheme);
+    };
+
+    window.addEventListener("storage", updateSavedTheme);
+    return () => window.removeEventListener("storage", updateSavedTheme);
+  }, []);
+
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
