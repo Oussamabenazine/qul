@@ -665,7 +665,7 @@ export const HAFS_UNITS: TajweedUnit[] = [
 ];
 
 export const EXTRA_CONTRASTS = [
-  { id: "qaf-kaf", pair: "ق / ك", titleEn: "Qaf vs. Kaf", titleAr: "القاف والكاف", live: true, route: "/practice" },
+  { id: "qaf-kaf", pair: "ق / ك", titleEn: "Qaf vs. Kaf", titleAr: "القاف والكاف", live: true, route: "/practice?unit=tafkhim&drill=letter" },
   { id: "sad-sin", pair: "ص / س", titleEn: "Sad vs. Sin", titleAr: "الصاد والسين", live: false },
   { id: "ta-taa", pair: "ط / ت", titleEn: "Ta vs. Ta’", titleAr: "الطاء والتاء", live: false },
   { id: "dha-dhal", pair: "ظ / ذ", titleEn: "Dha vs. Dhal", titleAr: "الظاء والذال", live: false },

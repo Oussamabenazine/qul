@@ -121,7 +121,7 @@ export default function LessonPage() {
       {
         onSuccess: () => {
           qc.invalidateQueries({ queryKey: getGetProgressQueryKey({ sessionId }) });
-          nav("/practice");
+          nav(`/practice?unit=${unit.id}`);
         },
         onError: () =>
           toast({

@@ -72,7 +72,7 @@ export default function HomePage() {
               className="inline-flex items-center gap-2 rounded-full bg-primary-foreground/10 border border-primary-foreground/20 text-primary-foreground px-5 min-h-14 text-sm font-medium hover:bg-primary-foreground/15 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
             >
               <Mic className="h-4 w-4" aria-hidden="true" />
-              {isAr ? "التدريب الصوتي (ق / ك)" : "Voice Practice (ق / ك)"}
+              {isAr ? "التدريب الموجّه في وحدات المنهج التسع" : "Guided Practice across all 9 chapters"}
             </Link>
           </div>
         </div>
@@ -92,7 +92,7 @@ export default function HomePage() {
             href: "/practice",
             icon: Mic,
             t: isAr ? "التدريب الصوتي" : "Voice Practice",
-            s: isAr ? "تدريب تفاعلي لـ (ق / ك) · استمع وسجّل وقارن" : "Interactive ق / ك drills · Listen & record",
+            s: isAr ? "أمثلة تلاوة لكل وحدة · سجّل وقيّم محاولتك" : "Recitation prompts in every chapter · Record & reflect",
             id: "practice",
           },
           {
@@ -142,7 +142,7 @@ export default function HomePage() {
             </h2>
           </div>
           <span className="text-xs text-muted-foreground">
-            {isAr ? "٩ أدلة دراسية · تدريب صوتي تفاعلي في الوحدة ٠٧" : "9 study guides · Interactive voice practice in Unit 07"}
+            {isAr ? "٩ أدلة دراسية · تدريب تلاوة في كل وحدة" : "9 study guides · Recitation practice in every chapter"}
           </span>
         </div>
 
@@ -157,14 +157,14 @@ export default function HomePage() {
               <>
                 <strong className="text-foreground font-semibold">ما معنى «موثّق عبر قاف»؟</strong>{" "}
                 كل وحدة في هذا المنهج مربوطة بمواضع محقّقة من أمهات كتب التجويد (مثل المقدمة الجزرية وتحفة الأطفال والنشر) عبر منصة{" "}
-                <span className="font-medium text-foreground">قاف (qaf.ai)</span>. جميع الوحدات التسع جاهزة للدراسة والمراجعة اليوم، بينما يبدأ التدريب الصوتي التفاعلي بالوحدة ٠٧ (ق / ك) مع رسم توضيحي ثنائي وثلاثي الأبعاد.
+                <span className="font-medium text-foreground">قاف (qaf.ai)</span>. تتضمن كل وحدة أمثلة تلاوة مرتبطة بدروسها مع التسجيل والتقييم الذاتي. ويبقى تدريب ق / ك الصوتي مثالًا اختياريًا في الوحدات المناسبة.
               </>
             ) : (
               <>
                 <strong className="text-foreground font-semibold">What “Qaf-verified” means:</strong>{" "}
                 every unit links directly to cited passages from classical tajweed manuals (including{" "}
                 <em>al-Muqaddima al-Jazariyya</em>, <em>Tuhfat al-Atfal</em>, and <em>al-Nashr</em>) indexed on{" "}
-                <span className="font-medium text-foreground">Qaf (qaf.ai)</span>. All 9 units are ready as study guides today, while interactive voice recording and playback start with Unit 07 (ق / ك).
+                <span className="font-medium text-foreground">Qaf (qaf.ai)</span>. Every unit has lesson-matched recitation prompts with recording and self-review. The ق / ك audio contrast remains an optional example in relevant chapters.
               </>
             )}
           </p>
@@ -172,13 +172,11 @@ export default function HomePage() {
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {HAFS_UNITS.map((unit) => {
-            const hasVoice = Boolean(unit.has2DContrast);
+            const hasVoice = true;
             const hasVisual = unit.id === "makharij";
-            const modeLabel = hasVoice
-              ? isAr ? "دليل + تدريب صوتي" : "Study + Voice"
-              : hasVisual
-                ? isAr ? "دليل + رسم 2D/3D" : "Study + 2D/3D"
-                : isAr ? "دليل دراسي" : "Study guide";
+            const modeLabel = hasVisual
+              ? isAr ? "دليل + تلاوة + رسم 2D/3D" : "Study + recitation + 2D/3D"
+              : isAr ? "دليل + تدريب تلاوة" : "Study + recitation";
 
             return (
               <Link

@@ -9,6 +9,7 @@ import { Recorder } from "@workspace/qul-design-system/components/recorder";
 import { cn } from "@workspace/qul-design-system/lib/utils";
 import { PageTitle } from "@/components/shell";
 import { RatingBar } from "@/components/rating";
+import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import { useSessionId } from "@/hooks/use-session";
 import { useLang, ArabicTerm } from "@/lib/i18n";
 import { audioUrl } from "@/lib/session";
@@ -19,7 +20,7 @@ type Item = {
   arabic: string;
   labelEn: string;
   labelAr: string;
-  audio: string;
+  audio?: string;
   noteEn: string;
   noteAr: string;
   heavy?: boolean;
@@ -220,19 +221,46 @@ export default function PracticePage() {
   const isAr = lang === "ar";
   const search = useSearch();
   const [, nav] = useLocation();
-  const drillParam = new URLSearchParams(search).get("drill");
+  const params = new URLSearchParams(search);
+  const drillParam = params.get("drill");
+  const unitParam = params.get("unit");
+  const initialUnit = HAFS_UNITS.find((unit) => unit.id === unitParam) ?? HAFS_UNITS[0];
   const sessionId = useSessionId();
   const [stage, setStage] = useState(() => stageFromParam(drillParam));
   const [itemIdx, setItemIdx] = useState(() => itemFromParam(drillParam));
+  const [unitId, setUnitId] = useState(initialUnit.id);
+  const [promptIdx, setPromptIdx] = useState(0);
   const [showGuide, setShowGuide] = useState(false);
   const [dir, setDir] = useState(1);
-  const { data: quranVerse } = useGetQuranVerse({ verseKey: "109:1" });
+  const { data: quranVerse } = useGetQuranVerse(
+    { verseKey: "109:1" },
+    { query: { enabled: Boolean(drillParam) && stage === 4 } },
+  );
 
   useEffect(() => {
     setStage(stageFromParam(drillParam));
     setItemIdx(itemFromParam(drillParam));
   }, [drillParam]);
 
+  useEffect(() => {
+    const unit = HAFS_UNITS.find((candidate) => candidate.id === unitParam);
+    if (unit) {
+      setUnitId(unit.id);
+      setPromptIdx(0);
+    }
+  }, [unitParam]);
+
+  const unit = HAFS_UNITS.find((candidate) => candidate.id === unitId) ?? HAFS_UNITS[0];
+  const chapterPrompts: Item[] = unit.subRules.map((rule, index) => ({
+    key: `${unit.id}-rule-${index + 1}`,
+    drillType: "quran_example",
+    arabic: rule.exampleAr,
+    labelEn: rule.titleEn,
+    labelAr: rule.titleAr,
+    noteEn: rule.descEn,
+    noteAr: rule.descAr,
+  }));
+  const chapterPrompt = chapterPrompts[Math.min(promptIdx, chapterPrompts.length - 1)];
   const s = STAGES[stage];
   const item = s.items[Math.min(itemIdx, s.items.length - 1)];
 
@@ -245,13 +273,157 @@ export default function PracticePage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  if (!drillParam) {
+    const openChapter = (id: string) => {
+      setUnitId(id);
+      setPromptIdx(0);
+      nav(`/practice?unit=${id}`, { replace: true });
+    };
+    const canOpenContrast = unit.id === "makharij" || unit.id === "tafkhim";
+
+    return (
+      <div>
+        <PageTitle
+          eyebrow={isAr ? `التدريب الموجّه · الوحدة ${unit.number} من ٠٩` : `Guided Practice · Unit ${unit.number} of 09`}
+          title={isAr ? unit.titleAr : unit.titleEn}
+          arabic={unit.titleAr}
+        >
+          {isAr ? unit.summaryAr : unit.summaryEn}
+        </PageTitle>
+
+        <section aria-label={isAr ? "اختيار وحدة التدريب" : "Choose a practice chapter"} className="mb-6">
+          <p className="text-xs text-muted-foreground mb-2">
+            {isAr ? "اختر وحدة من منهج حفص عن عاصم" : "Choose a chapter from the Hafs curriculum"}
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {HAFS_UNITS.map((candidate) => {
+              const active = candidate.id === unit.id;
+              return (
+                <button
+                  key={candidate.id}
+                  type="button"
+                  onClick={() => openChapter(candidate.id)}
+                  aria-pressed={active}
+                  data-testid={`button-practice-unit-${candidate.id}`}
+                  className={cn(
+                    "min-h-14 rounded-2xl border px-3 py-2 text-start transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    active ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border hover:border-primary/40",
+                  )}
+                >
+                  <span className={cn("block text-[10px] font-mono", active ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                    {candidate.number}
+                  </span>
+                  <span className="block text-xs font-medium leading-snug">
+                    {isAr ? candidate.titleAr : candidate.titleEn.split(" (")[0]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section aria-label={isAr ? "أمثلة التدريب" : "Practice examples"} className="mb-4">
+          <p className="text-xs text-muted-foreground mb-2">
+            {isAr ? "اختر مثالًا من موضوعات الوحدة" : "Choose an example from this chapter"}
+          </p>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {unit.subRules.map((rule, index) => (
+              <button
+                key={rule.titleEn}
+                type="button"
+                onClick={() => setPromptIdx(index)}
+                aria-pressed={index === promptIdx}
+                data-testid={`button-practice-prompt-${unit.id}-${index + 1}`}
+                className={cn(
+                  "shrink-0 min-h-11 rounded-full border px-4 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  index === promptIdx ? "bg-secondary text-secondary-foreground border-secondary" : "bg-card border-border hover:border-primary/40",
+                )}
+              >
+                {isAr ? rule.titleAr : rule.titleEn}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <div className="rounded-[2rem] bg-card border border-border overflow-hidden">
+          <div className="bg-secondary/60 px-5 py-8 sm:px-6 sm:py-10 text-center">
+            <p className="text-xs font-semibold text-primary mb-2">
+              {isAr ? chapterPrompt.labelAr : chapterPrompt.labelEn}
+            </p>
+            <p
+              dir="rtl"
+              lang="ar"
+              data-testid={`text-arabic-${chapterPrompt.key}`}
+              className="font-quran text-5xl md:text-6xl leading-[1.7]"
+            >
+              {chapterPrompt.arabic}
+            </p>
+            <p className="text-xs text-muted-foreground mt-2">
+              {isAr ? "اقرأ المثال بصوتك مع تطبيق الحكم" : "Recite the example aloud and apply the rule"}
+            </p>
+          </div>
+
+          <div className="p-5 space-y-5">
+            <p className="text-sm leading-relaxed flex gap-2">
+              <Headphones className="h-4 w-4 mt-0.5 text-primary shrink-0" aria-hidden="true" />
+              <span>{isAr ? chapterPrompt.noteAr : chapterPrompt.noteEn}</span>
+            </p>
+
+            {canOpenContrast && (
+              <button
+                type="button"
+                onClick={() => nav(`/practice?unit=${unit.id}&drill=letter`)}
+                data-testid="button-open-qaf-kaf-contrast"
+                className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-start text-sm font-medium hover:border-primary/40 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="block">{isAr ? "مثال اختياري: مقارنة ق / ك" : "Optional example: compare ق / ك"}</span>
+                <span className="block text-xs font-normal text-muted-foreground mt-1">
+                  {isAr ? "تدريب إضافي مناسب للمخارج والتفخيم والترقيق" : "An extra drill relevant to articulation, heaviness, and lightness"}
+                </span>
+              </button>
+            )}
+
+            <div>
+              <p className={cn("text-xs text-muted-foreground mb-2", !isAr && "uppercase tracking-widest")}>
+                {isAr ? "١ · سجّل تلاوتك" : "1 · Record your recitation"}
+              </p>
+              <Recorder resetKey={chapterPrompt.key} />
+            </div>
+
+            <div>
+              <p className={cn("text-xs text-muted-foreground mb-2", !isAr && "uppercase tracking-widest")}>
+                {isAr ? "٢ · قيّم محاولتك" : "2 · Reflect on your attempt"}
+              </p>
+              <RatingBar
+                sessionId={sessionId}
+                drillType={chapterPrompt.drillType}
+                itemKey={chapterPrompt.key}
+                arabicText={chapterPrompt.arabic}
+                hasModelAudio={false}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       <PageTitle
         eyebrow={isAr ? `المرحلة ${stage + 1} من ${STAGES.length}` : `Stage ${stage + 1} of ${STAGES.length}`}
-        title={isAr ? "التدريب الصوتي: ق / ك" : "Guided Practice: ق / ك"}
+        title={isAr ? "تدريب اختياري: ق / ك" : "Optional Contrast Practice: ق / ك"}
         arabic="تَدْرِيب"
       />
+
+      <button
+        type="button"
+        onClick={() => nav(`/practice?unit=${unit.id}`)}
+        data-testid="button-back-to-chapter-practice"
+        className="mb-5 text-sm font-medium text-primary hover:underline underline-offset-4"
+      >
+        {isAr ? `العودة إلى تدريب ${unit.titleAr}` : `Back to ${unit.titleEn.split(" (")[0]} practice`}
+      </button>
 
       <div className="flex gap-1.5 mb-6" role="tablist" aria-label={isAr ? "مراحل التدريب" : "Practice stages"}>
         {STAGES.map((st, i) => (
@@ -407,27 +579,29 @@ export default function PracticePage() {
                   </div>
                 )}
 
-                <div>
-                  <p className={cn("text-xs text-muted-foreground mb-2", !isAr && "uppercase tracking-widest")}>
-                    {isAr ? "١ · استمع للنموذج" : "1 · Listen"}
-                  </p>
-                  <div className="grid sm:grid-cols-[1.4fr_1fr] gap-2">
-                    <AudioButton
-                      src={audioUrl(item.audio)}
-                      label={isAr ? "تشغيل التلاوة النموذجية" : "Play model recitation"}
-                      testId={`button-play-model-${item.key}`}
-                      className="w-full"
-                    />
-                    <AudioButton
-                      src={audioUrl(item.audio)}
-                      label={isAr ? "استمع ببطء (٠.٥×)" : "Listen slowly (0.5×)"}
-                      testId={`button-play-slow-${item.key}`}
-                      variant="soft"
-                      playbackRate={0.5}
-                      className="w-full"
-                    />
+                {item.audio && (
+                  <div>
+                    <p className={cn("text-xs text-muted-foreground mb-2", !isAr && "uppercase tracking-widest")}>
+                      {isAr ? "١ · استمع للنموذج" : "1 · Listen"}
+                    </p>
+                    <div className="grid sm:grid-cols-[1.4fr_1fr] gap-2">
+                      <AudioButton
+                        src={audioUrl(item.audio)}
+                        label={isAr ? "تشغيل التلاوة النموذجية" : "Play model recitation"}
+                        testId={`button-play-model-${item.key}`}
+                        className="w-full"
+                      />
+                      <AudioButton
+                        src={audioUrl(item.audio)}
+                        label={isAr ? "استمع ببطء (٠.٥×)" : "Listen slowly (0.5×)"}
+                        testId={`button-play-slow-${item.key}`}
+                        variant="soft"
+                        playbackRate={0.5}
+                        className="w-full"
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div>
                   <p className={cn("text-xs text-muted-foreground mb-2", !isAr && "uppercase tracking-widest")}>
