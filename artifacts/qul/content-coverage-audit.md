@@ -1,42 +1,50 @@
-# QUL chapter coverage audit
+# QUL chapter content and learning-flow audit
 
-Manual scope review of the current lesson curriculum, Guided Practice, and quiz.
-This records content and flow coverage only; it does not validate Tajweed
-scholarship or change product behavior.
+This is a review of the current app data and routes. It does not certify Tajweed
+scholarship or replace review by a qualified teacher.
 
-## Coverage matrix
+## Current coverage
 
-| Chapter | Learning content | Guided Practice prompt | Quiz scope | Gap |
+| Chapter | Lesson topics | Guided Practice | Chapter quiz | Content gap |
 | --- | --- | --- | --- | --- |
-| 01 · Makharij | Five major articulation zones, tongue/throat/lip/nasal points, examples, and voice tips. | General ق / ك articulation contrast, slow repetitions, and word examples; no practice across the chapter’s articulation points. | Three questions: five major zones, throat depths, and lips / nasal passage. | Guided Practice remains broader than its single ق / ك drill. |
-| 02 · Sifat | Hams/Jahr, Shiddah/Tawassut/Rakhawah, Isti‘la/Istifal, examples, and voice tips. | ق / ك contrast touches heaviness/lightness and Hams for ك, but does not ask learners to identify or apply the listed Sifat. | Three questions: breath flow, sound flow, and tongue posture. | Guided Practice does not ask learners to identify or apply the chapter’s Sifat. |
-| 03 · Nun Sakinah & Tanwin | Izhar, Idgham, Iqlab, and Ikhfa, with formulas, examples, and voice tips. | No Nun Sakinah or Tanwin prompt. | Four questions cover Izhar, Idgham, Iqlab, and Ikhfa. | Guided Practice is missing; quiz now checks all four taught rules. |
-| 04 · Mim Sakinah | Ikhfa Shafawi, Idgham Mithlayn, and Izhar Shafawi, with examples and voice tips. | No Mim Sakinah prompt. | Three questions cover Ikhfa Shafawi, Idgham Mithlayn, and Izhar Shafawi. | Guided Practice is missing; quiz now checks all three taught rules. |
-| 05 · Ghunnah | Ghunnah source and two-count hold on doubled Nun and Mim, with voice tips. | No Ghunnah prompt. | Three questions cover its nasal source, duration on doubled نّ / مّ, and the nose-pinch listening check. | Quiz aligns to the lesson; chapter-specific Guided Practice is missing. |
-| 06 · Al-Mudud | Natural, connected, separated, stopping, and necessary elongation rules and lengths. | No Madd prompt. | Four questions cover natural, connected, separated, and stopping / necessary Madd lengths. | Guided Practice is missing; quiz now covers all five Madd categories across four questions. |
-| 07 · Tafkhim & Tarqiq | Always-heavy and always-light letters, variable Alif/Ra’/Lam of Allah, plus five Tafkhim levels. | ق / ك articulation and heavy/light contrast, including word and Quran examples. | Six questions: seven heavy letters, Tafkhim levels, Alif, Lam of Allah, always-light letters, and audio recognition. | Practice remains limited to ق / ك; quiz also checks Alif and the five levels. |
-| 08 · Qalqalah | Five letters, minor and major forms, examples, and voice tips on avoiding an added vowel. | No Qalqalah prompt. | Three questions cover the five letters, minor / major distinction, and avoiding an added vowel. | Guided Practice is missing; quiz now checks the taught forms and delivery. |
-| 09 · Al-Waqf & Ibtida’ | Tamm/Kafi/Hasan/Qabih, Mushaf signs, and guidance for stopping and resuming. | Quran application uses Al-Kafirun 109:1 to contrast ق and ك, not stopping or resuming. | Four questions cover Tamm / Kafi, Hasan / Qabih, «لا», and Mushaf stop signs. | Guided Practice does not address this chapter; quiz now covers the lesson’s main topics. |
+| 01 · Makharij | 4 topic cards with examples, short explanations, terms, and voice tips. | 4 prompts, one per lesson topic. | 3 questions. | One or more lesson topics are not explicitly assessed; sources and Quran examples are not attached to each topic. |
+| 02 · Sifat | 3 topic cards with examples, short explanations, terms, and voice tips. | 3 prompts, one per lesson topic. | 3 questions. | Check topic-to-question alignment; add precise source and Quran-example references per topic. |
+| 03 · Nun Sakinah & Tanwin | 4 topic cards covering Izhar, Idgham, Iqlab, and Ikhfa. | 4 prompts, one per lesson topic. | 4 questions. | The structure aligns, but each topic still needs a direct source and canonical Quran-example reference. |
+| 04 · Mim Sakinah | 3 topic cards covering Ikhfa Shafawi, Idgham Mithlayn, and Izhar Shafawi. | 3 prompts, one per lesson topic. | 3 questions. | The structure aligns, but each topic still needs a direct source and canonical Quran-example reference. |
+| 05 · Ghunnah | 2 topic cards covering its source and key application. | 2 prompts, one per lesson topic. | 3 questions. | Match each assessment to its lesson topic and add precise source references. |
+| 06 · Al-Mudud | 4 topic cards covering natural, connected, separated, and stopping/necessary elongation. | 4 prompts, one per lesson topic. | 4 questions. | Check topic-to-question alignment and attach source and Quran-example references per topic. |
+| 07 · Tafkhim & Tarqiq | 3 topic cards covering heavy/light letters and related rules. | 3 prompts, one per lesson topic; ق / ك contrast remains optional. | 6 questions. | Keep the contrast secondary; check every question against the relevant lesson topic and source. |
+| 08 · Qalqalah | 2 topic cards covering letters, forms, and delivery guidance. | 2 prompts, one per lesson topic. | 3 questions. | Match extra questions to taught topics and attach precise references. |
+| 09 · Al-Waqf & Ibtida’ | 2 topic cards covering stop categories and Mushaf signs. | 2 prompts, one per lesson topic. | 4 questions. | Match each question to the taught topic and a cited source; Quran examples need canonical references. |
 
-## Flow and scope findings
+## Source and content limits
 
-- The Lesson page selects among all nine units and renders each unit’s own
-  sub-rules, examples, voice tips, and sources.
-- The Practice page has five stages, but all five are built around ق / ك:
-  single-letter, slow, alternation, contrasting words, and Al-Kafirun 109:1.
-  It has no chapter selector or chapter-specific prompt. Its Quran application
-  remains within that same letter contrast.
-- The Quiz page now opens on a nine-chapter selector; each chapter has a
-  dedicated question set and a direct `/quiz?unit=<chapter-id>` route.
-- The 33 questions are distributed by chapter: 3, 3, 4, 3, 3, 4, 6, 3, and 4.
-  Each question is assigned to one chapter and focuses on that chapter’s
-  lesson topics; the chapter selector and result remain chapter-specific.
-- The quiz gap is addressed for all nine chapters. The separate Guided Practice
-  gaps remain outside this quiz task.
+- Each lesson topic currently has a title, example text, and short explanation.
+- Source citations are stored at chapter level, not attached to individual topics.
+- Guided Practice reuses each topic's example and explanation, but does not carry a Quran Foundation Ayah identifier or a topic-specific source link.
+- Quiz questions have chapter and topic labels. Their displayed source is the chapter's first citation, so it is not yet a precise citation for every question.
+- The current content has not been fully reviewed by a qualified Tajweed teacher. A Qaf search result is a research reference, not teacher approval.
+- Progress still shows the original Starter Module 01 (ق / ك), rather than chapter or topic progress.
+
+## Priority content pass
+
+For every topic in all nine chapters, prepare and align:
+
+1. A learner-facing objective and a clear, concise rule explanation.
+2. The rule's conditions, relevant distinctions, and any necessary cautions.
+3. A Quran Foundation Content API example with its Ayah reference and separately credited translation, where used.
+4. A matching Guided Practice prompt using that same rule and example.
+5. A matching chapter-quiz question, or a documented reason for assessing it together with another topic.
+6. A precise Qaf passage link with book, author, volume, and page details.
+7. English and Arabic wording with a clear teacher-review status.
+
+The next content work should improve this topic-by-topic teaching map before adding
+more model recordings or spending time on real-device recording checks. Recording
+and audio remain later delivery work, not prerequisites for authoring the content.
 
 ## Review boundary
 
-Reviewed `src/data/hafs-curriculum.ts`, the Lesson and Practice pages, and the
-chapter-specific Quiz data and routing. This is a manual content/scope audit,
-not a scholarly source verification, automated test suite, or implementation
-of new practice drills.
+The chapter quiz has a chapter selector and filters its questions to the selected
+chapter. Guided Practice has chapter and topic selectors and creates one prompt
+from each lesson topic. This audit does not verify whether every rule, answer,
+example, or citation is correct.
