@@ -1,11 +1,13 @@
 import { type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, Home, Mic, LineChart, Languages, ClipboardCheck, Moon, Sun } from "lucide-react";
+import { BookOpen, Home, Mic, LineChart, Languages, ClipboardCheck, Moon, Sun, Settings } from "lucide-react";
 import { motion } from "framer-motion";
 import { QulLogo } from "@workspace/qul-design-system/components/qul-logo";
+import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { cn } from "@workspace/qul-design-system/lib/utils";
 import { useLang } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
+import { hasCompletedOnboarding } from "@/hooks/use-onboarding";
 
 const NAV = [
   { href: "/", key: "home", en: "Home", ar: "الرئيسية", icon: Home },
@@ -21,6 +23,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { theme, toggleTheme } = useTheme();
   const isAr = lang === "ar";
   const isDark = theme === "dark";
+  const hidePrimaryNavigation = loc === "/onboarding" || !hasCompletedOnboarding();
 
   return (
     <div dir={isAr ? "rtl" : "ltr"} lang={lang} className={cn("min-h-[100dvh] flex flex-col", isAr && "font-sans")}>
@@ -36,7 +39,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="flex items-center gap-2">
-            <nav aria-label={isAr ? "التنقل الرئيسي" : "Main navigation"} className="hidden md:flex gap-1">
+            <nav aria-label={isAr ? "التنقل الرئيسي" : "Main navigation"} className={cn("hidden md:flex gap-1", hidePrimaryNavigation && "md:hidden")}>
               {NAV.map((n) => {
                 const active = n.href === "/" ? loc === "/" : loc.startsWith(n.href);
                 const label = isAr ? n.ar : n.en;
@@ -113,6 +116,13 @@ export function Shell({ children }: { children: ReactNode }) {
                 : <Moon className="h-4 w-4" aria-hidden="true" />}
               <span>{isAr ? (isDark ? "فاتح" : "داكن") : (isDark ? "Light" : "Dark")}</span>
             </button>
+
+            <Button asChild variant="outline" size="sm" data-testid="link-settings-header" aria-label={isAr ? "الإعدادات" : "Settings"} className="gap-1.5 px-2 sm:px-3">
+              <Link href="/settings" aria-current={loc.startsWith("/settings") ? "page" : undefined}>
+                <Settings className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">{isAr ? "الإعدادات" : "Settings"}</span>
+              </Link>
+            </Button>
           </div>
         </div>
       </header>
@@ -128,7 +138,10 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label={isAr ? "التنقل السفلي" : "Bottom navigation"}
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur border-t border-border pb-[env(safe-area-inset-bottom)]"
+        className={cn(
+          "md:hidden fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur border-t border-border pb-[env(safe-area-inset-bottom)]",
+          hidePrimaryNavigation && "hidden",
+        )}
       >
         <div className="grid grid-cols-5">
           {NAV.map((n) => {

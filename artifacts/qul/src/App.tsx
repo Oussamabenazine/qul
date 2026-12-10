@@ -11,10 +11,14 @@ import LessonPage from '@/pages/lesson';
 import PracticePage from '@/pages/practice';
 import QuizPage from '@/pages/quiz';
 import ProgressPage from '@/pages/progress';
+import OnboardingPage from '@/pages/onboarding';
+import SettingsPage from '@/pages/settings';
 import { Shell } from '@/components/shell';
 import { ThemeProvider } from '@/lib/theme';
+import { hasCompletedOnboarding } from '@/hooks/use-onboarding';
 import {
   Route,
+  Redirect,
   Switch,
   useLocation,
   Router as WouterRouter,
@@ -23,10 +27,21 @@ import {
 const queryClient = new QueryClient();
 
 function Router() {
+  const [location] = useLocation();
+  if (
+    !hasCompletedOnboarding() &&
+    location !== "/onboarding" &&
+    !location.startsWith("/settings")
+  ) {
+    return <Redirect to="/onboarding" />;
+  }
+
   return (
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/" component={HomePage} />
+        <Route path="/onboarding" component={OnboardingPage} />
+        <Route path="/settings" component={SettingsPage} />
         <Route path="/lesson" component={LessonPage} />
         <Route path="/practice" component={PracticePage} />
         <Route path="/quiz" component={QuizPage} />
