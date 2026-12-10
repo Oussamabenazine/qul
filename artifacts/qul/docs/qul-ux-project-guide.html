@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QUL UX Project Guide</title>
+  <style>
+    :root {
+      --paper: #F9FBFB;
+      --white: #FFFFFF;
+      --ink: #203C4A;
+      --green: #397A69;
+      --green-soft: #E6F0EB;
+      --amber: #D39A4B;
+      --amber-soft: #FBF2E4;
+      --coral: #D97961;
+      --coral-soft: #FBECE8;
+      --muted: #536862;
+      --line: #D8E3DF;
+      --surface: #EDF2F0;
+      --blue: #69718F;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #e8eeeb; color: var(--ink); }
+    body { font-family: "DejaVu Sans", "IBM Plex Sans Arabic", Arial, sans-serif; font-size: 9.2pt; line-height: 1.45; }
+    @page { size: A4 portrait; margin: 0; }
+    .page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      margin: 0 auto;
+      padding: 14mm 15mm 13mm;
+      background: var(--paper);
+      overflow: hidden;
+      page-break-after: always;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+    .topline { display: flex; justify-content: space-between; align-items: center; padding-bottom: 7px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 8pt; letter-spacing: .08em; text-transform: uppercase; }
+    .topline strong { color: var(--green); font-weight: 700; }
+    .page-no { color: var(--muted); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 700px; margin: 18px 0 10px; font-size: 28pt; line-height: 1.08; letter-spacing: -.045em; }
+    h2 { margin: 13px 0 7px; font-size: 18pt; line-height: 1.15; letter-spacing: -.025em; }
+    h3 { margin: 0 0 5px; font-size: 10.5pt; line-height: 1.25; }
+    p { margin-bottom: 7px; }
+    .lead { max-width: 680px; color: var(--muted); font-size: 11pt; line-height: 1.5; }
+    .eyebrow { margin: 0 0 5px; color: var(--green); font-size: 7.5pt; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .muted { color: var(--muted); }
+    .small { color: var(--muted); font-size: 7.6pt; line-height: 1.4; }
+    .card { border: 1px solid var(--line); border-radius: 12px; background: var(--white); padding: 10px 12px; }
+    .callout { border-left: 4px solid var(--green); border-radius: 10px; background: var(--green-soft); padding: 11px 13px; }
+    .warn { border-left-color: var(--amber); background: var(--amber-soft); }
+    .coral { border-left-color: var(--coral); background: var(--coral-soft); }
+    .tag { display: inline-block; border-radius: 999px; padding: 3px 8px; font-size: 7pt; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: var(--surface); color: var(--muted); }
+    .tag.current { color: #fff; background: var(--green); }
+    .tag.next { color: #76501A; background: var(--amber-soft); }
+    .tag.done { color: var(--green); background: var(--green-soft); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .flow { display: flex; gap: 4px; align-items: stretch; margin: 8px 0 10px; }
+    .flow .step { flex: 1; border-radius: 9px; background: var(--green-soft); padding: 8px 6px; text-align: center; font-size: 7.3pt; font-weight: 700; }
+    .flow .step.here { background: var(--green); color: white; }
+    .flow .chev { align-self: center; color: var(--green); font-weight: 700; }
+    .stat { min-height: 65px; }
+    .stat strong { display: block; margin-bottom: 4px; font-size: 8.5pt; }
+    .stat p { margin: 0; color: var(--muted); font-size: 7.5pt; line-height: 1.38; }
+    .status-table, .decision-table { width: 100%; border-collapse: collapse; font-size: 7.5pt; line-height: 1.35; }
+    .status-table th, .status-table td, .decision-table th, .decision-table td { border-bottom: 1px solid var(--line); padding: 5px 6px; vertical-align: top; text-align: left; }
+    .status-table th, .decision-table th { color: var(--muted); font-size: 6.8pt; letter-spacing: .08em; text-transform: uppercase; }
+    .status-table td:first-child { width: 24%; font-weight: 700; }
+    .status-table td:nth-child(2) { width: 28%; }
+    .task-list { margin: 4px 0 0; padding-left: 16px; }
+    .task-list li { margin: 3px 0; }
+    .stage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .stage { position: relative; min-height: 56px; padding: 9px 10px 8px 40px; }
+    .stage .num { position: absolute; left: 10px; top: 10px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: white; font-weight: 700; font-size: 8pt; }
+    .stage p { margin: 0; color: var(--muted); font-size: 7.3pt; line-height: 1.38; }
+    .stage h3 { font-size: 9pt; }
+    .idea-box { border: 1px dashed #9aada6; border-radius: 10px; padding: 8px 10px; background: #fff; }
+    .idea-box div { margin: 3px 0; color: var(--muted); font-size: 7.3pt; }
+    .priority { border-top: 3px solid var(--green); padding-top: 6px; }
+    .priority.next { border-color: var(--amber); }
+    .priority.later { border-color: var(--blue); }
+    .priority h3 { font-size: 9pt; }
+    .priority p { margin: 0; color: var(--muted); font-size: 7.2pt; line-height: 1.35; }
+    .numbered { display: grid; grid-template-columns: 20px 1fr; gap: 6px; margin: 6px 0; }
+    .numbered b { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 8pt; }
+    .numbered p { margin: 0; font-size: 8pt; }
+    .sequence-row { display: flex; align-items: flex-start; gap: 7px; margin: 5px 0; }
+    .sequence-row .number-dot { flex: 0 0 18px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 8pt; font-weight: 700; }
+    .sequence-row p { margin: 0; font-size: 7.8pt; line-height: 1.35; }
+    .footer { position: absolute; bottom: 7mm; left: 15mm; right: 15mm; display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 5px; color: var(--muted); font-size: 7pt; }
+    .kicker { color: var(--green); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 8pt; }
+    .accent { color: var(--green); }
+    .amber { color: #865D22; }
+    .list-tight { margin: 4px 0; padding-left: 16px; }
+    .list-tight li { margin: 3px 0; }
+    @media screen {
+      body { padding: 12px 0; }
+      .page { margin: 12px auto; box-shadow: 0 18px 48px rgba(32,60,74,.14); }
+    }
+  </style>
+</head>
+<body>
+  <section class="page">
+    <div class="topline"><strong>QUL · Product UX guide</strong><span>Project snapshot · 10 Dec 2026</span></div>
+    <p class="eyebrow" style="margin-top:18px">Orientation · where you are · what comes next</p>
+    <h1>Build the right learning journey before polishing more screens.</h1>
+    <p class="lead">QUL already has a product foundation, a working app, and a design system. The current UX work is about turning the confirmed Tajweed curriculum into one clear, testable learning path before migrating more production UI.</p>
+
+    <div class="callout" style="margin:12px 0 10px">
+      <span class="tag current">You are here</span>
+      <strong style="display:block;margin:5px 0 3px;font-size:10pt">Between product definition and early design</strong>
+      <span class="small" style="color:var(--ink)">The current routes have been mapped. The chapter-first flow is a recommendation—not yet approved, tested with learners, or implemented. You are not starting over; you are adding the UX steps that make the next build decisions safer.</span>
+    </div>
+
+    <div class="flow" aria-label="Project stages">
+      <div class="step">Foundation</div><div class="chev">›</div>
+      <div class="step here">Define + map</div><div class="chev">›</div>
+      <div class="step">Prototype</div><div class="chev">›</div>
+      <div class="step">Validate</div><div class="chev">›</div>
+      <div class="step">Build</div><div class="chev">›</div>
+      <div class="step">Learn</div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card stat">
+        <strong><span class="tag done">Confirmed</span><br><br>Product direction</strong>
+        <p>The full nine-chapter Hafs ‘an ‘Asim Tajweed curriculum is the core. Learning, Guided Practice, and the matching quiz belong to the same chapter. ق / ك contrasts stay optional.</p>
+      </div>
+      <div class="card stat">
+        <strong><span class="tag done">In place</span><br><br>Foundations</strong>
+        <p>The QUL design system and reusable development guidance exist. The main user-flow map distinguishes current routes from the proposed journey.</p>
+      </div>
+      <div class="card stat">
+        <strong><span class="tag next">Not done yet</span><br><br>Product UX</strong>
+        <p>The app UI has not been migrated to the design system. The target chapter flow has not been confirmed with learners. Several behavior decisions remain open.</p>
+      </div>
+    </div>
+
+    <h2 style="font-size:14pt;margin-top:12px">Project work at a glance</h2>
+    <table class="status-table">
+      <thead><tr><th>Area</th><th>Current position</th><th>What it means for UX</th></tr></thead>
+      <tbody>
+        <tr><td>Task #2 · Multi-Unit Progress and API Hardening</td><td><span class="tag current">In progress</span></td><td>Progress rules and chapter-level completion must agree with this flow.</td></tr>
+        <tr><td>Tasks #7, #8, #12</td><td><span class="tag done">Complete</span></td><td>Design system, reusable guidance, and the current-vs-target flow map are available.</td></tr>
+        <tr><td>Tasks #3, #4, #9, #10</td><td><span class="tag next">Planned</span></td><td>Practice enhancements, tests/dark tokens, design-system migration, and chapter-gap checks remain ahead.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn" style="margin-top:9px;padding:8px 11px">
+      <strong style="font-size:8.5pt">Important distinction</strong>
+      <span class="small" style="color:var(--ink)">The design system is the visual language; it does not decide navigation, learning order, quiz rules, or progress behavior. Confirm those UX decisions first, then apply the system to the app.</span>
+    </div>
+    <div class="footer"><span>QUL · UX Project Guide</span><span>01 / 04</span></div>
+  </section>
+
+  <section class="page">
+    <div class="topline"><strong>QUL · The working process</strong><span>From idea to learning outcome</span></div>
+    <p class="eyebrow" style="margin-top:18px">A lightweight process—not paperwork for its own sake</p>
+    <h2>How UX work moves from question to release</h2>
+    <p class="muted" style="max-width:680px">Use each step to answer a real decision. Go deeper when the problem is uncertain or high-impact; keep small, clear fixes lightweight. Always separate observed facts from ideas that still need testing.</p>
+
+    <div class="stage-grid">
+      <div class="card stage"><span class="num">1</span><h3>Frame the question <span class="tag done">Foundation</span></h3><p>What is the learner trying to do? What decision are we making? What is out of scope?</p></div>
+      <div class="card stage"><span class="num">2</span><h3>Discover what is true</h3><p>Inspect the current app, content, feedback, and available evidence. Do not invent personas or call assumptions research.</p></div>
+      <div class="card stage"><span class="num">3</span><h3>Define the learner need</h3><p>Write the problem in plain language. Choose an outcome to improve before choosing a screen or feature.</p></div>
+      <div class="card stage"><span class="num">4</span><h3>Map and simplify <span class="tag current">Current</span></h3><p>Show the sitemap, primary flow, side paths, return paths, and system states. Keep the chapter visible across steps.</p></div>
+      <div class="card stage"><span class="num">5</span><h3>Sketch a low-fi solution <span class="tag next">Next</span></h3><p>Check screen purpose, information order, and mobile layout before high-fidelity polish or production code.</p></div>
+      <div class="card stage"><span class="num">6</span><h3>Validate the flow</h3><p>Let target learners attempt realistic tasks without coaching. Record hesitation, wrong turns, and recovery.</p></div>
+      <div class="card stage"><span class="num">7</span><h3>Build, verify, learn</h3><p>Hand off states and acceptance checks, implement with the design system, verify in the app, then review outcomes.</p></div>
+    </div>
+
+    <h3 style="margin-top:13px">The QUL loop that UX should make obvious</h3>
+    <div class="grid-4">
+      <div class="card" style="background:var(--green-soft)"><span class="tag">1 · Learn</span><p style="margin:6px 0 0;font-size:8pt">Understand one chapter rule, examples, and sources.</p></div>
+      <div class="card" style="background:var(--green-soft)"><span class="tag">2 · Practice</span><p style="margin:6px 0 0;font-size:8pt">Try Guided Practice for that same chapter.</p></div>
+      <div class="card" style="background:var(--green-soft)"><span class="tag">3 · Check</span><p style="margin:6px 0 0;font-size:8pt">Take the matching chapter quiz and review.</p></div>
+      <div class="card" style="background:var(--green-soft)"><span class="tag">4 · Continue</span><p style="margin:6px 0 0;font-size:8pt">See progress, review, or choose what comes next.</p></div>
+    </div>
+
+    <div class="callout coral" style="margin-top:12px">
+      <strong style="font-size:8.5pt">Evidence labels to keep honest</strong>
+      <p class="small" style="color:var(--ink);margin:4px 0 0"><b>Observed</b> = in the current app · <b>Confirmed</b> = explicitly agreed · <b>Proposed</b> = recommendation awaiting review · <b>Validated</b> = tested with real target learners. Internal review or a successful build is not learner validation.</p>
+    </div>
+    <div class="footer"><span>QUL · UX Project Guide</span><span>02 / 04</span></div>
+  </section>
+
+  <section class="page">
+    <div class="topline"><strong>QUL · Decisions and new ideas</strong><span>Make room for ideas without losing direction</span></div>
+    <p class="eyebrow" style="margin-top:18px">The next decisions shape the whole journey</p>
+    <h2>Resolve the few things that affect every screen.</h2>
+    <p class="muted">These are open product decisions from the flow review. Do not silently turn a draft recommendation into confirmed behavior.</p>
+
+    <table class="decision-table">
+      <thead><tr><th>Decision</th><th>Why it matters</th><th>Current status</th></tr></thead>
+      <tbody>
+        <tr><td>Home: “Choose a chapter” or “Continue”?</td><td>Defines the first action for new and returning learners.</td><td><span class="tag next">Open</span></td></tr>
+        <tr><td>When is a chapter quiz available?</td><td>Determines whether learners can explore freely or follow a guided sequence.</td><td><span class="tag next">Open</span></td></tr>
+        <tr><td>What counts as chapter completion?</td><td>Must match the progress model and avoid misleading completion claims.</td><td><span class="tag next">Coordinate with Task #2</span></td></tr>
+        <tr><td>How does a learner resume?</td><td>Returning to the same chapter and step can prevent lost effort.</td><td><span class="tag next">Open</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2" style="margin-top:11px">
+      <div class="card">
+        <h3>Capture each new idea like this</h3>
+        <div class="idea-box">
+          <div><b>Learner problem:</b> What are they trying to do?</div>
+          <div><b>Context:</b> Which chapter and moment in the journey?</div>
+          <div><b>Evidence:</b> Observed fact, feedback, or assumption?</div>
+          <div><b>Expected benefit:</b> What gets clearer, faster, safer, or easier?</div>
+          <div><b>Cost / dependency:</b> What else must change first?</div>
+        </div>
+        <p class="small" style="margin:6px 0 0">Keep the idea in the backlog until its user problem and place in the journey are clear.</p>
+      </div>
+      <div class="card">
+        <h3>Choose what to work on</h3>
+        <div class="grid-3">
+          <div class="priority"><h3>NOW</h3><p>Fixes confusion or failure in the core chapter loop, or blocks a downstream decision.</p></div>
+          <div class="priority next"><h3>NEXT</h3><p>Improves a confirmed learning need and fits the chapter structure.</p></div>
+          <div class="priority later"><h3>LATER</h3><p>Exploratory or peripheral ideas with limited evidence or a dependency.</p></div>
+        </div>
+        <p class="small" style="margin:7px 0 0">Compare learner value, confidence in the problem, effort, and risk. Do not build every idea just because it is possible.</p>
+      </div>
+    </div>
+
+    <div class="callout warn" style="margin-top:10px">
+      <strong style="font-size:8.5pt">Product guardrail</strong>
+      <p class="small" style="color:var(--ink);margin:4px 0 0">Keep the nine-chapter Tajweed curriculum primary. Letter contrasts such as ق / ك are supporting examples inside relevant chapters—not a second product path. Use curriculum coverage and learner understanding to judge new features.</p>
+    </div>
+
+    <h3 style="margin-top:12px">What this means right now</h3>
+    <div class="grid-2">
+      <div class="numbered"><b>1</b><p>Review the chapter-first flow and resolve Home, quiz, progress, and resume questions.</p></div>
+      <div class="numbered"><b>2</b><p>Coordinate completion and progress definitions with the active progress/API work.</p></div>
+      <div class="numbered"><b>3</b><p>Only then sketch the core screens and validate their order before migrating the full UI.</p></div>
+      <div class="numbered"><b>4</b><p>Return to extra feature ideas after the main loop is clear and testable.</p></div>
+    </div>
+    <div class="footer"><span>QUL · UX Project Guide</span><span>03 / 04</span></div>
+  </section>
+
+  <section class="page">
+    <div class="topline"><strong>QUL · Prototype, test, and hand off</strong><span>Turn a good direction into evidence</span></div>
+    <p class="eyebrow" style="margin-top:18px">What to check before building more UI</p>
+    <h2>Test whether the journey makes sense to learners.</h2>
+    <p class="muted">The sitemap and flow map are internal working documents. The proposed chapter-first flow is not yet validated with target learners.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Draft tasks for a prototype test</h3>
+        <ol class="list-tight" style="font-size:7.8pt">
+          <li>Choose a Tajweed chapter and explain what you would do first.</li>
+          <li>Learn one rule and continue to practice that same chapter.</li>
+          <li>Find its quiz, review an answer, and return to the chapter.</li>
+          <li>Leave and return; find where you should continue.</li>
+          <li>Recover from a blocked microphone or unavailable audio.</li>
+        </ol>
+        <p class="small"><b>Observe:</b> task completion without help, hesitation, wrong turns, lost chapter context, and whether recovery is clear. Do not coach participants through the intended path.</p>
+      </div>
+      <div class="card">
+        <h3>Choose success signals before testing</h3>
+        <ul class="list-tight small">
+          <li>Learners can name their current chapter and next step.</li>
+          <li>The same chapter stays clear through Learn, Practice, and Quiz.</li>
+          <li>Learners can recover from audio or progress errors.</li>
+          <li>Screen purpose is clear in learners’ own words.</li>
+        </ul>
+        <p class="small">Set thresholds after a baseline or pilot. Do not invent targets or claim analytics that do not exist.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:12px">Handoff checklist</h3>
+    <div class="grid-2">
+      <div class="card">
+        <ul class="list-tight small">
+          <li>Problem, learner task, scope, and evidence are stated.</li>
+          <li>Current routes and proposed transitions are distinguished.</li>
+          <li>Every screen has a purpose and one main next action.</li>
+          <li>Chapter context persists through the loop and review.</li>
+          <li>Content and sources are clear for each chapter.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <ul class="list-tight small">
+          <li>Loading, empty, success, error, retry, and reset states are covered.</li>
+          <li>Arabic stays RTL; English stays LTR; mixed text is checked.</li>
+          <li>Keyboard focus, labels, mobile layout, and reading order are reviewed.</li>
+          <li>Recording starts only after a learner action and permission.</li>
+          <li>Acceptance criteria describe observable behavior.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:12px">Recommended next sequence</h3>
+    <div class="sequence-row"><span class="number-dot">1</span><p><b>Decide the flow rules.</b> Agree on first-use vs. continue, quiz timing, completion, and resume behavior. Keep data decisions aligned with Task #2.</p></div>
+    <div class="sequence-row"><span class="number-dot">2</span><p><b>Check chapter coverage.</b> Make sure every Tajweed chapter has a clear learning objective, detailed content, practice, and a matching quiz. Connect this to Task #10.</p></div>
+    <div class="sequence-row"><span class="number-dot">3</span><p><b>Prototype the core loop.</b> Use simple mobile-first screens to test navigation and hierarchy—not to replace production UI.</p></div>
+    <div class="sequence-row"><span class="number-dot">4</span><p><b>Validate, refine, then migrate.</b> Use learner feedback to correct the flow, then apply the design system to the product UI through Task #9.</p></div>
+    <div class="sequence-row"><span class="number-dot">5</span><p><b>Verify in the app.</b> Check the real routes, RTL/LTR, audio and permission states, progress, and the learner’s next step.</p></div>
+
+    <div class="callout" style="margin-top:10px;padding:8px 11px">
+      <strong style="font-size:8.2pt">Use this as a living orientation, not a contract.</strong>
+      <p class="small" style="color:var(--ink);margin:3px 0 0">Refresh the project snapshot as tasks change. Keep new assumptions visible. Change the proposed flow only when the user approves it or evidence gives a clear reason.</p>
+    </div>
+    <div class="footer"><span>QUL · UX Project Guide · Snapshot 10 Dec 2026</span><span>04 / 04</span></div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QUL App Sitemap</title>
+  <style>
+    :root {
+      --paper: #F9FBFB;
+      --ink: #203C4A;
+      --green: #397A69;
+      --green-soft: #E6F0EB;
+      --amber: #D39A4B;
+      --amber-soft: #FBF2E4;
+      --coral: #D97961;
+      --coral-soft: #FBECE8;
+      --muted: #536862;
+      --line: #D8E3DF;
+      --white: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; background: var(--paper); color: var(--ink); }
+    body { font-family: "DejaVu Sans", "IBM Plex Sans Arabic", Arial, sans-serif; }
+    @page { size: A4 landscape; margin: 0; }
+    .page { width: 297mm; height: 210mm; margin: 0 auto; }
+    svg { display: block; width: 297mm; height: 210mm; }
+    .title { font-size: 34px; font-weight: 700; fill: var(--ink); letter-spacing: -1px; }
+    .subtitle { font-size: 15px; fill: var(--muted); }
+    .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 1.4px; }
+    .section-title { font-size: 22px; font-weight: 700; fill: var(--ink); }
+    .section-note { font-size: 13px; fill: var(--muted); }
+    .node-title { font-size: 17px; font-weight: 700; fill: var(--ink); }
+    .node-copy { font-size: 12px; fill: var(--muted); }
+    .white-text { fill: #FFFFFF; }
+    .route { font-size: 11px; fill: var(--green); font-weight: 700; }
+    .nav-copy { font-size: 13px; font-weight: 600; fill: var(--ink); }
+    .arrow-label { font-size: 11px; fill: var(--coral); font-weight: 700; }
+    .small { font-size: 11px; fill: var(--muted); }
+    .pill { font-size: 11px; font-weight: 700; }
+    @media screen {
+      body { display: grid; place-items: center; }
+      .page { box-shadow: 0 24px 70px rgba(32,60,74,.16); }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" aria-label="QUL application sitemap">
+    <svg viewBox="0 0 1600 1120" role="img" aria-labelledby="map-title map-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="map-title">QUL application sitemap</title>
+      <desc id="map-desc">A visual comparison of QUL's observed current routes and the recommended chapter-first learning journey.</desc>
+      <defs>
+        <marker id="arrow-ink" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#536862"/>
+        </marker>
+        <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#397A69"/>
+        </marker>
+      </defs>
+      <rect width="1600" height="1120" fill="#F9FBFB"/>
+      <text x="70" y="76" class="title">QUL · APP SITEMAP</text>
+      <text x="72" y="108" class="subtitle">A clear view of what exists today and the chapter-first journey recommended for review.</text>
+      <g transform="translate(1080 54)">
+        <rect width="18" height="18" rx="5" fill="#E6F0EB" stroke="#397A69"/>
+        <text x="28" y="14" class="small">Current route</text>
+        <rect x="145" width="18" height="18" rx="5" fill="#397A69"/>
+        <text x="173" y="14" class="small">Recommended</text>
+        <rect x="315" width="18" height="18" rx="5" fill="#FBF2E4" stroke="#D39A4B"/>
+        <text x="343" y="14" class="small">Open issue</text>
+      </g>
+
+      <rect x="48" y="142" width="1504" height="384" rx="24" fill="#FFFFFF" stroke="#D8E3DF" stroke-width="2"/>
+      <text x="78" y="180" class="eyebrow" fill="#397A69">AS BUILT TODAY · OBSERVED ROUTES</text>
+      <text x="78" y="205" class="section-note">The shell keeps all five routes available; the primary lesson path and the quiz are separate today.</text>
+
+      <rect x="78" y="226" width="1444" height="48" rx="14" fill="#EDF2F0"/>
+      <text x="100" y="256" class="nav-copy">PERSISTENT NAV</text>
+      <text x="318" y="256" class="nav-copy">Home</text>
+      <text x="422" y="256" class="nav-copy" fill="#769189">·</text>
+      <text x="452" y="256" class="nav-copy">Lesson</text>
+      <text x="566" y="256" class="nav-copy" fill="#769189">·</text>
+      <text x="596" y="256" class="nav-copy">Practice</text>
+      <text x="733" y="256" class="nav-copy" fill="#769189">·</text>
+      <text x="763" y="256" class="nav-copy">Quiz</text>
+      <text x="853" y="256" class="nav-copy" fill="#769189">·</text>
+      <text x="883" y="256" class="nav-copy">Progress</text>
+      <text x="1125" y="256" class="small">All five routes can be opened directly.</text>
+
+      <g>
+        <rect x="78" y="302" width="256" height="104" rx="16" fill="#E6F0EB" stroke="#397A69" stroke-width="2"/>
+        <text x="100" y="334" class="node-title">HOME</text>
+        <text x="100" y="358" class="node-copy">9 study units</text>
+        <text x="100" y="380" class="node-copy">Direct ق / ك Practice shortcut</text>
+
+        <path d="M340 354 H375" stroke="#536862" stroke-width="2.5" marker-end="url(#arrow-ink)"/>
+
+        <rect x="390" y="302" width="260" height="104" rx="16" fill="#E6F0EB" stroke="#397A69" stroke-width="2"/>
+        <text x="412" y="334" class="node-title">LESSON</text>
+        <text x="412" y="358" class="route">/lesson?unit=…</text>
+        <text x="412" y="380" class="node-copy">Rules, examples, tips, sources</text>
+
+        <path d="M656 354 H691" stroke="#536862" stroke-width="2.5" marker-end="url(#arrow-ink)"/>
+        <text x="657" y="331" class="arrow-label">finish · loses unit</text>
+
+        <rect x="706" y="302" width="260" height="104" rx="16" fill="#E6F0EB" stroke="#397A69" stroke-width="2"/>
+        <text x="728" y="334" class="node-title">PRACTICE</text>
+        <text x="728" y="358" class="route">/practice</text>
+        <text x="728" y="380" class="node-copy">5 global ق / ك stages</text>
+
+        <path d="M972 354 H1007" stroke="#536862" stroke-width="2.5" marker-end="url(#arrow-ink)"/>
+
+        <rect x="1022" y="302" width="260" height="104" rx="16" fill="#E6F0EB" stroke="#397A69" stroke-width="2"/>
+        <text x="1044" y="334" class="node-title">PROGRESS</text>
+        <text x="1044" y="358" class="route">/progress</text>
+        <text x="1044" y="380" class="node-copy">Starter Module 01 + drill</text>
+      </g>
+      <rect x="1300" y="302" width="222" height="104" rx="16" fill="#FBF2E4" stroke="#D39A4B" stroke-width="2"/>
+      <text x="1320" y="334" class="node-title">HOME SHORTCUT</text>
+      <text x="1320" y="358" class="node-copy">Can bypass Lesson</text>
+      <text x="1320" y="380" class="node-copy">and open Practice directly</text>
+
+      <rect x="78" y="428" width="894" height="72" rx="14" fill="#FBF2E4" stroke="#D39A4B"/>
+      <text x="100" y="456" class="node-title" font-size="15">QUIZ · /quiz · SEPARATE ROUTE</text>
+      <text x="100" y="480" class="node-copy">8 mixed questions · answer review opens that unit’s Lesson · final result returns to generic Lesson or Practice</text>
+      <rect x="990" y="428" width="532" height="72" rx="14" fill="#FBECE8" stroke="#D97961"/>
+      <text x="1012" y="456" class="pill" fill="#BC4F46">CURRENT GAP</text>
+      <text x="1012" y="480" class="node-copy">Lesson, quiz, and progress do not share chapter context.</text>
+
+      <rect x="48" y="548" width="1504" height="500" rx="24" fill="#FFFFFF" stroke="#D8E3DF" stroke-width="2"/>
+      <text x="78" y="588" class="eyebrow" fill="#397A69">RECOMMENDED · CHAPTER-FIRST JOURNEY</text>
+      <text x="78" y="614" class="section-note">A proposed direction based on QUL’s confirmed nine-chapter curriculum; review before treating it as final.</text>
+
+      <g>
+        <rect x="70" y="666" width="210" height="132" rx="18" fill="#397A69"/>
+        <text x="91" y="701" class="node-title white-text">HOME</text>
+        <text x="91" y="729" class="node-copy white-text">Choose or</text>
+        <text x="91" y="750" class="node-copy white-text">continue learning</text>
+
+        <path d="M286 732 H315" stroke="#397A69" stroke-width="3" marker-end="url(#arrow-green)"/>
+
+        <rect x="325" y="666" width="210" height="132" rx="18" fill="#E6F0EB" stroke="#397A69" stroke-width="2"/>
+        <text x="346" y="701" class="node-title">CHOOSE</text>
+        <text x="346" y="729" class="node-copy">One of the</text>
+        <text x="346" y="750" class="node-copy">9 chapters</text>
+
+        <path d="M541 732 H570" stroke="#397A69" stroke-width="3" marker-end="url(#arrow-green)"/>
+
+        <rect x="580" y="666" width="210" height="132" rx="18" fill="#E6F0EB" stroke="#397A69" stroke-width="2"/>
+        <text x="601" y="701" class="node-title">LEARN</text>
+        <text x="601" y="729" class="node-copy">Rule, examples,</text>
+        <text x="601" y="750" class="node-copy">tips, sources</text>
+
+        <path d="M796 732 H825" stroke="#397A69" stroke-width="3" marker-end="url(#arrow-green)"/>
+
+        <rect x="835" y="666" width="210" height="132" rx="18" fill="#E6F0EB" stroke="#397A69" stroke-width="2"/>
+        <text x="856" y="701" class="node-title">PRACTICE</text>
+        <text x="856" y="729" class="node-copy">Guided Practice</text>
+        <text x="856" y="750" class="node-copy">for same chapter</text>
+
+        <path d="M1051 732 H1080" stroke="#397A69" stroke-width="3" marker-end="url(#arrow-green)"/>
+
+        <rect x="1090" y="666" width="210" height="132" rx="18" fill="#E6F0EB" stroke="#397A69" stroke-width="2"/>
+        <text x="1111" y="701" class="node-title">CHAPTER QUIZ</text>
+        <text x="1111" y="729" class="node-copy">Matching quiz</text>
+        <text x="1111" y="750" class="node-copy">for same chapter</text>
+
+        <path d="M1306 732 H1335" stroke="#397A69" stroke-width="3" marker-end="url(#arrow-green)"/>
+
+        <rect x="1345" y="666" width="210" height="132" rx="18" fill="#397A69"/>
+        <text x="1366" y="701" class="node-title white-text">PROGRESS</text>
+        <text x="1366" y="729" class="node-copy white-text">Review or</text>
+        <text x="1366" y="750" class="node-copy white-text">continue</text>
+      </g>
+
+      <rect x="325" y="832" width="975" height="92" rx="16" fill="#FBF2E4" stroke="#D39A4B"/>
+      <text x="349" y="865" class="pill" fill="#93621E">OPTIONAL SIDE PATH · NOT THE MAIN JOURNEY</text>
+      <text x="349" y="893" class="node-copy">A contrast such as ق / ك can support a relevant chapter, then return the learner to that chapter.</text>
+      <path d="M684 800 C684 820 684 824 684 832" stroke="#D39A4B" stroke-width="2.5" stroke-dasharray="7 6"/>
+      <path d="M1300 878 C1330 878 1340 840 1345 800" fill="none" stroke="#D39A4B" stroke-width="2" stroke-dasharray="7 6"/>
+
+      <rect x="78" y="956" width="1444" height="56" rx="14" fill="#EDF2F0"/>
+      <text x="100" y="989" class="node-copy">Key rule: keep the chapter visible through Learn → Guided Practice → Quiz → Progress. This is a recommendation, not implemented behavior.</text>
+      <text x="78" y="1032" class="small">Source: current QUL routes and screens · Sitemap for product discussion, not a technical route specification.</text>
+    </svg>
+  </main>
+</body>
+</html>
