@@ -1,0 +1,1 @@
+- [Qul Brand Positioning](brand-positioning.md) — Lead with the full Tajweed journey and show QUL’s visual direction through specific teaching specimens, not generic asset inventories.

@@ -54,6 +54,12 @@ Thumbs.db
 .cache/
 .local/
 .agents/
+!.agents/
+.agents/*
+!.agents/memory/
+!.agents/memory/**
+!.agents/skills/
+!.agents/skills/**
 
 # Environment & Secrets
 .env
