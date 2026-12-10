@@ -31,7 +31,7 @@ paths:
       operationId: getProgress
       tags: [progress]
       summary: Get learner practice progress summary
-      description: Returns completed lessons, practiced sounds and words, recent attempts, and next recommended drill for an anonymous session
+      description: Returns nine-chapter practice summaries, completed lessons, practiced sounds and words, recent attempts, and the next recommended drill for an anonymous session
       parameters:
         - name: sessionId
           in: query
@@ -284,6 +284,7 @@ components:
         - completionPercent
         - nextRecommendedDrill
         - recentAttempts
+        - chapterProgress
       properties:
         sessionId:
           type: string
@@ -313,3 +314,39 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PracticeAttempt"
+        chapterProgress:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChapterProgressSummary"
+    ChapterProgressSummary:
+      type: object
+      required:
+        - unitId
+        - attemptsCount
+        - closeCount
+        - needMorePracticeCount
+        - lastRating
+        - lastPracticedAt
+      properties:
+        unitId:
+          type: string
+          enum:
+            - makharij
+            - sifat
+            - nun-sakinah
+            - mim-sakinah
+            - ghunnah
+            - mudud
+            - tafkhim
+            - qalqalah
+            - waqf
+        attemptsCount:
+          type: integer
+        closeCount:
+          type: integer
+        needMorePracticeCount:
+          type: integer
+        lastRating:
+          type: ["string", "null"]
+        lastPracticedAt:
+          type: ["string", "null"]

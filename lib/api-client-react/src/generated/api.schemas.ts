@@ -88,6 +88,32 @@ export interface RecommendedDrill {
   route: string;
 }
 
+export type ChapterProgressSummaryUnitId = typeof ChapterProgressSummaryUnitId[keyof typeof ChapterProgressSummaryUnitId];
+
+
+export const ChapterProgressSummaryUnitId = {
+  makharij: 'makharij',
+  sifat: 'sifat',
+  'nun-sakinah': 'nun-sakinah',
+  'mim-sakinah': 'mim-sakinah',
+  ghunnah: 'ghunnah',
+  mudud: 'mudud',
+  tafkhim: 'tafkhim',
+  qalqalah: 'qalqalah',
+  waqf: 'waqf',
+} as const;
+
+export interface ChapterProgressSummary {
+  unitId: ChapterProgressSummaryUnitId;
+  attemptsCount: number;
+  closeCount: number;
+  needMorePracticeCount: number;
+  /** @nullable */
+  lastRating: string | null;
+  /** @nullable */
+  lastPracticedAt: string | null;
+}
+
 export interface ProgressSummary {
   sessionId: string;
   lessonCompleted: boolean;
@@ -99,6 +125,7 @@ export interface ProgressSummary {
   completionPercent: number;
   nextRecommendedDrill: RecommendedDrill;
   recentAttempts: PracticeAttempt[];
+  chapterProgress: ChapterProgressSummary[];
 }
 
 export type GetProgressParams = {

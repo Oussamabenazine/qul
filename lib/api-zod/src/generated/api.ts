@@ -18,7 +18,7 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * Returns completed lessons, practiced sounds and words, recent attempts, and next recommended drill for an anonymous session
+ * Returns nine-chapter practice summaries, completed lessons, practiced sounds and words, recent attempts, and the next recommended drill for an anonymous session
  * @summary Get learner practice progress summary
  */
 export const getProgressQuerySessionIdMin = 1;
@@ -71,6 +71,14 @@ export const GetProgressResponse = zod.object({
   "arabicText": zod.string(),
   "rating": zod.enum(['close', 'need_more_practice']),
   "createdAt": zod.string()
+})),
+  "chapterProgress": zod.array(zod.object({
+  "unitId": zod.enum(['makharij', 'sifat', 'nun-sakinah', 'mim-sakinah', 'ghunnah', 'mudud', 'tafkhim', 'qalqalah', 'waqf']),
+  "attemptsCount": zod.int(),
+  "closeCount": zod.int(),
+  "needMorePracticeCount": zod.int(),
+  "lastRating": zod.string().nullable(),
+  "lastPracticedAt": zod.string().nullable()
 }))
 })
 
@@ -128,6 +136,14 @@ export const ResetProgressResponse = zod.object({
   "arabicText": zod.string(),
   "rating": zod.enum(['close', 'need_more_practice']),
   "createdAt": zod.string()
+})),
+  "chapterProgress": zod.array(zod.object({
+  "unitId": zod.enum(['makharij', 'sifat', 'nun-sakinah', 'mim-sakinah', 'ghunnah', 'mudud', 'tafkhim', 'qalqalah', 'waqf']),
+  "attemptsCount": zod.int(),
+  "closeCount": zod.int(),
+  "needMorePracticeCount": zod.int(),
+  "lastRating": zod.string().nullable(),
+  "lastPracticedAt": zod.string().nullable()
 }))
 })
 
@@ -185,6 +201,14 @@ export const CompleteLessonResponse = zod.object({
   "arabicText": zod.string(),
   "rating": zod.enum(['close', 'need_more_practice']),
   "createdAt": zod.string()
+})),
+  "chapterProgress": zod.array(zod.object({
+  "unitId": zod.enum(['makharij', 'sifat', 'nun-sakinah', 'mim-sakinah', 'ghunnah', 'mudud', 'tafkhim', 'qalqalah', 'waqf']),
+  "attemptsCount": zod.int(),
+  "closeCount": zod.int(),
+  "needMorePracticeCount": zod.int(),
+  "lastRating": zod.string().nullable(),
+  "lastPracticedAt": zod.string().nullable()
 }))
 })
 

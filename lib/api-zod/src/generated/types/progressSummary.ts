@@ -5,6 +5,7 @@
  * Qul Quran Pronunciation Trainer API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ChapterProgressSummary } from './chapterProgressSummary';
 import type { PracticeAttempt } from './practiceAttempt';
 import type { PracticedItemSummary } from './practicedItemSummary';
 import type { RecommendedDrill } from './recommendedDrill';
@@ -20,4 +21,5 @@ export interface ProgressSummary {
   completionPercent: number;
   nextRecommendedDrill: RecommendedDrill;
   recentAttempts: PracticeAttempt[];
+  chapterProgress: ChapterProgressSummary[];
 }

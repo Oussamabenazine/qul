@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './chapterProgressSummary';
+export * from './chapterProgressSummaryUnitId';
 export * from './drillType';
 export * from './getProgressParams';
 export * from './getQuranVerseParams';

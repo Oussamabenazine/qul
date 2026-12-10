@@ -12,6 +12,7 @@ import { cn } from "@workspace/qul-design-system/lib/utils";
 import { PageTitle } from "@/components/shell";
 import { useSessionId } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
+import { HAFS_UNITS } from "@/data/hafs-curriculum";
 
 const DRILLS: [string, string, string][] = [
   ["letter_qaf", "Letter ق", "نطق حرف القاف (ق)"],
@@ -121,6 +122,11 @@ export default function ProgressPage() {
   const pct = Math.max(0, Math.min(100, Math.round(data.completionPercent)));
   const rec = data.nextRecommendedDrill;
   const C = 2 * Math.PI * 52;
+  const practicedChapters = data.chapterProgress.filter((chapter) => chapter.attemptsCount > 0).length;
+  const chapterCoverage = Math.round((practicedChapters / HAFS_UNITS.length) * 100);
+  const chapterProgressById = new Map<string, (typeof data.chapterProgress)[number]>(
+    data.chapterProgress.map((chapter) => [chapter.unitId, chapter]),
+  );
 
   return (
     <div className="space-y-6">
@@ -133,10 +139,10 @@ export default function ProgressPage() {
       <section className="rounded-[2rem] bg-primary text-primary-foreground p-6 flex items-center gap-6 relative overflow-hidden">
         <div
           role="progressbar"
-          aria-valuenow={pct}
+          aria-valuenow={chapterCoverage}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label={isAr ? "نسبة إتمام الوحدة الأولى" : "Starter module completion"}
+          aria-label={isAr ? "نسبة فصول التجويد التي تدربت عليها" : "Tajweed chapters practiced"}
           className="relative h-28 w-28 shrink-0"
         >
           <svg viewBox="0 0 120 120" className="h-28 w-28 -rotate-90" aria-hidden="true">
@@ -151,24 +157,85 @@ export default function ProgressPage() {
               strokeLinecap="round"
               strokeDasharray={C}
               initial={{ strokeDashoffset: C }}
-              animate={{ strokeDashoffset: C * (1 - pct / 100) }}
+              animate={{ strokeDashoffset: C * (1 - chapterCoverage / 100) }}
               transition={{ duration: 1.1, ease: "easeOut" }}
             />
           </svg>
         </div>
         <div className="relative">
-          <p className="font-display text-4xl" data-testid="text-completion">{pct}%</p>
+          <p className="font-display text-4xl" data-testid="text-chapter-coverage">{practicedChapters}/9</p>
           <p className="text-sm text-primary-foreground/75">
-            {isAr ? "من الوحدة الأولى (ق / ك)" : "of Starter Module 01 (ق / ك)"}
+            {isAr ? "فصول تدربت عليها" : "chapters practiced"}
           </p>
           <p className="text-sm mt-2" data-testid="text-attempts">
             {isAr
-              ? `${data.totalAttempts} محاولة · ${data.closeAttempts} قريبة من النموذج`
-              : `${data.totalAttempts} attempts · ${data.closeAttempts} rated close`}
+              ? `${data.totalAttempts} محاولة · ${data.closeAttempts} قيّمتها بأنها واضحة`
+              : `${data.totalAttempts} attempts · ${data.closeAttempts} rated clear`}
           </p>
         </div>
       </section>
 
+      <section className="rounded-3xl bg-card border border-border p-5">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-3">
+          <div>
+            <h2 className="font-display text-lg">{isAr ? "تقدّم فصول التجويد" : "Tajweed chapter progress"}</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              {isAr ? "عدد المحاولات وآخر تقييم ذاتي لكل فصل." : "Attempt counts and your latest self-rating for each chapter."}
+            </p>
+          </div>
+          <Link href="/lesson" className="text-sm font-medium text-primary shrink-0">
+            {isAr ? "استكشاف الفصول" : "Explore chapters"}
+          </Link>
+        </div>
+        <ul className="divide-y divide-border">
+          {HAFS_UNITS.map((unit) => {
+            const chapter = chapterProgressById.get(unit.id);
+            const count = chapter?.attemptsCount ?? 0;
+            const rating = chapter?.lastRating;
+            return (
+              <li key={unit.id} className="flex items-center gap-3 py-3" data-testid={`progress-chapter-${unit.id}`}>
+                <span className="grid place-items-center rounded-xl bg-secondary text-secondary-foreground font-mono text-xs w-10 h-10 shrink-0">
+                  {unit.number}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-sm leading-snug">{isAr ? unit.titleAr : unit.titleEn}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {isAr
+                      ? `${count} ${count === 1 ? "محاولة" : "محاولات"}`
+                      : `${count} ${count === 1 ? "attempt" : "attempts"}`}
+                  </p>
+                </div>
+                <span className={cn(
+                  "text-xs rounded-full px-2.5 py-1 shrink-0",
+                  rating === "close"
+                    ? "bg-primary/10 text-primary"
+                    : rating === "need_more_practice"
+                      ? "bg-accent/20 text-foreground"
+                      : "bg-muted text-muted-foreground",
+                )}>
+                  {rating === "close"
+                    ? isAr ? "واضح" : "Clear"
+                    : rating === "need_more_practice"
+                      ? isAr ? "إعادة تدريب" : "Practice again"
+                      : isAr ? "لم يبدأ" : "Not started"}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <details className="rounded-3xl border border-border bg-card">
+        <summary className="cursor-pointer list-none p-5 flex items-center justify-between gap-4">
+          <span>
+            <span className="block font-display text-lg">{isAr ? "مثال اختياري: ق / ك" : "Optional example: ق / ك"}</span>
+            <span className="block text-sm text-muted-foreground mt-1">
+              {isAr ? "تفاصيل تقدم التدريب التمهيدي" : "Starter drill progress details"}
+            </span>
+          </span>
+          <span className="text-sm text-primary font-medium">{isAr ? "عرض" : "View"}</span>
+        </summary>
+        <div className="space-y-6 px-5 pb-5">
       <section className="rounded-3xl border border-accent/50 bg-accent/10 p-5">
         <p className={cn("text-xs text-primary font-semibold", !isAr && "uppercase tracking-[0.18em]")}>
           {isAr ? "الخطوة التالية بإذن الله" : "Next, insha'Allah"}
@@ -244,6 +311,8 @@ export default function ProgressPage() {
           </section>
         ))}
       </div>
+        </div>
+      </details>
 
       <section className="rounded-3xl bg-card border border-border p-5">
         <h2 className="font-display text-lg mb-2">{isAr ? "أحدث المحاولات" : "Recent attempts"}</h2>

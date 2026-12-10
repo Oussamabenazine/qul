@@ -213,7 +213,7 @@ export const getGetProgressUrl = (params: GetProgressParams,) => {
 }
 
 /**
- * Returns completed lessons, practiced sounds and words, recent attempts, and next recommended drill for an anonymous session
+ * Returns nine-chapter practice summaries, completed lessons, practiced sounds and words, recent attempts, and the next recommended drill for an anonymous session
  * @summary Get learner practice progress summary
  */
 export const getProgress = async (params: GetProgressParams, options?: Parameters<typeof customFetch>[1]): Promise<ProgressSummary> => {
@@ -261,7 +261,7 @@ export type GetProgressQueryError = ErrorType<unknown>
 
 
 /**
- * Returns completed lessons, practiced sounds and words, recent attempts, and next recommended drill for an anonymous session
+ * Returns nine-chapter practice summaries, completed lessons, practiced sounds and words, recent attempts, and the next recommended drill for an anonymous session
  * @summary Get learner practice progress summary
  */
 export function useGetProgress<TData = Awaited<ReturnType<typeof getProgress>>, TError = ErrorType<unknown>>(
@@ -275,7 +275,7 @@ export function useGetProgress<TData = Awaited<ReturnType<typeof getProgress>>, 
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Returns completed lessons, practiced sounds and words, recent attempts, and next recommended drill for an anonymous session
+ * Returns nine-chapter practice summaries, completed lessons, practiced sounds and words, recent attempts, and the next recommended drill for an anonymous session
  * @summary Get learner practice progress summary
  */
 export function useGetProgress<TData = Awaited<ReturnType<typeof getProgress>>, TError = ErrorType<unknown>>(
@@ -289,7 +289,7 @@ export function useGetProgress<TData = Awaited<ReturnType<typeof getProgress>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Returns completed lessons, practiced sounds and words, recent attempts, and next recommended drill for an anonymous session
+ * Returns nine-chapter practice summaries, completed lessons, practiced sounds and words, recent attempts, and the next recommended drill for an anonymous session
  * @summary Get learner practice progress summary
  */
 export function useGetProgress<TData = Awaited<ReturnType<typeof getProgress>>, TError = ErrorType<unknown>>(
@@ -297,7 +297,7 @@ export function useGetProgress<TData = Awaited<ReturnType<typeof getProgress>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Returns completed lessons, practiced sounds and words, recent attempts, and next recommended drill for an anonymous session
+ * Returns nine-chapter practice summaries, completed lessons, practiced sounds and words, recent attempts, and the next recommended drill for an anonymous session
  * @summary Get learner practice progress summary
  */
 export function useGetProgress<TData = Awaited<ReturnType<typeof getProgress>>, TError = ErrorType<unknown>>(

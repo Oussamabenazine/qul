@@ -29,6 +29,18 @@ const ALL_DRILL_TYPES = [
   "quran_example",
 ] as const;
 
+const HAFS_UNIT_IDS = [
+  "makharij",
+  "sifat",
+  "nun-sakinah",
+  "mim-sakinah",
+  "ghunnah",
+  "mudud",
+  "tafkhim",
+  "qalqalah",
+  "waqf",
+] as const;
+
 type DrillTypeValue = (typeof ALL_DRILL_TYPES)[number];
 
 async function ensureSession(sessionId: string) {
@@ -96,6 +108,22 @@ async function buildProgressSummary(sessionId: string) {
   });
 
   const wordsPracticed = summarizeCatalog(WORD_CATALOG);
+  const chapterProgress = HAFS_UNIT_IDS.map((unitId) => {
+    const matching = attempts.filter((attempt) =>
+      attempt.itemKey.startsWith(`${unitId}-rule-`),
+    );
+    const latest = matching[0] ?? null;
+    return {
+      unitId,
+      attemptsCount: matching.length,
+      closeCount: matching.filter((attempt) => attempt.rating === "close").length,
+      needMorePracticeCount: matching.filter(
+        (attempt) => attempt.rating === "need_more_practice",
+      ).length,
+      lastRating: latest ? latest.rating : null,
+      lastPracticedAt: latest ? latest.createdAt.toISOString() : null,
+    };
+  });
 
   const drillsCompleted = ALL_DRILL_TYPES.filter((dt) =>
     attempts.some((a) => a.drillType === dt),
@@ -204,6 +232,7 @@ async function buildProgressSummary(sessionId: string) {
     closeAttempts,
     completionPercent,
     nextRecommendedDrill,
+    chapterProgress,
     recentAttempts: attempts.slice(0, 12).map((a) => ({
       id: a.id,
       sessionId: a.sessionId,
