@@ -1,0 +1,217 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LanguageProvider } from "@workspace/qul-design-system/hooks/use-lang";
+import { Recorder } from "@workspace/qul-design-system/components/recorder";
+import { AudioButton } from "@workspace/qul-design-system/components/audio-button";
+import PracticePage from "./pages/practice";
+
+const router = vi.hoisted(() => ({
+  search: "?drill=letter",
+  navigate: vi.fn(),
+}));
+
+vi.mock("wouter", () => ({
+  useSearch: () => router.search,
+  useLocation: () => ["/practice", router.navigate],
+}));
+
+vi.mock("@workspace/api-client-react", () => ({
+  useGetQuranVerse: () => ({ data: undefined }),
+}));
+
+vi.mock("@/hooks/use-session", () => ({
+  useSessionId: () => "audio-test-session",
+}));
+
+vi.mock("@/components/rating", () => ({
+  RatingBar: () => null,
+}));
+
+type MockAudioInstance = {
+  src: string;
+  playbackRate: number;
+  onended: (() => void) | null;
+  play: ReturnType<typeof vi.fn>;
+  pause: ReturnType<typeof vi.fn>;
+  currentTime: number;
+};
+
+const audioInstances: MockAudioInstance[] = [];
+
+class MockAudio {
+  src: string;
+  playbackRate = 1;
+  onended: (() => void) | null = null;
+  play = vi.fn(() => Promise.resolve());
+  pause = vi.fn();
+  currentTime = 0;
+
+  constructor(src: string) {
+    this.src = src;
+    audioInstances.push(this);
+  }
+}
+
+type MockStream = {
+  getTracks: () => Array<{ stop: ReturnType<typeof vi.fn> }>;
+};
+
+const trackStop = vi.fn();
+const stream: MockStream = {
+  getTracks: () => [{ stop: trackStop }],
+};
+
+class MockMediaRecorder {
+  static instances: MockMediaRecorder[] = [];
+  state: RecordingState = "inactive";
+  mimeType = "audio/webm";
+  ondataavailable: ((event: BlobEvent) => void) | null = null;
+  onstop: (() => void) | null = null;
+  start = vi.fn(() => {
+    this.state = "recording";
+  });
+  stop = vi.fn(() => {
+    this.state = "inactive";
+    this.onstop?.();
+  });
+
+  constructor(_stream: MediaStream) {
+    MockMediaRecorder.instances.push(this);
+  }
+
+  addChunk(data: Blob) {
+    this.ondataavailable?.({ data } as BlobEvent);
+  }
+}
+
+const objectUrl = URL as typeof URL & {
+  createObjectURL?: (blob: Blob) => string;
+  revokeObjectURL?: (url: string) => void;
+};
+let originalCreateObjectURL: typeof objectUrl.createObjectURL;
+let originalRevokeObjectURL: typeof objectUrl.revokeObjectURL;
+let getUserMedia: ReturnType<typeof vi.fn>;
+
+function renderWithLanguage(ui: ReactNode) {
+  return render(<LanguageProvider>{ui}</LanguageProvider>);
+}
+
+beforeEach(() => {
+  audioInstances.length = 0;
+  MockMediaRecorder.instances = [];
+  trackStop.mockClear();
+  router.search = "?drill=letter";
+  router.navigate.mockClear();
+
+  vi.stubGlobal("Audio", MockAudio);
+  vi.stubGlobal("MediaRecorder", MockMediaRecorder);
+
+  getUserMedia = vi.fn().mockResolvedValue(stream);
+  Object.defineProperty(navigator, "mediaDevices", {
+    configurable: true,
+    value: { getUserMedia },
+  });
+
+  originalCreateObjectURL = objectUrl.createObjectURL;
+  originalRevokeObjectURL = objectUrl.revokeObjectURL;
+  objectUrl.createObjectURL = vi.fn(() => "blob:local-recording-1");
+  objectUrl.revokeObjectURL = vi.fn();
+});
+
+afterEach(() => {
+  cleanup();
+  if (originalCreateObjectURL) objectUrl.createObjectURL = originalCreateObjectURL;
+  else Reflect.deleteProperty(URL, "createObjectURL");
+  if (originalRevokeObjectURL) objectUrl.revokeObjectURL = originalRevokeObjectURL;
+  else Reflect.deleteProperty(URL, "revokeObjectURL");
+  vi.unstubAllGlobals();
+});
+
+describe("practice playback", () => {
+  it("plays the model normally and applies the displayed 0.5× slow rate", async () => {
+    renderWithLanguage(<PracticePage />);
+
+    const normalButton = screen.getByTestId("button-play-model-qaf");
+    const slowButton = screen.getByTestId("button-play-slow-qaf");
+    expect(slowButton.textContent).toContain("Listen slowly (0.5×)");
+
+    fireEvent.click(normalButton);
+    fireEvent.click(slowButton);
+
+    await waitFor(() => expect(audioInstances).toHaveLength(2));
+    expect(audioInstances[0].playbackRate).toBe(1);
+    expect(audioInstances[1].playbackRate).toBe(0.5);
+    expect(audioInstances[0].play).toHaveBeenCalledOnce();
+    expect(audioInstances[1].play).toHaveBeenCalledOnce();
+  });
+});
+
+describe("local microphone recording", () => {
+  it("records, stops, replays locally, and replaces the recording without network calls", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    const xhrSend = vi.spyOn(XMLHttpRequest.prototype, "send");
+    const createObjectURL = objectUrl.createObjectURL as ReturnType<typeof vi.fn>;
+    const revokeObjectURL = objectUrl.revokeObjectURL as ReturnType<typeof vi.fn>;
+    createObjectURL
+      .mockReturnValueOnce("blob:local-recording-1")
+      .mockReturnValueOnce("blob:local-recording-2");
+
+    renderWithLanguage(<Recorder resetKey="qaf" />);
+
+    fireEvent.click(screen.getByTestId("button-start-recording"));
+    await waitFor(() => expect(screen.getByTestId("status-recording")).not.toBeNull());
+    expect(getUserMedia).toHaveBeenCalledWith({ audio: true });
+
+    const firstRecorder = MockMediaRecorder.instances[0];
+    firstRecorder.addChunk(new Blob(["first local take"], { type: "audio/webm" }));
+    fireEvent.click(screen.getByTestId("button-stop-recording"));
+    await waitFor(() => expect(screen.getByTestId("button-play-recording")).not.toBeNull());
+    expect(firstRecorder.stop).toHaveBeenCalledOnce();
+    expect(trackStop).toHaveBeenCalledOnce();
+    expect(createObjectURL).toHaveBeenCalledOnce();
+    expect(createObjectURL.mock.calls[0][0]).toBeInstanceOf(Blob);
+
+    fireEvent.click(screen.getByTestId("button-play-recording"));
+    await waitFor(() => expect(audioInstances).toHaveLength(1));
+    expect(audioInstances[0].src).toBe("blob:local-recording-1");
+    expect(audioInstances[0].play).toHaveBeenCalledOnce();
+
+    fireEvent.click(screen.getByTestId("button-rerecord"));
+    await waitFor(() => expect(screen.getByTestId("status-recording")).not.toBeNull());
+    const secondRecorder = MockMediaRecorder.instances[1];
+    secondRecorder.addChunk(new Blob(["replacement local take"], { type: "audio/webm" }));
+    fireEvent.click(screen.getByTestId("button-stop-recording"));
+
+    await waitFor(() => expect(createObjectURL).toHaveBeenCalledTimes(2));
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:local-recording-1");
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(xhrSend).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    {
+      name: "permission denied",
+      errorName: "NotAllowedError",
+      guidance: "Allow microphone access in your browser’s site settings",
+    },
+    {
+      name: "missing microphone",
+      errorName: "NotFoundError",
+      guidance: "Connect or enable a microphone in your device settings",
+    },
+  ])("shows recovery guidance for $name", async ({ errorName, guidance }) => {
+    getUserMedia.mockRejectedValueOnce(Object.assign(new Error("microphone unavailable"), { name: errorName }));
+    renderWithLanguage(<Recorder resetKey="qaf" />);
+
+    fireEvent.click(screen.getByTestId("button-start-recording"));
+
+    const alert = await screen.findByTestId("status-mic-unavailable");
+    expect(alert.textContent).toContain(guidance);
+    expect(screen.getByTestId("button-retry-mic").textContent).toContain("Try again");
+
+    fireEvent.click(screen.getByTestId("button-retry-mic"));
+    expect(screen.getByTestId("button-start-recording")).not.toBeNull();
+  });
+});
