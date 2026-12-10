@@ -1,0 +1,154 @@
+[
+  {
+    "id": "4e3d3d10-073e-49a1-bac8-7119b433eeb8",
+    "position": 1,
+    "filepath": "src/pages/slides/Slide01.tsx",
+    "title": "QUL and the BuildGood Quran Track",
+    "description": "QUL and the BuildGood Quran Track",
+    "speakerNotes": ""
+  },
+  {
+    "id": "4207b555-f8ab-4fbe-abee-e2a819bafafa",
+    "position": 2,
+    "filepath": "src/pages/slides/Slide02.tsx",
+    "title": "Strong mission fit; one required integration is at risk",
+    "description": "Strong mission fit; one required integration is at risk",
+    "speakerNotes": ""
+  },
+  {
+    "id": "2d597e6c-989a-4427-8d5a-4a7fbd59056e",
+    "position": 3,
+    "filepath": "src/pages/slides/Slide03.tsx",
+    "title": "What BuildGood expects from a Quran-track app",
+    "description": "What BuildGood expects from a Quran-track app",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a62d509d-17c0-4aa3-96af-71e07b2258cb",
+    "position": 4,
+    "filepath": "src/pages/slides/Slide04.tsx",
+    "title": "The Quran track weights engagement and integration",
+    "description": "The Quran track weights engagement and integration",
+    "speakerNotes": ""
+  },
+  {
+    "id": "01bbd832-4125-411c-b43a-128e2980c976",
+    "position": 5,
+    "filepath": "src/pages/slides/Slide05.tsx",
+    "title": "QUL passes access rules; API compliance is not yet met",
+    "description": "QUL passes access rules; API compliance is not yet met",
+    "speakerNotes": ""
+  },
+  {
+    "id": "3bb7c0f2-b0da-430d-963c-4da2909a94d6",
+    "position": 6,
+    "filepath": "src/pages/slides/Slide06.tsx",
+    "title": "Quran Foundation’s current API path is different",
+    "description": "Quran Foundation’s current API path is different",
+    "speakerNotes": ""
+  },
+  {
+    "id": "f941d553-2387-4e97-8083-333e7abc7973",
+    "position": 7,
+    "filepath": "src/pages/slides/Slide07.tsx",
+    "title": "QUL’s curriculum promise is ahead of its practice flow",
+    "description": "QUL’s curriculum promise is ahead of its practice flow",
+    "speakerNotes": ""
+  },
+  {
+    "id": "4e95c97a-2841-4e46-9b3f-85dded022d89",
+    "position": 8,
+    "filepath": "src/pages/slides/Slide08.tsx",
+    "title": "The Quran learning category is active, not empty",
+    "description": "The Quran learning category is active, not empty",
+    "speakerNotes": ""
+  },
+  {
+    "id": "95eb94e2-7925-41b5-a4cc-922f92dde96d",
+    "position": 9,
+    "filepath": "src/pages/slides/Slide09.tsx",
+    "title": "Learn Quran Tajwid is the closest course benchmark",
+    "description": "Learn Quran Tajwid is the closest course benchmark",
+    "speakerNotes": ""
+  },
+  {
+    "id": "634225a2-e488-41bf-96bf-26d7edfa699e",
+    "position": 10,
+    "filepath": "src/pages/slides/Slide10.tsx",
+    "title": "Nine sections and voice recognition already exist in Arabic-first apps",
+    "description": "Nine sections and voice recognition already exist in Arabic-first apps",
+    "speakerNotes": ""
+  },
+  {
+    "id": "f4348b98-5738-4d6c-8a7f-d4fecab82652",
+    "position": 11,
+    "filepath": "src/pages/slides/Slide11.tsx",
+    "title": "Tarteel focuses on memorization feedback",
+    "description": "Tarteel focuses on memorization feedback",
+    "speakerNotes": ""
+  },
+  {
+    "id": "9e9eb494-0f37-4a55-9fb1-df25dd0149e9",
+    "position": 12,
+    "filepath": "src/pages/slides/Slide12.tsx",
+    "title": "Zayyin turns recitation into live coached practice",
+    "description": "Zayyin turns recitation into live coached practice",
+    "speakerNotes": ""
+  },
+  {
+    "id": "30175b2b-057b-4a5c-aa1e-edec6278f9c7",
+    "position": 13,
+    "filepath": "src/pages/slides/Slide13.tsx",
+    "title": "QuranLab provides the Tajweed engine, not the curriculum",
+    "description": "QuranLab provides the Tajweed engine, not the curriculum",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c494aaee-ac3a-45a4-bed6-b132f2bc521c",
+    "position": 14,
+    "filepath": "src/pages/slides/Slide14.tsx",
+    "title": "Nureen and Nur Quran serve adjacent learning needs",
+    "description": "Nureen and Nur Quran serve adjacent learning needs",
+    "speakerNotes": ""
+  },
+  {
+    "id": "37b8bdd7-83c8-4369-88a4-568e393b4ec6",
+    "position": 15,
+    "filepath": "src/pages/slides/Slide15.tsx",
+    "title": "BuildGood peers show other ways to teach",
+    "description": "BuildGood peers show other ways to teach",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bbb6b362-823c-401f-b2e1-bb3003ccde00",
+    "position": 16,
+    "filepath": "src/pages/slides/Slide16.tsx",
+    "title": "The strongest opportunity is a complete chapter learning loop",
+    "description": "The strongest opportunity is a complete chapter learning loop",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a3fd4d5b-a83e-4124-a18c-5e4e5f0909d9",
+    "position": 17,
+    "filepath": "src/pages/slides/Slide17.tsx",
+    "title": "Position QUL as a Tajweed curriculum, not a letter drill",
+    "description": "Position QUL as a Tajweed curriculum, not a letter drill",
+    "speakerNotes": ""
+  },
+  {
+    "id": "266aa815-9c96-4f15-b473-cb4ec2018dc6",
+    "position": 18,
+    "filepath": "src/pages/slides/Slide18.tsx",
+    "title": "Close the compliance and product gaps before 13 December",
+    "description": "Close the compliance and product gaps before 13 December",
+    "speakerNotes": ""
+  },
+  {
+    "id": "b2520632-5d03-4b05-9a65-15bfd49202cd",
+    "position": 19,
+    "filepath": "src/pages/slides/Slide19.tsx",
+    "title": "Evidence and limits",
+    "description": "Evidence and limits",
+    "speakerNotes": ""
+  }
+]

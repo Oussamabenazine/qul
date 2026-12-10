@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/qul-buildgood-analysis/"
+title = "QUL BuildGood & Competitor Analysis"
+description = "A research-backed 19-slide review of QUL’s BuildGood Quran-track fit, current Quran Foundation API compliance, product-flow gaps, and direct and adjacent competitors."
+version = "1.0.0"
+id = "artifacts/qul-buildgood-analysis"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/qul-buildgood-analysis/" ]
+localPort = 21531
+
+[services.development]
+run = "pnpm --filter @workspace/qul-buildgood-analysis run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/qul-buildgood-analysis", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/qul-buildgood-analysis/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21531"
+BASE_PATH = "/qul-buildgood-analysis/"
