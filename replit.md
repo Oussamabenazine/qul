@@ -32,7 +32,8 @@ A calm, mobile-first Quran pronunciation and Tajweed companion helping Muslims b
 - Works without login via an anonymous `qul_session_id` stored in `localStorage`, persisted to PostgreSQL for cross-reload progress tracking.
 - Model audio is stored locally in `artifacts/qul/public/audio/` so playback is fast and reliable without external runtime dependencies.
 - User recording uses the browser `MediaRecorder` API with local in-browser playback comparison and self-rating ("Close" / "Need more practice").
-- The curriculum is the primary product structure: Home, Guided Practice, and Quiz organize around the same nine chapters, with deeper topics inside each chapter. Keep letter-pair drills optional and contextual.
+- The curriculum is the primary product structure: Home, Guided Practice, Quiz, and Progress organize around the same nine chapters and their deeper topics. Keep letter-pair drills optional and contextual, not a homepage feature. Use a visible responsive chapter selector rather than horizontal-scrolling unit navigation.
+- Use Qaf search results to find candidate Tajweed sources, then preserve direct passage links and bibliographic details. Qaf indexing is not teacher approval; mark content as awaiting expert review until a qualified Tajweed teacher verifies it.
 - The QUL design system is complete in `artifacts/qul-design-system` but has not yet been applied to the product screens. Future UI work should migrate the existing app incrementally using that package and its web consumption/migration guides.
 - The pre-redesign product UI is preserved on the local Git branch `before-qul-ui-redesign` as a read-only reference. Verify the branch exists before using it; do not alter or delete it without approval.
 - Confirmed logo foundation: a solid green badge, geometrically centered white Q, two yellow dots, and no outer stroke, on the `#F9FBFB` base.

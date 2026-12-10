@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLocation, useSearch } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Check, BookMarked, ExternalLink, Columns2, Square, Mic, Sparkles, Box, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, Check, BookMarked, ExternalLink, Columns2, Square, Mic, Sparkles, Box } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCompleteLesson, getGetProgressQueryKey } from "@workspace/api-client-react";
 import { ArticulationGuide, type Letter } from "@workspace/qul-design-system/components/articulation-guide";
@@ -43,9 +43,7 @@ export default function LessonPage() {
 
   const [letter, setLetter] = useState<Letter>("qaf");
   const [viewMode, setViewMode] = useState<"2d" | "compare" | "3d">("2d");
-  const tabListRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [scrollCues, setScrollCues] = useState({ start: false, end: false });
   const sessionId = useSessionId();
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -56,47 +54,11 @@ export default function LessonPage() {
   const unit = HAFS_UNITS[safeUnitIdx];
   const nextUnit = HAFS_UNITS[(safeUnitIdx + 1) % HAFS_UNITS.length];
 
-  const updateScrollCues = useCallback(() => {
-    const el = tabListRef.current;
-    if (!el) return;
-    const maxScroll = el.scrollWidth - el.clientWidth;
-    if (maxScroll <= 4) {
-      setScrollCues({ start: false, end: false });
-      return;
-    }
-    const pos = Math.abs(el.scrollLeft);
-    setScrollCues({
-      start: pos > 6,
-      end: pos < maxScroll - 6,
-    });
-  }, []);
-
-  useEffect(() => {
-    updateScrollCues();
-    const el = tabListRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(updateScrollCues);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [updateScrollCues, lang]);
-
-  const scrollTabsBy = (direction: -1 | 1) => {
-    const el = tabListRef.current;
-    if (!el) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const delta = direction * 220 * (isAr ? -1 : 1);
-    el.scrollBy({ left: delta, behavior: reduced ? "auto" : "smooth" });
-  };
-
   const selectUnit = (id: string, shouldFocus = false) => {
     setUnitId(id);
     nav(`/lesson?unit=${id}`, { replace: true });
     const btn = tabRefs.current[id];
-    if (btn) {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      btn.scrollIntoView({ behavior: reduced ? "auto" : "smooth", inline: "nearest", block: "nearest" });
-      if (shouldFocus) btn.focus();
-    }
+    if (shouldFocus) btn?.focus();
   };
 
   const onTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {
@@ -142,91 +104,48 @@ export default function LessonPage() {
       </PageTitle>
 
       {/* Complete 9-Unit Hafs Curriculum Switcher */}
-      <div className="mb-7">
-        <div className="flex items-center justify-between gap-2 mb-1.5 text-xs text-muted-foreground">
-          <span>
-            {isAr
-              ? `الوحدات (١–٩) · اختر وحدة أو استخدم الأسهم`
-              : `Units (1–9) · Scroll or use arrow keys`}
-          </span>
-          {(scrollCues.start || scrollCues.end) && (
-            <div className="hidden sm:inline-flex items-center gap-1">
+      <section className="mb-7" aria-label={isAr ? "اختيار وحدة التجويد" : "Choose a Tajweed chapter"}>
+        <p className="text-xs text-muted-foreground mb-2">
+          {isAr ? "اختر فصلًا من منهج حفص" : "Choose a chapter from the Hafs curriculum"}
+        </p>
+        <div
+          className="grid grid-cols-2 sm:grid-cols-3 gap-2"
+          role="tablist"
+          aria-label={isAr ? "وحدات التجويد" : "Hafs Tajweed chapters"}
+        >
+          {HAFS_UNITS.map((u, idx) => {
+            const active = u.id === unit.id;
+            return (
               <button
+                key={u.id}
+                ref={(el) => {
+                  tabRefs.current[u.id] = el;
+                }}
+                id={`tab-unit-${u.id}`}
                 type="button"
-                onClick={() => scrollTabsBy(-1)}
-                disabled={!scrollCues.start}
-                aria-label={isAr ? "التمرير للوحدات السابقة" : "Scroll to previous units"}
-                className="inline-grid place-items-center h-9 w-9 rounded-full border border-border bg-card text-foreground disabled:opacity-35 hover:border-primary/40 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                role="tab"
+                aria-selected={active}
+                aria-controls={`panel-unit-${u.id}`}
+                tabIndex={active ? 0 : -1}
+                onClick={() => selectUnit(u.id)}
+                onKeyDown={(e) => onTabKeyDown(e, idx)}
+                data-testid={`tab-unit-${u.id}`}
+                className={cn(
+                  "min-h-14 rounded-2xl border px-3 py-2 text-start text-xs font-medium transition inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  active
+                    ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                    : "bg-card text-muted-foreground border-border hover:border-primary/40 hover:text-foreground",
+                )}
               >
-                <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                <span className={cn("font-mono text-[10px] shrink-0", active ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                  {u.number}
+                </span>
+                <span className="min-w-0 leading-snug">{isAr ? u.titleAr : u.titleEn.split(" (")[0]}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => scrollTabsBy(1)}
-                disabled={!scrollCues.end}
-                aria-label={isAr ? "التمرير للوحدات التالية" : "Scroll to next units"}
-                className="inline-grid place-items-center h-9 w-9 rounded-full border border-border bg-card text-foreground disabled:opacity-35 hover:border-primary/40 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-              </button>
-            </div>
-          )}
+            );
+          })}
         </div>
-
-        <div className="relative">
-          {scrollCues.start && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 start-0 w-10 z-10 bg-gradient-to-e from-background via-background/80 to-transparent"
-            />
-          )}
-          {scrollCues.end && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 end-0 w-10 z-10 bg-gradient-to-s from-background via-background/80 to-transparent"
-            />
-          )}
-          <div
-            ref={tabListRef}
-            onScroll={updateScrollCues}
-            className="-mx-1 px-1 overflow-x-auto pb-2 scroll-smooth"
-            role="tablist"
-            aria-label={isAr ? "وحدات التجويد" : "Hafs Tajweed Units"}
-          >
-            <div className="flex gap-2 min-w-max">
-              {HAFS_UNITS.map((u, idx) => {
-                const active = u.id === unit.id;
-                return (
-                  <button
-                    key={u.id}
-                    ref={(el) => {
-                      tabRefs.current[u.id] = el;
-                    }}
-                    id={`tab-unit-${u.id}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    aria-controls={`panel-unit-${u.id}`}
-                    tabIndex={active ? 0 : -1}
-                    onClick={() => selectUnit(u.id)}
-                    onKeyDown={(e) => onTabKeyDown(e, idx)}
-                    data-testid={`tab-unit-${u.id}`}
-                    className={cn(
-                      "rounded-full px-3.5 min-h-11 text-xs font-medium border transition inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                      active
-                        ? "bg-primary text-primary-foreground border-primary shadow-xs"
-                        : "bg-card text-muted-foreground border-border hover:border-primary/40 hover:text-foreground",
-                    )}
-                  >
-                    <span className={cn("font-mono text-[10px]", active ? "text-primary-foreground" : "text-muted-foreground")}>{u.number}</span>
-                    <span>{isAr ? u.titleAr : u.titleEn.split(" (")[0]}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
+      </section>
 
       {/* Key Classical Terms Strip */}
       <div className="flex flex-wrap items-center gap-1.5 mb-6">

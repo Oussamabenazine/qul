@@ -1,9 +1,9 @@
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Mic, LineChart, BookMarked, Sparkles, Lock } from "lucide-react";
+import { ArrowRight, BookOpen, Mic, LineChart, BookMarked } from "lucide-react";
 import { useGetProgress, getGetProgressQueryKey } from "@workspace/api-client-react";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
-import { HAFS_UNITS, EXTRA_CONTRASTS } from "@/data/hafs-curriculum";
+import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import { useSessionId } from "@/hooks/use-session";
 import { useLang, ArabicTerm } from "@/lib/i18n";
 import { cn } from "@workspace/qul-design-system/lib/utils";
@@ -16,8 +16,6 @@ export default function HomePage() {
     { sessionId },
     { query: { enabled: !!sessionId, queryKey: getGetProgressQueryKey({ sessionId }) } },
   );
-  const pct = Math.round(data?.completionPercent ?? 0);
-
   return (
     <div className="space-y-10">
       {/* Hero — Complete Hafs 'an 'Asim Mission */}
@@ -85,7 +83,7 @@ export default function HomePage() {
             href: "/lesson",
             icon: BookOpen,
             t: isAr ? "منهج التجويد" : "Tajweed Curriculum",
-            s: isAr ? "٩ أدلة دراسية برواية حفص · موثّقة عبر قاف" : "9 Hafs study guides · Qaf-verified",
+            s: isAr ? "٩ أدلة دراسية برواية حفص · بمصادر مرتبطة بقاف" : "9 Hafs study guides · Qaf-linked sources",
             id: "lesson",
           },
           {
@@ -100,7 +98,7 @@ export default function HomePage() {
             icon: LineChart,
             t: isAr ? "التقدّم" : "Progress",
             s: data
-              ? isAr ? `${pct}٪ من تدريب (ق / ك) المسجّل` : `${pct}% of ق / ك voice practice logged`
+              ? isAr ? `${data.totalAttempts} محاولة تدريب مسجّلة` : `${data.totalAttempts} practice attempts recorded`
               : isAr ? "سجلّك الشخصي الهادئ" : "Your quiet record",
             id: "progress",
           },
@@ -155,16 +153,14 @@ export default function HomePage() {
           <p>
             {isAr ? (
               <>
-                <strong className="text-foreground font-semibold">ما معنى «موثّق عبر قاف»؟</strong>{" "}
-                كل وحدة في هذا المنهج مربوطة بمواضع محقّقة من أمهات كتب التجويد (مثل المقدمة الجزرية وتحفة الأطفال والنشر) عبر منصة{" "}
-                <span className="font-medium text-foreground">قاف (qaf.ai)</span>. تتضمن كل وحدة أمثلة تلاوة مرتبطة بدروسها مع التسجيل والتقييم الذاتي. ويبقى تدريب ق / ك الصوتي مثالًا اختياريًا في الوحدات المناسبة.
+                <strong className="text-foreground font-semibold">ما معنى «مستند إلى مصادر قاف»؟</strong>{" "}
+                كل وحدة تربط بمواضع مختارة من كتب التجويد عبر منصة <span className="font-medium text-foreground">قاف (qaf.ai)</span>. تساعد هذه المراجع على تتبّع المصدر، لكنها لا تعني اعتماد شيخ التجويد لكل درس. تتضمن الوحدات أمثلة تلاوة مرتبطة بدروسها مع التسجيل والتقييم الذاتي. ويبقى تدريب ق / ك الصوتي مثالًا اختياريًا في الوحدات المناسبة.
               </>
             ) : (
               <>
-                <strong className="text-foreground font-semibold">What “Qaf-verified” means:</strong>{" "}
-                every unit links directly to cited passages from classical tajweed manuals (including{" "}
-                <em>al-Muqaddima al-Jazariyya</em>, <em>Tuhfat al-Atfal</em>, and <em>al-Nashr</em>) indexed on{" "}
-                <span className="font-medium text-foreground">Qaf (qaf.ai)</span>. Every unit has lesson-matched recitation prompts with recording and self-review. The ق / ك audio contrast remains an optional example in relevant chapters.
+                <strong className="text-foreground font-semibold">What “Qaf-sourced” means:</strong>{" "}
+                each chapter links to selected passages from classical Tajweed manuals indexed on{" "}
+                <span className="font-medium text-foreground">Qaf (qaf.ai)</span>. These references make sources traceable; they do not mean a Tajweed teacher has approved every lesson. Each chapter has lesson-matched recitation prompts with recording and self-review. The ق / ك audio contrast remains an optional example in relevant chapters.
               </>
             )}
           </p>
@@ -230,64 +226,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Extra Targeted Layer: Confusing Letter Contrasts (NOT the core selling point) */}
-      <section className="rounded-[2rem] bg-secondary/45 border border-border p-5 md:p-6">
-        <div className="flex items-end justify-between gap-3 flex-wrap mb-4">
-          <div>
-            <p className="text-xs text-primary font-semibold inline-flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              {isAr ? "طبقة تدريب إضافية · الحروف المتقاربة" : "Extra Practice Layer · Confusing Letter Contrasts"}
-            </p>
-            <h2 className="font-display text-xl md:text-2xl mt-1">
-              {isAr ? "تدريب إضافي على الحروف التي يكثر الخلط بينها" : "Targeted drills for commonly confused sounds"}
-            </h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              {isAr
-                ? "تمارين مساعدة مركّزة بجانب المنهج الرئيسي، تبدأ بحرفي القاف والكاف (مع رسم توضيحي ثنائي وثلاثي الأبعاد وتدريب صوتي)."
-                : "An optional precision layer alongside the full Hafs curriculum—starting with interactive ق / ك voice and 2D/3D tongue drills."}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-          {EXTRA_CONTRASTS.map((c) =>
-            c.live ? (
-              <Link
-                key={c.id}
-                href={c.route || "/practice"}
-                data-testid={`card-contrast-${c.id}`}
-                className="rounded-2xl bg-card border border-primary/35 p-4 hover:border-primary transition flex items-center justify-between gap-2"
-              >
-                <div>
-                  <span dir="rtl" lang="ar" className="font-arabic text-2xl text-primary font-bold block leading-none">
-                    {c.pair}
-                  </span>
-                  <span className="text-xs font-medium mt-1.5 block">{isAr ? c.titleAr : c.titleEn}</span>
-                  <span className="text-[10px] text-primary font-semibold">
-                    {isAr ? "متاح للتدريب الآن" : "Interactive · Ready"}
-                  </span>
-                </div>
-                <ArrowRight className="h-4 w-4 text-primary shrink-0 rtl:rotate-180" />
-              </Link>
-            ) : (
-              <div
-                key={c.id}
-                aria-disabled="true"
-                className={cn("rounded-2xl border border-dashed border-border bg-background/60 p-4 flex items-center justify-between gap-2 opacity-75")}
-              >
-                <div>
-                  <span dir="rtl" lang="ar" className="font-arabic text-2xl text-muted-foreground block leading-none">
-                    {c.pair}
-                  </span>
-                  <span className="text-xs font-medium text-foreground/75 mt-1.5 block">{isAr ? c.titleAr : c.titleEn}</span>
-                  <span className="text-[10px] text-muted-foreground">{isAr ? "قريبًا" : "Soon"}</span>
-                </div>
-                <Lock className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-              </div>
-            ),
-          )}
-        </div>
-      </section>
     </div>
   );
 }
