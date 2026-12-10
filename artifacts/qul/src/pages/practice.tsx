@@ -3,15 +3,15 @@ import { useSearch, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Headphones, BookOpenCheck, Eye, EyeOff } from "lucide-react";
 import { useGetQuranVerse, type DrillType } from "@workspace/api-client-react";
+import { AudioButton } from "@workspace/qul-design-system/components/audio-button";
+import { ArticulationGuide } from "@workspace/qul-design-system/components/articulation-guide";
+import { Recorder } from "@workspace/qul-design-system/components/recorder";
+import { cn } from "@workspace/qul-design-system/lib/utils";
 import { PageTitle } from "@/components/shell";
-import { AudioButton } from "@/components/audio-button";
-import { ArticulationGuide } from "@/components/articulation";
-import { Recorder } from "@/components/recorder";
 import { RatingBar } from "@/components/rating";
 import { useSessionId } from "@/hooks/use-session";
 import { useLang, ArabicTerm } from "@/lib/i18n";
 import { audioUrl } from "@/lib/session";
-import { cn } from "@/lib/utils";
 
 type Item = {
   key: string;
@@ -130,8 +130,8 @@ const STAGES: Stage[] = [
         noteAr: "أرخِ الفكّ؛ حركة خفيفة للسان إلى الخلف في القاف وإلى الأمام قليلًا في الكاف.",
         display: (
           <>
-            <span className="text-primary">قَ</span> — <span className="text-accent-text">كَ</span> —{" "}
-            <span className="text-primary">قَ</span> — <span className="text-accent-text">كَ</span>
+            <span className="text-primary">قَ</span> — <span className="text-accent-foreground">كَ</span> —{" "}
+            <span className="text-primary">قَ</span> — <span className="text-accent-foreground">كَ</span>
           </>
         ),
       },
@@ -194,7 +194,7 @@ const STAGES: Stage[] = [
         display: (
           <>
             <span className="text-primary underline decoration-2 underline-offset-[14px]">قُ</span>لْ يَا أَيُّهَا الْ
-            <span className="text-accent-text underline decoration-2 underline-offset-[14px]">كَ</span>افِرُونَ
+            <span className="text-accent-foreground underline decoration-2 underline-offset-[14px]">كَ</span>افِرُونَ
           </>
         ),
       },
@@ -292,7 +292,7 @@ export default function PracticePage() {
         >
           <div className="flex items-end justify-between gap-4 mb-4">
             <div>
-              <p className={cn("text-xs text-accent-text font-semibold", !isAr && "uppercase tracking-[0.18em]")}>
+              <p className={cn("text-xs text-primary font-semibold", !isAr && "uppercase tracking-[0.18em]")}>
                 {isAr ? s.nAr : s.nEn}
               </p>
               <h2 className="font-display text-2xl mt-1">{isAr ? s.titleAr : s.titleEn}</h2>
@@ -345,15 +345,14 @@ export default function PracticePage() {
                       : "bg-accent/10",
                 )}
               >
-                <div className="absolute inset-0 girih opacity-30" />
                 <p
                   dir="rtl"
                   lang="ar"
                   data-testid={`text-arabic-${item.key}`}
                   className={cn(
-                    "relative font-arabic leading-[1.6]",
+                    "relative font-quran leading-[1.6]",
                     item.arabic.length > 12 ? "text-4xl md:text-5xl" : "text-7xl md:text-8xl",
-                    !item.display && (item.heavy ? "text-primary" : "text-accent-text"),
+                    !item.display && (item.heavy ? "text-primary" : "text-accent-foreground"),
                   )}
                 >
                   {item.display ?? item.arabic}
@@ -377,7 +376,7 @@ export default function PracticePage() {
               <div className="p-5 space-y-5">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-sm leading-relaxed flex gap-2">
-                    <Headphones className="h-4 w-4 mt-0.5 text-accent-text shrink-0" aria-hidden="true" />
+                    <Headphones className="h-4 w-4 mt-0.5 text-primary shrink-0" aria-hidden="true" />
                     <span>
                       {isAr ? item.noteAr : item.noteEn}
                       {!isAr && item.heavy && <> (<ArabicTerm ar="التَّفْخِيم" en="Tafkhim" />)</>}

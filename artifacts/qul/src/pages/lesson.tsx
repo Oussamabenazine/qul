@@ -4,16 +4,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Check, BookMarked, ExternalLink, Columns2, Square, Mic, Sparkles, Box, ChevronLeft, ChevronRight } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCompleteLesson, getGetProgressQueryKey } from "@workspace/api-client-react";
+import { ArticulationGuide, type Letter } from "@workspace/qul-design-system/components/articulation-guide";
+import { Articulation3D } from "@workspace/qul-design-system/components/articulation-3d";
+import { AudioButton } from "@workspace/qul-design-system/components/audio-button";
+import { useToast } from "@workspace/qul-design-system/hooks/use-toast";
+import { cn } from "@workspace/qul-design-system/lib/utils";
 import { PageTitle } from "@/components/shell";
-import { ArticulationGuide, type Letter } from "@/components/articulation";
-import { Articulation3D } from "@/components/articulation-3d";
-import { AudioButton } from "@/components/audio-button";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import { useSessionId } from "@/hooks/use-session";
-import { useToast } from "@/hooks/use-toast";
 import { useLang, ArabicTerm } from "@/lib/i18n";
 import { audioUrl } from "@/lib/session";
-import { cn } from "@/lib/utils";
 
 const TAFKHIM_LEVELS = [
   { rankEn: "1st", rankAr: "المرتبة ١", labelEn: "Fatha + Alif", labelAr: "مفتوح بعده ألف", ar: "قَالَ", noteEn: "Strongest fullness", noteAr: "أقوى درجات التفخيم" },
@@ -218,7 +218,7 @@ export default function LessonPage() {
                         : "bg-card text-muted-foreground border-border hover:border-primary/40 hover:text-foreground",
                     )}
                   >
-                    <span className={cn("font-mono text-[10px]", active ? "text-accent-on-dark" : "text-muted-foreground")}>{u.number}</span>
+                    <span className={cn("font-mono text-[10px]", active ? "text-primary-foreground" : "text-muted-foreground")}>{u.number}</span>
                     <span>{isAr ? u.titleAr : u.titleEn.split(" (")[0]}</span>
                   </button>
                 );
@@ -264,12 +264,12 @@ export default function LessonPage() {
                         </p>
                       )}
                     </div>
-                    <span dir="rtl" lang="ar" className="font-arabic text-2xl text-primary bg-primary/10 px-3 py-1 rounded-xl shrink-0">
+                    <span dir="rtl" lang="ar" className="font-quran text-2xl text-primary bg-primary/10 px-3 py-1 rounded-xl shrink-0">
                       {rule.exampleAr}
                     </span>
                   </div>
                   {rule.formulaAr && (
-                    <p dir="rtl" lang="ar" className="font-arabic text-sm text-accent-text font-semibold mt-2">
+                    <p dir="rtl" lang="ar" className="font-arabic text-sm text-primary font-semibold mt-2">
                       {rule.formulaAr}
                     </p>
                   )}
@@ -283,7 +283,7 @@ export default function LessonPage() {
 
           {/* Practical Voice Coaching Box */}
           <section className="rounded-3xl bg-secondary/60 border border-border p-5">
-            <p className="text-xs text-accent-text font-semibold inline-flex items-center gap-1.5">
+            <p className="text-xs text-primary font-semibold inline-flex items-center gap-1.5">
               <Mic className="h-3.5 w-3.5" aria-hidden="true" />
               {isAr ? "كيف تطبّق ذلك بصوتك؟" : "How to apply this in your recitation"}
             </p>
@@ -302,7 +302,7 @@ export default function LessonPage() {
             <section className="rounded-[2rem] bg-card border border-border p-5 md:p-7 space-y-5">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div>
-                  <p className="text-xs text-accent-text font-semibold inline-flex items-center gap-1.5">
+                  <p className="text-xs text-primary font-semibold inline-flex items-center gap-1.5">
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                     {isAr ? "طبقة توضيحية تفاعلية (2D/3D) · مثال ق / ك" : "Interactive 2D/3D Articulation Layer · ق / ك Example"}
                   </p>
@@ -402,7 +402,7 @@ export default function LessonPage() {
                             ? isAr ? "حرف القاف — مفخّم" : "Qaf — Heavy (Tafkhim)"
                             : isAr ? "حرف الكاف — مرقّق" : "Kaf — Light (Tarqiq)"}
                         </span>
-                        <span dir="rtl" lang="ar" className={cn("font-arabic text-4xl leading-none", l === "qaf" ? "text-primary" : "text-accent-text")}>
+                        <span dir="rtl" lang="ar" className={cn("font-arabic text-4xl leading-none", l === "qaf" ? "text-primary" : "text-accent-foreground")}>
                           {l === "qaf" ? "قَ" : "كَ"}
                         </span>
                       </div>
@@ -424,7 +424,7 @@ export default function LessonPage() {
                   </div>
                   <div className="space-y-4">
                     <div className="flex items-baseline gap-3">
-                      <span dir="rtl" lang="ar" className={cn("font-arabic text-6xl leading-none", letter === "qaf" ? "text-primary" : "text-accent-text")}>
+                      <span dir="rtl" lang="ar" className={cn("font-arabic text-6xl leading-none", letter === "qaf" ? "text-primary" : "text-accent-foreground")}>
                         {letter === "qaf" ? "ق" : "ك"}
                       </span>
                       <div>
@@ -464,8 +464,8 @@ export default function LessonPage() {
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                     {TAFKHIM_LEVELS.map((lvl) => (
                       <div key={lvl.ar} className="rounded-2xl bg-background border border-border/70 p-3 text-center">
-                        <span className="text-[11px] font-semibold text-accent-text">{isAr ? lvl.rankAr : lvl.rankEn}</span>
-                        <p dir="rtl" lang="ar" className="font-arabic text-2xl text-primary mt-1">{lvl.ar}</p>
+                        <span className="text-[11px] font-semibold text-primary">{isAr ? lvl.rankAr : lvl.rankEn}</span>
+                        <p dir="rtl" lang="ar" className="font-quran text-2xl text-primary mt-1">{lvl.ar}</p>
                         <p className="text-xs font-medium mt-1">{isAr ? lvl.labelAr : lvl.labelEn}</p>
                       </div>
                     ))}
@@ -477,7 +477,7 @@ export default function LessonPage() {
 
           {/* Verified Scholarly Sources via Qaf */}
           <section className="rounded-[2rem] bg-card border border-border p-5 md:p-6">
-            <p className="text-xs text-accent-text font-semibold inline-flex items-center gap-1.5 mb-3">
+            <p className="text-xs text-primary font-semibold inline-flex items-center gap-1.5 mb-3">
               <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
               {isAr ? "المصادر العلمية الموثّقة لهذه الوحدة عبر قاف (Qaf)" : "Verified Classical Sources for this Unit via Qaf"}
             </p>

@@ -5,13 +5,13 @@ import { ArrowRight, Check, RotateCcw, Circle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGetProgress, useResetProgress, getGetProgressQueryKey, type PracticedItemSummary } from "@workspace/api-client-react";
+import { Skeleton } from "@workspace/qul-design-system/components/ui/skeleton";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@workspace/qul-design-system/components/ui/alert-dialog";
+import { useToast } from "@workspace/qul-design-system/hooks/use-toast";
+import { cn } from "@workspace/qul-design-system/lib/utils";
 import { PageTitle } from "@/components/shell";
-import { Skeleton } from "@/components/ui/skeleton";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useSessionId } from "@/hooks/use-session";
-import { useToast } from "@/hooks/use-toast";
 import { useLang } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 
 const DRILLS: [string, string, string][] = [
   ["letter_qaf", "Letter ق", "نطق حرف القاف (ق)"],
@@ -131,7 +131,6 @@ export default function ProgressPage() {
       />
 
       <section className="rounded-[2rem] bg-primary text-primary-foreground p-6 flex items-center gap-6 relative overflow-hidden">
-        <div className="absolute inset-0 girih opacity-40" />
         <div
           role="progressbar"
           aria-valuenow={pct}
@@ -171,7 +170,7 @@ export default function ProgressPage() {
       </section>
 
       <section className="rounded-3xl border border-accent/50 bg-accent/10 p-5">
-        <p className={cn("text-xs text-accent-text font-semibold", !isAr && "uppercase tracking-[0.18em]")}>
+        <p className={cn("text-xs text-primary font-semibold", !isAr && "uppercase tracking-[0.18em]")}>
           {isAr ? "الخطوة التالية بإذن الله" : "Next, insha'Allah"}
         </p>
         <div className="flex items-center justify-between gap-4 mt-2">

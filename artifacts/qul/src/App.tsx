@@ -1,9 +1,9 @@
 import { type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'framer-motion';
+import { Toaster } from '@workspace/qul-design-system/components/ui/toaster';
+import { TooltipProvider } from '@workspace/qul-design-system/components/ui/tooltip';
 import { ErrorBoundary } from '@/components/error-boundary';
-import { Toaster } from '@/components/ui/toaster';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { LanguageProvider } from '@/lib/i18n';
 import NotFound from '@/pages/not-found';
 import HomePage from '@/pages/home';

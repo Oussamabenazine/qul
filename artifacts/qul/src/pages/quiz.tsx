@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, CheckCircle2, HelpCircle, RotateCcw, BookOpen, Mic } from "lucide-react";
+import { AudioButton } from "@workspace/qul-design-system/components/audio-button";
+import { cn } from "@workspace/qul-design-system/lib/utils";
 import { PageTitle } from "@/components/shell";
-import { AudioButton } from "@/components/audio-button";
 import { useLang, ArabicTerm } from "@/lib/i18n";
 import { audioUrl } from "@/lib/session";
-import { cn } from "@/lib/utils";
 
 interface QuizQuestion {
   id: string;
@@ -237,7 +237,7 @@ export default function QuizPage() {
             <CheckCircle2 className="h-7 w-7" />
           </span>
           <div>
-            <p className="text-xs uppercase tracking-[0.18em] text-accent-text font-semibold">
+            <p className="text-xs uppercase tracking-[0.18em] text-primary font-semibold">
               {isAr ? "تقدّم جميل — ما شاء الله" : "Nice progress"}
             </p>
             <h2 className="font-display text-3xl mt-1">
@@ -316,7 +316,7 @@ export default function QuizPage() {
 
               {q.arabicSample && (
                 <div className="rounded-2xl bg-secondary/55 border border-border/60 py-5 px-4 text-center">
-                  <p dir="rtl" lang="ar" className="font-arabic text-4xl md:text-5xl text-primary leading-relaxed">
+                  <p dir="rtl" lang="ar" className="font-quran text-4xl md:text-5xl text-primary leading-relaxed">
                     {q.arabicSample}
                   </p>
                 </div>
@@ -365,7 +365,7 @@ export default function QuizPage() {
                   data-testid="quiz-explanation"
                 >
                   <p className="text-sm font-semibold text-primary flex items-center gap-1.5">
-                    {isCorrect ? <CheckCircle2 className="h-4 w-4" /> : <HelpCircle className="h-4 w-4 text-accent-text" />}
+                    {isCorrect ? <CheckCircle2 className="h-4 w-4" /> : <HelpCircle className="h-4 w-4 text-primary" />}
                     {isCorrect
                       ? isAr ? "تقدّم جميل — أصبت الحكم بدقة." : "Nice progress — you spotted the rule cleanly."
                       : isAr ? "محاولة طيبة — إليك توضيح القاعدة بهدوء:" : "Good try — here’s how this rule works:"}

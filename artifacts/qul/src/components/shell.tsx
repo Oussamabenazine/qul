@@ -2,8 +2,9 @@ import { type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { BookOpen, Home, Mic, LineChart, Languages, ClipboardCheck } from "lucide-react";
 import { motion } from "framer-motion";
+import { QulLogo } from "@workspace/qul-design-system/components/qul-logo";
+import { cn } from "@workspace/qul-design-system/lib/utils";
 import { useLang } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/", key: "home", en: "Home", ar: "الرئيسية", icon: Home },
@@ -25,10 +26,10 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link
             href="/"
             data-testid="link-logo"
+            aria-label="QUL"
             className="flex items-baseline gap-2 shrink-0 min-h-11 py-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            <span className="font-arabic text-3xl text-primary leading-none">قُلْ</span>
-            {!isAr && <span className="font-display text-lg tracking-tight">Qul</span>}
+            <QulLogo size="small" />
           </Link>
 
           <div className="flex items-center gap-2">
@@ -151,7 +152,7 @@ export function PageTitle({
   const { isRtl } = useLang();
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mb-8">
-      <p className={cn("text-xs text-accent-text font-semibold", !isRtl && "uppercase tracking-[0.2em]")}>{eyebrow}</p>
+      <p className={cn("text-xs text-primary font-semibold", !isRtl && "uppercase tracking-[0.2em]")}>{eyebrow}</p>
       <div className="flex items-end justify-between gap-4 mt-2">
         <h1 className="font-display text-3xl md:text-4xl leading-tight">{title}</h1>
         {arabic && !isRtl && (

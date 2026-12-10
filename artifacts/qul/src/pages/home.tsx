@@ -2,10 +2,11 @@ import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowRight, BookOpen, Mic, LineChart, BookMarked, Sparkles, Lock } from "lucide-react";
 import { useGetProgress, getGetProgressQueryKey } from "@workspace/api-client-react";
+import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { HAFS_UNITS, EXTRA_CONTRASTS } from "@/data/hafs-curriculum";
 import { useSessionId } from "@/hooks/use-session";
 import { useLang, ArabicTerm } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
+import { cn } from "@workspace/qul-design-system/lib/utils";
 
 export default function HomePage() {
   const { lang } = useLang();
@@ -26,15 +27,8 @@ export default function HomePage() {
         transition={{ duration: 0.6 }}
         className="relative overflow-hidden rounded-[2rem] bg-primary text-primary-foreground p-7 md:p-10"
       >
-        <div className="absolute inset-0 girih opacity-60" />
-        <div
-          className="absolute -left-10 -bottom-16 font-arabic text-[14rem] leading-none text-primary-foreground/[0.07] select-none"
-          aria-hidden
-        >
-          قُلْ
-        </div>
         <div className="relative">
-          <p className="text-xs uppercase tracking-[0.2em] text-accent-on-dark font-semibold">
+          <p className="text-xs uppercase tracking-[0.2em] text-primary-foreground/90 font-semibold">
             {isAr ? "بسم الله · رواية حفص عن عاصم" : "Bismillah · Hafs ‘an ‘Asim Tajweed"}
           </p>
           <h1 className="font-display text-4xl md:text-5xl leading-[1.12] mt-4 max-w-xl">
@@ -61,19 +55,21 @@ export default function HomePage() {
           </p>
 
           <div className="mt-7 flex items-center gap-3 flex-wrap">
-            <Link
-              href="/lesson?unit=makharij"
-              data-testid="button-start-practice"
-              className="inline-flex items-center gap-3 rounded-full bg-accent text-accent-foreground ps-6 pe-2 min-h-14 font-semibold active:scale-[0.98] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-on-dark focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+            <Button
+              asChild
+              size="lg"
+              className="gap-3 rounded-full border-transparent bg-accent text-accent-foreground ps-6 pe-2 min-h-14 font-semibold active:scale-[0.98] focus-visible:ring-accent-foreground focus-visible:ring-offset-primary"
             >
-              {isAr ? "تصفّح أدلة منهج حفص (٩ وحدات)" : "Explore all 9 Hafs study units"}
-              <span className="grid place-items-center h-10 w-10 rounded-full bg-primary text-primary-foreground">
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-              </span>
-            </Link>
+              <Link href="/lesson?unit=makharij" data-testid="button-start-practice">
+                {isAr ? "تصفّح أدلة منهج حفص (٩ وحدات)" : "Explore all 9 Hafs study units"}
+                <span className="grid place-items-center h-10 w-10 rounded-full bg-primary text-primary-foreground">
+                  <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                </span>
+              </Link>
+            </Button>
             <Link
               href="/practice"
-              className="inline-flex items-center gap-2 rounded-full bg-primary-foreground/10 border border-primary-foreground/20 text-primary-foreground px-5 min-h-14 text-sm font-medium hover:bg-primary-foreground/15 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-on-dark focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+              className="inline-flex items-center gap-2 rounded-full bg-primary-foreground/10 border border-primary-foreground/20 text-primary-foreground px-5 min-h-14 text-sm font-medium hover:bg-primary-foreground/15 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
             >
               <Mic className="h-4 w-4" aria-hidden="true" />
               {isAr ? "التدريب الصوتي (ق / ك)" : "Voice Practice (ق / ك)"}
@@ -137,7 +133,7 @@ export default function HomePage() {
       <section>
         <div className="flex items-end justify-between gap-3 flex-wrap mb-4">
           <div>
-            <p className="text-xs text-accent-text font-semibold inline-flex items-center gap-1.5">
+            <p className="text-xs text-primary font-semibold inline-flex items-center gap-1.5">
               <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
               {isAr ? "موثّق من أمهات كتب التجويد عبر قاف (Qaf)" : "Grounded in classical tajweed books via Qaf"}
             </p>
@@ -193,7 +189,7 @@ export default function HomePage() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-accent-text bg-accent/15 px-2 py-0.5 rounded-full shrink-0">
+                    <span className="text-[11px] font-semibold text-accent-foreground bg-accent/15 px-2 py-0.5 rounded-full shrink-0">
                       {unit.number}
                     </span>
                     {!isAr && (
@@ -240,7 +236,7 @@ export default function HomePage() {
       <section className="rounded-[2rem] bg-secondary/45 border border-border p-5 md:p-6">
         <div className="flex items-end justify-between gap-3 flex-wrap mb-4">
           <div>
-            <p className="text-xs text-accent-text font-semibold inline-flex items-center gap-1.5">
+            <p className="text-xs text-primary font-semibold inline-flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               {isAr ? "طبقة تدريب إضافية · الحروف المتقاربة" : "Extra Practice Layer · Confusing Letter Contrasts"}
             </p>

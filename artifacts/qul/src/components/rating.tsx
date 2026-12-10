@@ -3,9 +3,9 @@ import { Check, RefreshCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRecordAttempt, getGetProgressQueryKey, type DrillType, type SelfRating } from "@workspace/api-client-react";
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from "@workspace/qul-design-system/hooks/use-toast";
 import { useLang } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
+import { cn } from "@workspace/qul-design-system/lib/utils";
 
 export function RatingBar({ sessionId, drillType, itemKey, arabicText }: { sessionId: string; drillType: DrillType; itemKey: string; arabicText: string }) {
   const { lang } = useLang();
