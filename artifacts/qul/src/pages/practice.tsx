@@ -423,7 +423,7 @@ export default function PracticePage() {
                       label={isAr ? "استمع ببطء (٠.٥×)" : "Listen slowly (0.5×)"}
                       testId={`button-play-slow-${item.key}`}
                       variant="soft"
-                      playbackRate={0.65}
+                      playbackRate={0.5}
                       className="w-full"
                     />
                   </div>
