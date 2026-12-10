@@ -37,3 +37,4 @@ A calm, mobile-first Quran pronunciation and Tajweed companion helping Muslims b
 - The pre-redesign product UI is preserved on the local Git branch `before-qul-ui-redesign` as a read-only reference. Verify the branch exists before using it; do not alter or delete it without approval.
 - Confirmed logo foundation: a solid green badge, geometrically centered white Q, two yellow dots, and no outer stroke, on the `#F9FBFB` base.
 - Confirmed lockup direction: use the English-only horizontal QUL arrangement as the master/default, with optically balanced QUL spacing. Do not create an Arabic brand lockup; Arabic Quran content remains part of the product. Specific palette roles, typography details, icons, and teaching illustrations remain reviewable candidates until explicitly confirmed.
+- Keep QUL project skills current, and add focused skills to preserve reusable progress for other product areas, including areas not yet raised by the user.
