@@ -1,8 +1,9 @@
 # Input
 
-- Status: implemented — pilot review pending
+- Status: implemented
 - Chunk: 01
 - Source files: artifacts/qul/src/components/ui/input.tsx
+- Source lines: `artifacts/qul/src/components/ui/input.tsx:1–21`
 - Source exports: Input
 - Source import path(s): @/components/ui/input
 - Unique importing files: 2 — components/ui/input-group.tsx, components/ui/sidebar.tsx
@@ -11,7 +12,7 @@
 - External package imports: None detected
 - Stories/tests: none found in the source app.
 
-## Implemented pilot
+## Implemented component
 
 - Source: artifacts/qul/src/components/ui/input.tsx, lines 1–21.
 - Public API preserved: native input attributes, `type`, `className`, and
@@ -23,5 +24,6 @@
   relative `cn` helper.
 - Story: `src/preview/demos/input.tsx` covers text, email, and file inputs plus
   read-only, disabled, and invalid states.
-- Source tests/stories: none found. Package typecheck passes; visual review is
-  pending.
+- Source tests/stories: none found. Package typecheck passes; the family story was checked in the preview.
+- Package modules: `src/components/ui/input.tsx`
+- Package story: `src/preview/demos/input.tsx` contains this family’s labeled specimen in chunk 01.

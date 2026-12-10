@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useTheme } from 'next-themes';
 import { Input } from '../components/ui/input';
 import { QulLogo } from '../components/qul-logo';
 import { useLang } from '../hooks/use-lang';
@@ -90,22 +91,16 @@ function NavigationItems({
 }
 
 function AppearanceControls() {
-  const [dark, setDark] = useState(() =>
-    typeof window !== 'undefined' && window.localStorage.getItem('qul_theme') === 'dark',
-  );
+  const { theme, setTheme } = useTheme();
+  const dark = theme === 'dark';
   const { lang, toggleLang } = useLang();
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    window.localStorage.setItem('qul_theme', dark ? 'dark' : 'light');
-  }, [dark]);
 
   return (
     <div className="flex flex-wrap gap-2">
       <button
         type="button"
         aria-pressed={dark}
-        onClick={() => setDark((current) => !current)}
+        onClick={() => setTheme(dark ? 'light' : 'dark')}
         className="rounded-lg border bg-background px-3 py-2 text-xs font-medium transition-colors hover:bg-muted"
       >
         {dark ? 'Dark palette' : 'Light palette'}

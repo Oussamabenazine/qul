@@ -18,64 +18,68 @@ The approved visual basis is the QUL Tajweed Field Guide board: solid green Q ba
 
 | Family | Reference | Dependencies / blockers | Usage evidence | Chunk | Status |
 |---|---|---|---:|---|---|
-| Button | [components/button.md](./components/button.md) | @radix-ui/react-slot, class-variance-authority | 6 consuming files | 01 | implemented · review pending |
-| Separator | [components/separator.md](./components/separator.md) | @radix-ui/react-separator | 4 consuming files | 01 | implemented · review pending |
-| ArticulationGuide | [components/articulation-guide.md](./components/articulation-guide.md) | framer-motion | 3 consuming files | 01 | implemented · review pending |
-| AudioButton | [components/audio-button.md](./components/audio-button.md) | framer-motion, lucide-react | 3 consuming files | 01 | implemented · review pending |
-| Toast | [components/toast.md](./components/toast.md) | local:use-toast, @radix-ui/react-toast, class-variance-authority, lucide-react | 3 consuming files | 02 | pending |
-| Input | [components/input.md](./components/input.md) | — | 2 consuming files | 01 | implemented · review pending |
-| Label | [components/label.md](./components/label.md) | @radix-ui/react-label, class-variance-authority | 2 consuming files | 02 | pending |
-| Skeleton | [components/skeleton.md](./components/skeleton.md) | — | 2 consuming files | 02 | pending |
-| Tooltip | [components/tooltip.md](./components/tooltip.md) | @radix-ui/react-tooltip | 2 consuming files | 02 | pending |
-| Card | [components/card.md](./components/card.md) | — | 1 consuming files | 02 | pending |
-| Alert Dialog | [components/alert-dialog.md](./components/alert-dialog.md) | local:button, @radix-ui/react-alert-dialog | 1 consuming files | 03 | pending |
-| Dialog | [components/dialog.md](./components/dialog.md) | @radix-ui/react-dialog, lucide-react | 1 consuming files | 03 | pending |
-| Sheet | [components/sheet.md](./components/sheet.md) | @radix-ui/react-dialog, class-variance-authority, lucide-react | 1 consuming files | 03 | pending |
-| Textarea | [components/textarea.md](./components/textarea.md) | — | 1 consuming files | 03 | pending |
-| Articulation3D | [components/articulation-3d.md](./components/articulation-3d.md) | local:articulation, lucide-react, three | 1 consuming files | 04 | pending |
-| Recorder | [components/recorder.md](./components/recorder.md) | framer-motion, lucide-react | 1 consuming files | 04 | pending |
-| Toggle | [components/toggle.md](./components/toggle.md) | @radix-ui/react-toggle, class-variance-authority | 1 consuming files | 06 | pending |
-| Drawer | [components/drawer.md](./components/drawer.md) | vaul | 0 consuming files | 03 | pending |
-| Alert | [components/alert.md](./components/alert.md) | class-variance-authority | 0 consuming files | 04 | pending |
-| Badge | [components/badge.md](./components/badge.md) | class-variance-authority | 0 consuming files | 04 | pending |
-| Progress | [components/progress.md](./components/progress.md) | @radix-ui/react-progress | 0 consuming files | 04 | pending |
-| Accordion | [components/accordion.md](./components/accordion.md) | @radix-ui/react-accordion, lucide-react | 0 consuming files | 05 | pending |
-| Checkbox | [components/checkbox.md](./components/checkbox.md) | @radix-ui/react-checkbox, lucide-react | 0 consuming files | 05 | pending |
-| Collapsible | [components/collapsible.md](./components/collapsible.md) | @radix-ui/react-collapsible | 0 consuming files | 05 | pending |
-| Switch | [components/switch.md](./components/switch.md) | @radix-ui/react-switch | 0 consuming files | 05 | pending |
-| Tabs | [components/tabs.md](./components/tabs.md) | @radix-ui/react-tabs | 0 consuming files | 05 | pending |
-| Hover Card | [components/hover-card.md](./components/hover-card.md) | @radix-ui/react-hover-card | 0 consuming files | 06 | pending |
-| Popover | [components/popover.md](./components/popover.md) | @radix-ui/react-popover | 0 consuming files | 06 | pending |
-| Select | [components/select.md](./components/select.md) | @radix-ui/react-select, lucide-react | 0 consuming files | 06 | pending |
-| Toggle Group | [components/toggle-group.md](./components/toggle-group.md) | local:toggle, @radix-ui/react-toggle-group, class-variance-authority | 0 consuming files | 06 | pending |
-| Breadcrumb | [components/breadcrumb.md](./components/breadcrumb.md) | @radix-ui/react-slot, lucide-react | 0 consuming files | 07 | pending |
-| Context Menu | [components/context-menu.md](./components/context-menu.md) | @radix-ui/react-context-menu, lucide-react | 0 consuming files | 07 | pending |
-| Dropdown Menu | [components/dropdown-menu.md](./components/dropdown-menu.md) | @radix-ui/react-dropdown-menu, lucide-react | 0 consuming files | 07 | pending |
-| Menubar | [components/menubar.md](./components/menubar.md) | @radix-ui/react-menubar, lucide-react | 0 consuming files | 07 | pending |
-| Navigation Menu | [components/navigation-menu.md](./components/navigation-menu.md) | @radix-ui/react-navigation-menu, class-variance-authority, lucide-react | 0 consuming files | 07 | pending |
-| Button Group | [components/button-group.md](./components/button-group.md) | local:separator, @radix-ui/react-slot, class-variance-authority | 0 consuming files | 08 | pending |
-| Calendar | [components/calendar.md](./components/calendar.md) | local:button, lucide-react, react-day-picker | 0 consuming files | 08 | pending |
-| Carousel | [components/carousel.md](./components/carousel.md) | local:button, embla-carousel-react, lucide-react | 0 consuming files | 08 | pending |
-| Input Group | [components/input-group.md](./components/input-group.md) | local:button, local:input, local:textarea, class-variance-authority | 0 consuming files | 08 | pending |
-| Pagination | [components/pagination.md](./components/pagination.md) | local:button, lucide-react | 0 consuming files | 08 | pending |
-| Avatar | [components/avatar.md](./components/avatar.md) | @radix-ui/react-avatar | 0 consuming files | 09 | pending |
-| Command | [components/command.md](./components/command.md) | local:dialog, @radix-ui/react-dialog, cmdk, lucide-react | 0 consuming files | 09 | pending |
-| Field | [components/field.md](./components/field.md) | local:label, local:separator, class-variance-authority | 0 consuming files | 09 | pending |
-| Form | [components/form.md](./components/form.md) | local:label, @radix-ui/react-label, @radix-ui/react-slot, react-hook-form | 0 consuming files | 09 | pending |
-| Item | [components/item.md](./components/item.md) | local:separator, @radix-ui/react-slot, class-variance-authority | 0 consuming files | 09 | pending |
-| Aspect Ratio | [components/aspect-ratio.md](./components/aspect-ratio.md) | @radix-ui/react-aspect-ratio | 0 consuming files | 10 | pending |
-| Empty | [components/empty.md](./components/empty.md) | class-variance-authority | 0 consuming files | 10 | pending |
-| Kbd | [components/kbd.md](./components/kbd.md) | — | 0 consuming files | 10 | pending |
-| Scroll Area | [components/scroll-area.md](./components/scroll-area.md) | @radix-ui/react-scroll-area | 0 consuming files | 10 | pending |
-| Spinner | [components/spinner.md](./components/spinner.md) | lucide-react | 0 consuming files | 10 | pending |
-| Chart | [components/chart.md](./components/chart.md) | recharts | 0 consuming files | 11 | pending |
-| Input OTP | [components/input-otp.md](./components/input-otp.md) | input-otp, lucide-react | 0 consuming files | 11 | pending |
-| Resizable | [components/resizable.md](./components/resizable.md) | lucide-react, react-resizable-panels | 0 consuming files | 11 | pending |
-| Sidebar | [components/sidebar.md](./components/sidebar.md) | local:button, local:input, local:separator, local:sheet, local:skeleton, local:tooltip, @/hooks/use-mobile, @radix-ui/react-slot, class-variance-authority, lucide-react | 0 consuming files | 11 | pending |
-| Table | [components/table.md](./components/table.md) | — | 0 consuming files | 11 | pending |
-| Radio Group | [components/radio-group.md](./components/radio-group.md) | @radix-ui/react-radio-group, lucide-react | 0 consuming files | 12 | pending |
-| Slider | [components/slider.md](./components/slider.md) | @radix-ui/react-slider | 0 consuming files | 12 | pending |
-| Sonner | [components/sonner.md](./components/sonner.md) | next-themes, sonner | 0 consuming files | 12 | pending |
+| Button | [components/button.md](./components/button.md) | @radix-ui/react-slot, class-variance-authority | 6 consuming files | 01 | implemented |
+| Separator | [components/separator.md](./components/separator.md) | @radix-ui/react-separator | 4 consuming files | 01 | implemented |
+| ArticulationGuide | [components/articulation-guide.md](./components/articulation-guide.md) | framer-motion | 3 consuming files | 01 | implemented |
+| AudioButton | [components/audio-button.md](./components/audio-button.md) | framer-motion, lucide-react | 3 consuming files | 01 | implemented |
+| Toast | [components/toast.md](./components/toast.md) | local:use-toast, @radix-ui/react-toast, class-variance-authority, lucide-react | 3 consuming files | 02 | implemented |
+| Input | [components/input.md](./components/input.md) | — | 2 consuming files | 01 | implemented |
+| Label | [components/label.md](./components/label.md) | @radix-ui/react-label, class-variance-authority | 2 consuming files | 02 | implemented |
+| Skeleton | [components/skeleton.md](./components/skeleton.md) | — | 2 consuming files | 02 | implemented |
+| Tooltip | [components/tooltip.md](./components/tooltip.md) | @radix-ui/react-tooltip | 2 consuming files | 02 | implemented |
+| Card | [components/card.md](./components/card.md) | — | 1 consuming files | 02 | implemented |
+| Alert Dialog | [components/alert-dialog.md](./components/alert-dialog.md) | local:button, @radix-ui/react-alert-dialog | 1 consuming files | 03 | implemented |
+| Dialog | [components/dialog.md](./components/dialog.md) | @radix-ui/react-dialog, lucide-react | 1 consuming files | 03 | implemented |
+| Sheet | [components/sheet.md](./components/sheet.md) | @radix-ui/react-dialog, class-variance-authority, lucide-react | 1 consuming files | 03 | implemented |
+| Textarea | [components/textarea.md](./components/textarea.md) | — | 1 consuming files | 03 | implemented |
+| Articulation3D | [components/articulation-3d.md](./components/articulation-3d.md) | local:articulation, lucide-react, three | 1 consuming files | 04 | implemented |
+| Recorder | [components/recorder.md](./components/recorder.md) | framer-motion, lucide-react | 1 consuming files | 04 | implemented |
+| Toggle | [components/toggle.md](./components/toggle.md) | @radix-ui/react-toggle, class-variance-authority | 1 consuming files | 06 | implemented |
+| Drawer | [components/drawer.md](./components/drawer.md) | vaul | 0 consuming files | 03 | implemented |
+| Alert | [components/alert.md](./components/alert.md) | class-variance-authority | 0 consuming files | 04 | implemented |
+| Badge | [components/badge.md](./components/badge.md) | class-variance-authority | 0 consuming files | 04 | implemented |
+| Progress | [components/progress.md](./components/progress.md) | @radix-ui/react-progress | 0 consuming files | 04 | implemented |
+| Accordion | [components/accordion.md](./components/accordion.md) | @radix-ui/react-accordion, lucide-react | 0 consuming files | 05 | implemented |
+| Checkbox | [components/checkbox.md](./components/checkbox.md) | @radix-ui/react-checkbox, lucide-react | 0 consuming files | 05 | implemented |
+| Collapsible | [components/collapsible.md](./components/collapsible.md) | @radix-ui/react-collapsible | 0 consuming files | 05 | implemented |
+| Switch | [components/switch.md](./components/switch.md) | @radix-ui/react-switch | 0 consuming files | 05 | implemented |
+| Tabs | [components/tabs.md](./components/tabs.md) | @radix-ui/react-tabs | 0 consuming files | 05 | implemented |
+| Hover Card | [components/hover-card.md](./components/hover-card.md) | @radix-ui/react-hover-card | 0 consuming files | 06 | implemented |
+| Popover | [components/popover.md](./components/popover.md) | @radix-ui/react-popover | 0 consuming files | 06 | implemented |
+| Select | [components/select.md](./components/select.md) | @radix-ui/react-select, lucide-react | 0 consuming files | 06 | implemented |
+| Toggle Group | [components/toggle-group.md](./components/toggle-group.md) | local:toggle, @radix-ui/react-toggle-group, class-variance-authority | 0 consuming files | 06 | implemented |
+| Breadcrumb | [components/breadcrumb.md](./components/breadcrumb.md) | @radix-ui/react-slot, lucide-react | 0 consuming files | 07 | implemented |
+| Context Menu | [components/context-menu.md](./components/context-menu.md) | @radix-ui/react-context-menu, lucide-react | 0 consuming files | 07 | implemented |
+| Dropdown Menu | [components/dropdown-menu.md](./components/dropdown-menu.md) | @radix-ui/react-dropdown-menu, lucide-react | 0 consuming files | 07 | implemented |
+| Menubar | [components/menubar.md](./components/menubar.md) | @radix-ui/react-menubar, lucide-react | 0 consuming files | 07 | implemented |
+| Navigation Menu | [components/navigation-menu.md](./components/navigation-menu.md) | @radix-ui/react-navigation-menu, class-variance-authority, lucide-react | 0 consuming files | 07 | implemented |
+| Button Group | [components/button-group.md](./components/button-group.md) | local:separator, @radix-ui/react-slot, class-variance-authority | 0 consuming files | 08 | implemented |
+| Calendar | [components/calendar.md](./components/calendar.md) | local:button, lucide-react, react-day-picker | 0 consuming files | 08 | implemented |
+| Carousel | [components/carousel.md](./components/carousel.md) | local:button, embla-carousel-react, lucide-react | 0 consuming files | 08 | implemented |
+| Input Group | [components/input-group.md](./components/input-group.md) | local:button, local:input, local:textarea, class-variance-authority | 0 consuming files | 08 | implemented |
+| Pagination | [components/pagination.md](./components/pagination.md) | local:button, lucide-react | 0 consuming files | 08 | implemented |
+| Avatar | [components/avatar.md](./components/avatar.md) | @radix-ui/react-avatar | 0 consuming files | 09 | implemented |
+| Command | [components/command.md](./components/command.md) | local:dialog, @radix-ui/react-dialog, cmdk, lucide-react | 0 consuming files | 09 | implemented |
+| Field | [components/field.md](./components/field.md) | local:label, local:separator, class-variance-authority | 0 consuming files | 09 | implemented |
+| Form | [components/form.md](./components/form.md) | local:label, @radix-ui/react-label, @radix-ui/react-slot, react-hook-form | 0 consuming files | 09 | implemented |
+| Item | [components/item.md](./components/item.md) | local:separator, @radix-ui/react-slot, class-variance-authority | 0 consuming files | 09 | implemented |
+| Aspect Ratio | [components/aspect-ratio.md](./components/aspect-ratio.md) | @radix-ui/react-aspect-ratio | 0 consuming files | 10 | implemented |
+| Empty | [components/empty.md](./components/empty.md) | class-variance-authority | 0 consuming files | 10 | implemented |
+| Kbd | [components/kbd.md](./components/kbd.md) | — | 0 consuming files | 10 | implemented |
+| Scroll Area | [components/scroll-area.md](./components/scroll-area.md) | @radix-ui/react-scroll-area | 0 consuming files | 10 | implemented |
+| Spinner | [components/spinner.md](./components/spinner.md) | lucide-react | 0 consuming files | 10 | implemented |
+| Chart | [components/chart.md](./components/chart.md) | recharts | 0 consuming files | 11 | implemented |
+| Input OTP | [components/input-otp.md](./components/input-otp.md) | input-otp, lucide-react | 0 consuming files | 11 | implemented |
+| Resizable | [components/resizable.md](./components/resizable.md) | lucide-react, react-resizable-panels | 0 consuming files | 11 | implemented |
+| Sidebar | [components/sidebar.md](./components/sidebar.md) | local:button, local:input, local:separator, local:sheet, local:skeleton, local:tooltip, @/hooks/use-mobile, @radix-ui/react-slot, class-variance-authority, lucide-react | 0 consuming files | 11 | implemented |
+| Table | [components/table.md](./components/table.md) | — | 0 consuming files | 11 | implemented |
+| Radio Group | [components/radio-group.md](./components/radio-group.md) | @radix-ui/react-radio-group, lucide-react | 0 consuming files | 12 | implemented |
+| Slider | [components/slider.md](./components/slider.md) | @radix-ui/react-slider | 0 consuming files | 12 | implemented |
+| Sonner | [components/sonner.md](./components/sonner.md) | next-themes, sonner | 0 consuming files | 12 | implemented |
+
+## Implementation status
+
+All 58 catalogued families now have source-backed package modules and are represented in the living preview. The five-family pilot was presented, and the user then asked to continue; later families are grouped into dependency-ordered chunk stories. The product UI remains unchanged.
 
 ## Chunk plan
 

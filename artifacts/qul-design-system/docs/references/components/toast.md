@@ -1,8 +1,9 @@
 # Toast
 
-- Status: pending
+- Status: implemented
 - Chunk: 02
 - Source files: artifacts/qul/src/components/ui/toast.tsx, artifacts/qul/src/components/ui/toaster.tsx
+- Source lines: `artifacts/qul/src/components/ui/toast.tsx:1–126`; `artifacts/qul/src/components/ui/toaster.tsx:1–33`
 - Source exports: ToastProvider, ToastViewport, Toast, ToastTitle, ToastDescription, ToastClose, ToastAction, Toaster
 - Source import path(s): @/components/ui/toast, @/components/ui/toaster
 - Unique importing files: 3 — App.tsx, components/ui/toaster.tsx, hooks/use-toast.ts
@@ -13,6 +14,12 @@
 
 Toast includes the Radix toast primitives and the app's Toaster wrapper.
 
-## Build contract
 
-This is metadata collected before component porting. Before building this chunk, reopen the source implementation, its complete import graph and styles, representative consumer examples, and any available behavior tests or stories. Preserve the real source API, behavior, accessibility states, and dependencies; restyle with the design-system's generated DTCG variables. Record implementation-specific variants, states, exact source line ranges, fidelity checks, and final status here when this family is built.
+## Implemented component
+
+- Source lines: `artifacts/qul/src/components/ui/toast.tsx:1–126`; `artifacts/qul/src/components/ui/toaster.tsx:1–33`
+- Package modules: `src/components/ui/toast.tsx`, `src/components/ui/toaster.tsx`, `src/hooks/use-toast.tsx`
+- API and behavior: source exports, props, native/Radix semantics, and interaction states are preserved; app aliases resolve to package-local shared helpers.
+- Theme: semantic component styling resolves against the generated light/dark token theme; global interaction utilities are exported with the stylesheet.
+- Package story: `src/preview/demos/chunk-02-04.tsx` contains this family’s labeled specimen in chunk 02.
+- Source tests/stories: none were found in the QUL app. This package supplies the family’s visual example.

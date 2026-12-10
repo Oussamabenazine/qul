@@ -9,4 +9,4 @@
 - Source fonts: artifacts/qul/index.html loads Outfit, Fraunces, and Amiri via Google Fonts. Approved-board font candidates are loadable Google Fonts.
 - Shared runtime: cn helper, useLang context, Tailwind v4 plugin/theme layer, reduced-motion behavior from app shell.
 - No story/test files were found under artifacts/qul.
-- Family metadata records exact source paths, exports, package imports, local dependencies, and unique importing source files. Full implementation details are added when each chunk is built.
+- Family metadata records exact source paths, line ranges, exports, package imports, local dependencies, unique importing source files, and the completed chunk story that demonstrates each family.

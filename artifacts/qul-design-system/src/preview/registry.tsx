@@ -1,22 +1,38 @@
 import { lazy, type ComponentType } from 'react';
-import {
-  BrandPage,
-  ColorsPage,
-  FontsPage,
-  LayoutPage,
-  OverviewPage,
-} from './foundations';
-import {
-  ChapterMapPage,
-  ContentGuidelinesPage,
-  TeachingAtlasPage,
-  ChapterPatternsPage,
-} from './content-guides';
 
 function lazyPage(load: () => Promise<ComponentType>) {
   return lazy(async () => ({ default: await load() }));
 }
 
+const OverviewPage = lazyPage(() =>
+  import('./foundations').then(({ OverviewPage }) => OverviewPage),
+);
+const BrandPage = lazyPage(() =>
+  import('./foundations').then(({ BrandPage }) => BrandPage),
+);
+const ColorsPage = lazyPage(() =>
+  import('./foundations').then(({ ColorsPage }) => ColorsPage),
+);
+const FontsPage = lazyPage(() =>
+  import('./foundations').then(({ FontsPage }) => FontsPage),
+);
+const LayoutPage = lazyPage(() =>
+  import('./foundations').then(({ LayoutPage }) => LayoutPage),
+);
+const ChapterMapPage = lazyPage(() =>
+  import('./content-guides').then(({ ChapterMapPage }) => ChapterMapPage),
+);
+const ContentGuidelinesPage = lazyPage(() =>
+  import('./content-guides').then(
+    ({ ContentGuidelinesPage }) => ContentGuidelinesPage,
+  ),
+);
+const TeachingAtlasPage = lazyPage(() =>
+  import('./content-guides').then(({ TeachingAtlasPage }) => TeachingAtlasPage),
+);
+const ChapterPatternsPage = lazyPage(() =>
+  import('./content-guides').then(({ ChapterPatternsPage }) => ChapterPatternsPage),
+);
 const ButtonDemo = lazyPage(() =>
   import('./demos/button').then(({ ButtonDemo }) => ButtonDemo),
 );
@@ -33,6 +49,39 @@ const ArticulationGuideDemo = lazyPage(() =>
   import('./demos/articulation-guide').then(
     ({ ArticulationGuideDemo }) => ArticulationGuideDemo,
   ),
+);
+const Chunk02Demo = lazyPage(() =>
+  import('./demos/chunk-02-04').then(({ Chunk02Demo }) => Chunk02Demo),
+);
+const Chunk03Demo = lazyPage(() =>
+  import('./demos/chunk-02-04').then(({ Chunk03Demo }) => Chunk03Demo),
+);
+const Chunk04Demo = lazyPage(() =>
+  import('./demos/chunk-04').then(({ Chunk04Demo }) => Chunk04Demo),
+);
+const Chunk05Demo = lazyPage(() =>
+  import('./demos/chunk-05-07').then(({ Chunk05Demo }) => Chunk05Demo),
+);
+const Chunk06Demo = lazyPage(() =>
+  import('./demos/chunk-05-07').then(({ Chunk06Demo }) => Chunk06Demo),
+);
+const Chunk07Demo = lazyPage(() =>
+  import('./demos/chunk-05-07').then(({ Chunk07Demo }) => Chunk07Demo),
+);
+const Chunk08Demo = lazyPage(() =>
+  import('./demos/chunk-08-10').then(({ Chunk08Demo }) => Chunk08Demo),
+);
+const Chunk09Demo = lazyPage(() =>
+  import('./demos/chunk-08-10').then(({ Chunk09Demo }) => Chunk09Demo),
+);
+const Chunk10Demo = lazyPage(() =>
+  import('./demos/chunk-08-10').then(({ Chunk10Demo }) => Chunk10Demo),
+);
+const Chunk11Demo = lazyPage(() =>
+  import('./demos/chunk-11-12').then(({ Chunk11Demo }) => Chunk11Demo),
+);
+const Chunk12Demo = lazyPage(() =>
+  import('./demos/chunk-11-12').then(({ Chunk12Demo }) => Chunk12Demo),
 );
 
 export type PreviewEntry = {
@@ -181,6 +230,77 @@ export const NAV_GROUPS: NavGroup[] = [
         name: 'Chapter patterns',
         description: 'Stage 05-informed learning, practice, quiz, and progress details.',
         Page: ChapterPatternsPage,
+      },
+    ],
+  },
+  {
+    name: 'Component library',
+    entries: [
+      {
+        id: 'chunk-02',
+        name: '02 · Foundations',
+        description: 'Toast, label, skeleton, tooltip, and card examples.',
+        Page: Chunk02Demo,
+      },
+      {
+        id: 'chunk-03',
+        name: '03 · Overlays',
+        description: 'Dialogs, sheets, drawers, and supporting text.',
+        Page: Chunk03Demo,
+      },
+      {
+        id: 'chunk-04',
+        name: '04 · Practice tools',
+        description: 'Optional 3D and recorder examples, feedback, status, and progress.',
+        Page: Chunk04Demo,
+      },
+      {
+        id: 'chunk-05',
+        name: '05 · Disclosure',
+        description: 'Accordion, checkbox, collapsible, switch, and tabs.',
+        Page: Chunk05Demo,
+      },
+      {
+        id: 'chunk-06',
+        name: '06 · Selection',
+        description: 'Hover card, popover, select, toggle, and toggle group.',
+        Page: Chunk06Demo,
+      },
+      {
+        id: 'chunk-07',
+        name: '07 · Navigation',
+        description: 'Breadcrumbs, context menus, dropdowns, menubars, and nav menus.',
+        Page: Chunk07Demo,
+      },
+      {
+        id: 'chunk-08',
+        name: '08 · Collections',
+        description: 'Button groups, calendar, carousel, input groups, and pagination.',
+        Page: Chunk08Demo,
+      },
+      {
+        id: 'chunk-09',
+        name: '09 · Forms and content',
+        description: 'Avatar, command, field, form, and item examples.',
+        Page: Chunk09Demo,
+      },
+      {
+        id: 'chunk-10',
+        name: '10 · Utilities',
+        description: 'Aspect ratio, empty state, keyboard hint, scrolling, and spinner.',
+        Page: Chunk10Demo,
+      },
+      {
+        id: 'chunk-11',
+        name: '11 · Data display',
+        description: 'Charts, code input, resizable panels, sidebar, and table.',
+        Page: Chunk11Demo,
+      },
+      {
+        id: 'chunk-12',
+        name: '12 · Choice and feedback',
+        description: 'Radio group, slider, and success toast examples.',
+        Page: Chunk12Demo,
       },
     ],
   },

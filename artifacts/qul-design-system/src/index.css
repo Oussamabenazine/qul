@@ -2,6 +2,7 @@
  * Edit tokens.json instead; the dev server regenerates this file on change. */
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./components/interaction-utilities.css";
 @plugin "@tailwindcss/typography";
 
 /* Register this package's own components so any consumer that imports this
@@ -67,6 +68,8 @@
 
   --font-sans: var(--app-font-sans);
   --font-serif: var(--app-font-serif);
+  --font-arabic: var(--app-font-arabic);
+  --font-quran: var(--app-font-quran);
   --font-mono: var(--app-font-mono);
 
   --text-xs: 0.75rem;
@@ -149,6 +152,8 @@
 
   --app-font-sans: Space Grotesk, IBM Plex Sans Arabic, sans-serif;
   --app-font-serif: Amiri, Georgia, serif;
+  --app-font-arabic: IBM Plex Sans Arabic, sans-serif;
+  --app-font-quran: Amiri, Georgia, serif;
   --app-font-mono: IBM Plex Mono, Menlo, monospace;
   --radius: 0.75rem;
   --spacing: 0.25rem;

@@ -84,6 +84,15 @@ export const tokens = {
       "Georgia",
       "serif"
     ],
+    "arabic": [
+      "IBM Plex Sans Arabic",
+      "sans-serif"
+    ],
+    "quran": [
+      "Amiri",
+      "Georgia",
+      "serif"
+    ],
     "mono": [
       "IBM Plex Mono",
       "Menlo",

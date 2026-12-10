@@ -2,6 +2,7 @@
  * Edit tokens.json instead; the dev server regenerates this file on change. */
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./components/interaction-utilities.css";
 @plugin "@tailwindcss/typography";
 
 /* Register this package's own components so any consumer that imports this
@@ -67,6 +68,8 @@
 
   --font-sans: var(--app-font-sans);
   --font-serif: var(--app-font-serif);
+  --font-arabic: var(--app-font-arabic);
+  --font-quran: var(--app-font-quran);
   --font-mono: var(--app-font-mono);
 
   --text-xs: 0.75rem;
@@ -149,6 +152,8 @@
 
   --app-font-sans: __DS_FONT_SANS__;
   --app-font-serif: __DS_FONT_SERIF__;
+  --app-font-arabic: __DS_FONT_ARABIC__;
+  --app-font-quran: __DS_FONT_QURAN__;
   --app-font-mono: __DS_FONT_MONO__;
   --radius: __DS_RADIUS__;
   --spacing: __DS_SPACING__;

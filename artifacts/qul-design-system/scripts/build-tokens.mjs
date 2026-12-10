@@ -156,6 +156,12 @@ function buildCss(tokens) {
   replacements.__DS_FONT_SERIF__ = toFontStack(
     resolveValue(tokens.typography.fontFamily.serif, tokens),
   );
+  replacements.__DS_FONT_ARABIC__ = toFontStack(
+    resolveValue(tokens.typography.fontFamily.arabic, tokens),
+  );
+  replacements.__DS_FONT_QURAN__ = toFontStack(
+    resolveValue(tokens.typography.fontFamily.quran, tokens),
+  );
   replacements.__DS_FONT_MONO__ = toFontStack(
     resolveValue(tokens.typography.fontFamily.mono, tokens),
   );
@@ -184,6 +190,8 @@ function buildTs(tokens) {
     fontFamily: {
       sans: resolveValue(tokens.typography.fontFamily.sans, tokens),
       serif: resolveValue(tokens.typography.fontFamily.serif, tokens),
+      arabic: resolveValue(tokens.typography.fontFamily.arabic, tokens),
+      quran: resolveValue(tokens.typography.fontFamily.quran, tokens),
       mono: resolveValue(tokens.typography.fontFamily.mono, tokens),
     },
     radius: resolveValue(tokens.radius.base, tokens),

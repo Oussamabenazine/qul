@@ -14,9 +14,9 @@ on it and import its theme and components directly.
 - `src/generated/tokens.tsx` — GENERATED hex token object, the package's `.` and
   `./tokens` entry. Mobile (Expo) and other platforms import this.
 - `public/favicon.svg` — GENERATED app icon from `tokens.json` + the title.
-- `src/components/ui/` — the initial shadcn scaffold, exported as
-  `./components/*`. This code-backed system replaces the scaffold with QUL source
-  components. Keep only the reviewed pilot until the user approves the next chunk.
+- `src/components/ui/` — source-backed QUL component families, exported as
+  `./components/*`. The first five families form the reviewed pilot; chunks
+  02–12 complete the rest of the reusable library.
 - `src/lib/` (`cn`) and `src/hooks/` — exported as `./lib/*` and `./hooks/*`.
 - `src/App.tsx` — the entry point for the living style guide.
 - `src/preview/DesignSystemBrowser.tsx` — the persistent grouped navigation,
@@ -34,14 +34,15 @@ on it and import its theme and components directly.
   and composition do's/don'ts (colour/component usage, hierarchy, voice and tone,
   not technical implementation notes). Populate it only with guidance derived
   from the source; omit it when the source documents no usage rules.
-- `src/preview/demos/<component>.tsx` — component stories. Keep these stories and
-  the registry aligned with the final web component inventory.
+- `src/preview/demos/` — labeled family specimens grouped into dependency-ordered
+  chunk pages. Keep each source family represented once and align stories with
+  the component inventory.
 - `docs/consuming-web.md`, `docs/consuming-expo.md`, and
   `docs/consuming-slides.md` — platform-specific usage.
 - `docs/migrating-web.md` and `docs/migrating-expo.md` — replacing scaffolded or
   existing local design-system implementations.
 - `docs/references/component-inventory.md` — the source-backed QUL component
-  inventory, consumer evidence, chunk order, and pilot gate.
+  inventory, consumer evidence, dependency order, and implementation status.
 - `docs/references/components/*.md` — per-family source, dependency, consumer,
   and porting records.
 - `docs/references/component-inventory-source-notes.md` — extracted product
@@ -78,17 +79,10 @@ consumer-safe because they resolve against this package.
 Edit `tokens.json` only, then run `pnpm tokens`; the dev server also regenerates
 on change. Never hand-edit `src/index.css` or `src/generated/tokens.tsx`.
 
-Every user-facing web component under `src/components/ui/` must have a family
-story in `src/preview/demos/` covering its variants, sizes, and important states.
-Register each family once in `src/preview/registry.tsx`. If a component changes,
-update its story and registry entry in the same change and note meaningful
-additions or customizations in "What's here" above. Register new component pages
-with dynamic imports; do not eagerly import stories into the registry.
-
-For this QUL source-backed system, follow the pilot gate in
-`docs/references/component-inventory.md`: build the first five families from
-their source, present them for review, and do not implement later chunks before
-the user approves that pilot.
+Every user-facing web component under `src/components/ui/` must appear in a
+labeled family specimen in `src/preview/demos/`, covering its important states.
+The registry uses one lazy page per dependency-ordered chunk; keep each family
+in one story section and avoid eager-loading all demonstrations.
 
 ## QUL-specific boundaries
 
@@ -98,9 +92,10 @@ the user approves that pilot.
 - The confirmed identity is the solid green badge, centered white Q, two yellow
   dots, and no outer stroke on the `#F9FBFB` base. The English-only horizontal
   QUL lockup is the master; do not create an Arabic brand lockup.
-- The user approved the Tajweed field-guide visual direction for systemization.
-  Keep palette roles, type choices, icon details, and teaching illustrations
-  reviewable until the component pilot is approved.
+- The user approved the Tajweed field-guide visual direction and asked to
+  continue beyond the first component pilot. Keep unconfirmed palette roles,
+  type choices, icon details, and teaching illustrations reviewable until
+  explicitly confirmed.
 - Arabic Quran content remains right-to-left. The design-system dark palette is
   derived, because the existing QUL app does not supply distinct dark values.
 - This artifact defines foundations and reusable components. Do not redesign or

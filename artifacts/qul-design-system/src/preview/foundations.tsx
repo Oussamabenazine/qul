@@ -28,7 +28,7 @@ export function OverviewPage() {
           <div className="mt-6 flex flex-wrap gap-2 text-xs font-medium">
             <span className="rounded-full bg-primary/10 px-3 py-1.5 text-primary">Identity confirmed</span>
             <span className="rounded-full bg-secondary px-3 py-1.5 text-secondary-foreground">Visual direction approved</span>
-            <span className="rounded-full bg-accent/20 px-3 py-1.5 text-foreground">Component pilot for review</span>
+            <span className="rounded-full bg-accent/20 px-3 py-1.5 text-foreground">58 source families catalogued</span>
           </div>
         </div>
         <div className="flex min-h-56 items-center justify-center rounded-xl border bg-background p-6">
@@ -54,12 +54,12 @@ export function OverviewPage() {
         <div className="flex items-center gap-3">
           <QulMark size="micro" />
           <div>
-            <h3 className="font-semibold">A source-backed first pilot</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Button · Separator · AudioButton · ArticulationGuide · Input</p>
+            <h3 className="font-semibold">The full source-backed component library</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Five pilot families plus 53 additional families grouped into dependency-ordered stories.</p>
           </div>
         </div>
         <p className="mt-4 text-sm leading-6 text-muted-foreground">
-          These five families preserve QUL source APIs and behavior while applying the proposed system tokens. Later component families remain out of the preview until this pilot is reviewed.
+          The pilot gate has passed. Browse Component library to review the remaining source families in chunks 02–12; product screens remain out of scope.
         </p>
       </section>
     </div>
@@ -130,6 +130,14 @@ const CORE_COLORS: Array<{ role: Role; label: string }> = [
 const SUPPORTING_COLORS: Array<{ role: Role; label: string }> = [
   { role: 'background', label: 'Base surface' },
   { role: 'foreground', label: 'Deep ink' },
+  { role: 'card', label: 'Card surface' },
+  { role: 'cardForeground', label: 'Card text' },
+  { role: 'popover', label: 'Popover surface' },
+  { role: 'popoverForeground', label: 'Popover text' },
+  { role: 'primaryForeground', label: 'Primary text' },
+  { role: 'secondaryForeground', label: 'Secondary text' },
+  { role: 'accentForeground', label: 'Accent text' },
+  { role: 'destructiveForeground', label: 'Feedback text' },
   { role: 'muted', label: 'Muted surface' },
   { role: 'mutedForeground', label: 'Muted text' },
   { role: 'destructive', label: 'Warm feedback' },
@@ -141,6 +149,14 @@ const SUPPORTING_COLORS: Array<{ role: Role; label: string }> = [
   { role: 'chart3', label: 'Chart 3' },
   { role: 'chart4', label: 'Chart 4' },
   { role: 'chart5', label: 'Chart 5' },
+  { role: 'sidebar', label: 'Sidebar surface' },
+  { role: 'sidebarForeground', label: 'Sidebar text' },
+  { role: 'sidebarBorder', label: 'Sidebar border' },
+  { role: 'sidebarPrimary', label: 'Sidebar primary' },
+  { role: 'sidebarPrimaryForeground', label: 'Sidebar primary text' },
+  { role: 'sidebarAccent', label: 'Sidebar accent' },
+  { role: 'sidebarAccentForeground', label: 'Sidebar accent text' },
+  { role: 'sidebarRing', label: 'Sidebar focus ring' },
 ];
 
 function Swatch({ role, label, mode }: { role: Role; label: string; mode: Mode }) {
@@ -182,7 +198,7 @@ export function ColorsPage() {
       <PalettePanel mode="light" />
       <PalettePanel mode="dark" />
       <p className="text-sm leading-6 text-muted-foreground">
-        Core text and action pairs were checked against WCAG AA contrast before the pilot. Accent and green brand details in the mark are decorative, not substitutes for text labels.
+        Core text and action pairs were checked against WCAG AA contrast. Accent and green brand details in the mark are decorative, not substitutes for text labels.
       </p>
     </div>
   );
@@ -209,10 +225,10 @@ export function FontsPage() {
           <h2 className="font-semibold">واجهة عربية · من اليمين إلى اليسار</h2>
           <span className="font-mono text-xs text-muted-foreground" dir="ltr">IBM Plex Sans Arabic · candidate</span>
         </div>
-        <p className="mt-5 text-3xl font-semibold leading-relaxed" style={{ fontFamily: '"IBM Plex Sans Arabic", sans-serif' }}>
+        <p className="mt-5 text-3xl font-semibold leading-relaxed font-arabic" style={{ fontFamily: tokens.fontFamily.arabic.join(', ') }}>
           استمع، ثم تدرّب
         </p>
-        <p className="mt-2 text-sm text-muted-foreground" style={{ fontFamily: '"IBM Plex Sans Arabic", sans-serif' }}>
+        <p className="mt-2 text-sm text-muted-foreground font-arabic" style={{ fontFamily: tokens.fontFamily.arabic.join(', ') }}>
           تعلّم القاعدة، ثم جرّبها داخل الفصل
         </p>
       </section>
@@ -222,7 +238,7 @@ export function FontsPage() {
           <h2 className="font-semibold">Quranic display · RTL</h2>
           <span className="font-mono text-xs text-muted-foreground" dir="ltr">Amiri · candidate</span>
         </div>
-        <p className="mt-5 text-4xl leading-[1.8]" style={{ fontFamily: 'Amiri, Georgia, serif' }}>
+        <p className="mt-5 text-4xl leading-[1.8] font-quran" style={{ fontFamily: tokens.fontFamily.quran.join(', ') }}>
           وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا
         </p>
         <p className="mt-2 text-xs text-muted-foreground" dir="ltr">Al-Muzzammil 73:4 · specimen retained from the approved visual board</p>
