@@ -6,9 +6,9 @@
 - Source exports: ToastProvider, ToastViewport, Toast, ToastTitle, ToastDescription, ToastClose, ToastAction, Toaster
 - Source import path(s): @/components/ui/toast, @/components/ui/toaster
 - Unique importing files: 3 — App.tsx, components/ui/toaster.tsx, hooks/use-toast.ts
-- Internal component dependencies: toast
-- Shared source runtime: utils
-- External package imports: @/hooks/use-toast, @radix-ui/react-toast, class-variance-authority, lucide-react
+- Internal component dependencies: Toast primitives are composed into the Toaster wrapper
+- Shared source runtime: cn utility; QUL use-toast state hook
+- External package imports: @radix-ui/react-toast, class-variance-authority, lucide-react
 - Stories/tests: none found in the source app.
 
 Toast includes the Radix toast primitives and the app's Toaster wrapper.

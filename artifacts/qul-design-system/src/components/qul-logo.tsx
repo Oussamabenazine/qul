@@ -96,12 +96,13 @@ export function QulMark({
       {measurements.dots.map((dot) => (
         <i
           key={`${dot.top}-${dot.right}`}
-          className="absolute rounded-full bg-accent"
+          className="absolute rounded-full"
           style={{
             top: dot.top,
             right: dot.right,
             width: dot.size,
             height: dot.size,
+            backgroundColor: '#D39A4B',
           }}
         />
       ))}

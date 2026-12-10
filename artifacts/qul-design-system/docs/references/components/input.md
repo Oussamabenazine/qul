@@ -1,6 +1,6 @@
 # Input
 
-- Status: pending
+- Status: implemented — pilot review pending
 - Chunk: 01
 - Source files: artifacts/qul/src/components/ui/input.tsx
 - Source exports: Input
@@ -11,6 +11,17 @@
 - External package imports: None detected
 - Stories/tests: none found in the source app.
 
-## Build contract
+## Implemented pilot
 
-This is metadata collected before component porting. Before building this chunk, reopen the source implementation, its complete import graph and styles, representative consumer examples, and any available behavior tests or stories. Preserve the real source API, behavior, accessibility states, and dependencies; restyle with the design-system's generated DTCG variables. Record implementation-specific variants, states, exact source line ranges, fidelity checks, and final status here when this family is built.
+- Source: artifacts/qul/src/components/ui/input.tsx, lines 1–21.
+- Public API preserved: native input attributes, `type`, `className`, and
+  forwarded ref.
+- Token-backed base, placeholder, focus, read-only, and disabled styles are
+  retained. The story demonstrates an invalid field through the existing
+  `className` escape hatch and destructive tokens.
+- Consumer-safe import changes only: the app alias now points to the package's
+  relative `cn` helper.
+- Story: `src/preview/demos/input.tsx` covers text, email, and file inputs plus
+  read-only, disabled, and invalid states.
+- Source tests/stories: none found. Package typecheck passes; visual review is
+  pending.

@@ -2,7 +2,7 @@
 
 ## Source and scope
 
-The component source is the readable QUL workspace app at artifacts/qul/. Its local UI library contains 55 modules; toast.tsx and toaster.tsx form one Toast family. Four reusable QUL-specific families are included: AudioButton, ArticulationGuide, Articulation3D, and Recorder. shell.tsx is excluded as an app-specific router/layout composition; error-boundary.tsx is runtime infrastructure; rating.tsx is an API-coupled practice workflow rather than a reusable design-system component. No component story or test files were found in the source app.
+The component source is the readable QUL workspace app at artifacts/qul/. Its local UI library contains 55 modules; toast.tsx and toaster.tsx form one Toast family. Four reusable QUL-specific families are included: AudioButton, ArticulationGuide, Articulation3D, and Recorder. This yields 58 catalogued families. shell.tsx is excluded as an app-specific router/layout composition; error-boundary.tsx is runtime infrastructure; rating.tsx is an API-coupled practice workflow rather than a reusable design-system component. No component story or test files were found in the source app.
 
 The approved visual basis is the QUL Tajweed Field Guide board: solid green Q badge with centered white Q and two yellow dots, no outline, #F9FBFB base, English-only horizontal QUL wordmark, Space Grotesk / IBM Plex Sans Arabic / Amiri specimens, a restrained action-icon family, lesson-specific teaching diagrams, and Stage 05-informed UI details. The logo/lockup and broad direction are confirmed; specific palette roles, type families, icons, and illustration details will be reviewed with the component pilot.
 
@@ -18,15 +18,14 @@ The approved visual basis is the QUL Tajweed Field Guide board: solid green Q ba
 
 | Family | Reference | Dependencies / blockers | Usage evidence | Chunk | Status |
 |---|---|---|---:|---|---|
-| Button | [components/button.md](./components/button.md) | @radix-ui/react-slot, class-variance-authority | 6 consuming files | 01 | pending |
-| Separator | [components/separator.md](./components/separator.md) | @radix-ui/react-separator | 4 consuming files | 01 | pending |
-| ArticulationGuide | [components/articulation-guide.md](./components/articulation-guide.md) | framer-motion | 3 consuming files | 01 | pending |
-| AudioButton | [components/audio-button.md](./components/audio-button.md) | framer-motion, lucide-react | 3 consuming files | 01 | pending |
-| Toast | [components/toast.md](./components/toast.md) | @radix-ui/react-toast, class-variance-authority, lucide-react | 3 consuming files | 02 | pending |
-| Input | [components/input.md](./components/input.md) | — | 2 consuming files | 01 | pending |
+| Button | [components/button.md](./components/button.md) | @radix-ui/react-slot, class-variance-authority | 6 consuming files | 01 | implemented · review pending |
+| Separator | [components/separator.md](./components/separator.md) | @radix-ui/react-separator | 4 consuming files | 01 | implemented · review pending |
+| ArticulationGuide | [components/articulation-guide.md](./components/articulation-guide.md) | framer-motion | 3 consuming files | 01 | implemented · review pending |
+| AudioButton | [components/audio-button.md](./components/audio-button.md) | framer-motion, lucide-react | 3 consuming files | 01 | implemented · review pending |
+| Toast | [components/toast.md](./components/toast.md) | local:use-toast, @radix-ui/react-toast, class-variance-authority, lucide-react | 3 consuming files | 02 | pending |
+| Input | [components/input.md](./components/input.md) | — | 2 consuming files | 01 | implemented · review pending |
 | Label | [components/label.md](./components/label.md) | @radix-ui/react-label, class-variance-authority | 2 consuming files | 02 | pending |
 | Skeleton | [components/skeleton.md](./components/skeleton.md) | — | 2 consuming files | 02 | pending |
-| Toast | [components/toast.md](./components/toast.md) | local:toast, @/hooks/use-toast | 2 consuming files | 02 | pending |
 | Tooltip | [components/tooltip.md](./components/tooltip.md) | @radix-ui/react-tooltip | 2 consuming files | 02 | pending |
 | Card | [components/card.md](./components/card.md) | — | 1 consuming files | 02 | pending |
 | Alert Dialog | [components/alert-dialog.md](./components/alert-dialog.md) | local:button, @radix-ui/react-alert-dialog | 1 consuming files | 03 | pending |

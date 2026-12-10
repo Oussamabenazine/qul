@@ -1,6 +1,6 @@
 # Button
 
-- Status: pending
+- Status: implemented — pilot review pending
 - Chunk: 01
 - Source files: artifacts/qul/src/components/ui/button.tsx
 - Source exports: ButtonProps, Button, buttonVariants
@@ -11,6 +11,19 @@
 - External package imports: @radix-ui/react-slot, class-variance-authority
 - Stories/tests: none found in the source app.
 
-## Build contract
+## Implemented pilot
 
-This is metadata collected before component porting. Before building this chunk, reopen the source implementation, its complete import graph and styles, representative consumer examples, and any available behavior tests or stories. Preserve the real source API, behavior, accessibility states, and dependencies; restyle with the design-system's generated DTCG variables. Record implementation-specific variants, states, exact source line ranges, fidelity checks, and final status here when this family is built.
+- Source: artifacts/qul/src/components/ui/button.tsx, lines 1–64.
+- Public API preserved: default, destructive, outline, secondary, ghost, and link
+  variants; default, small, large, and icon sizes; `asChild`; forwarded refs.
+- Focus-visible ring, disabled behavior, icon sizing, and the 44px minimum mobile
+  touch target are retained.
+- The source's subtle hover/active elevation utility is included through the
+  package-local interaction stylesheet; token-backed color roles drive the
+  button surfaces.
+- Consumer-safe import changes only: the app alias now points to the package's
+  relative `cn` helper.
+- Story: `src/preview/demos/button.tsx` covers variants, sizes, icon actions,
+  link composition, disabled, and loading states.
+- Source tests/stories: none found. Package typecheck passes; visual review is
+  pending.

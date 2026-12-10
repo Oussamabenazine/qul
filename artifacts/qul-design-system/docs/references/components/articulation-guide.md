@@ -1,6 +1,6 @@
 # ArticulationGuide
 
-- Status: pending
+- Status: implemented — pilot review pending
 - Chunk: 01
 - Source files: artifacts/qul/src/components/articulation.tsx
 - Source exports: Letter, ArticulationGuide
@@ -11,6 +11,19 @@
 - External package imports: framer-motion
 - Stories/tests: none found in the source app.
 
-## Build contract
+## Implemented pilot
 
-This is metadata collected before component porting. Before building this chunk, reopen the source implementation, its complete import graph and styles, representative consumer examples, and any available behavior tests or stories. Preserve the real source API, behavior, accessibility states, and dependencies; restyle with the design-system's generated DTCG variables. Record implementation-specific variants, states, exact source line ranges, fidelity checks, and final status here when this family is built.
+- Source: artifacts/qul/src/components/articulation.tsx, lines 1–331.
+- Public API preserved: `Letter` (`qaf` or `kaf`) and the `compact` option.
+- The source SVG anatomy paths, bilingual labels, contact markers, animated
+  transitions, reduced-motion behavior, and accessible image labels are kept.
+- English and Arabic SVG labels now use the proposed Space Grotesk and IBM Plex
+  Sans Arabic families. Anatomy-specific fills remain local to the lesson
+  illustration and are not general design-system color tokens.
+- App alias changes only: `useLang` resolves to the package-local language
+  provider.
+- Story: `src/preview/demos/articulation-guide.tsx` covers both letter examples
+  and supports the preview language toggle. The story labels this as an optional
+  example, not the curriculum's main structure.
+- Source tests/stories: none found. Package typecheck passes; visual review is
+  pending.

@@ -46,6 +46,10 @@ on it and import its theme and components directly.
   and porting records.
 - `docs/references/component-inventory-source-notes.md` — extracted product
   facts and the approved visual direction used to author this system.
+- `docs/references/logos/` — retained original logo-study source and the
+  provenance note for the source-measured React logo component.
+- `docs/brand-and-curriculum-guidelines.md` — identity, candidate roles,
+  teaching-visual, and chapter-structure guidance.
 
 Every source file in this package is a `.tsx` file, including token, utility,
 and hook modules with no JSX, so every export below is a single `*.tsx` glob. Do

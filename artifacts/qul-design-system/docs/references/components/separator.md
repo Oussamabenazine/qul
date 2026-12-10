@@ -1,6 +1,6 @@
 # Separator
 
-- Status: pending
+- Status: implemented — pilot review pending
 - Chunk: 01
 - Source files: artifacts/qul/src/components/ui/separator.tsx
 - Source exports: Separator
@@ -11,6 +11,14 @@
 - External package imports: @radix-ui/react-separator
 - Stories/tests: none found in the source app.
 
-## Build contract
+## Implemented pilot
 
-This is metadata collected before component porting. Before building this chunk, reopen the source implementation, its complete import graph and styles, representative consumer examples, and any available behavior tests or stories. Preserve the real source API, behavior, accessibility states, and dependencies; restyle with the design-system's generated DTCG variables. Record implementation-specific variants, states, exact source line ranges, fidelity checks, and final status here when this family is built.
+- Source: artifacts/qul/src/components/ui/separator.tsx, lines 1–28.
+- Public API preserved: Radix separator props, forwarded ref, horizontal and
+  vertical orientation, and decorative semantics (decorative by default).
+- The visible divider uses the generated border token.
+- Consumer-safe import changes only: the app alias now points to the package's
+  relative `cn` helper.
+- Story: `src/preview/demos/separator.tsx` covers horizontal and vertical use.
+- Source tests/stories: none found. Package typecheck passes; visual review is
+  pending.

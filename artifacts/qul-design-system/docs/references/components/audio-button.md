@@ -1,6 +1,6 @@
 # AudioButton
 
-- Status: pending
+- Status: implemented — pilot review pending
 - Chunk: 01
 - Source files: artifacts/qul/src/components/audio-button.tsx
 - Source exports: AudioButton
@@ -11,6 +11,19 @@
 - External package imports: framer-motion, lucide-react
 - Stories/tests: none found in the source app.
 
-## Build contract
+## Implemented pilot
 
-This is metadata collected before component porting. Before building this chunk, reopen the source implementation, its complete import graph and styles, representative consumer examples, and any available behavior tests or stories. Preserve the real source API, behavior, accessibility states, and dependencies; restyle with the design-system's generated DTCG variables. Record implementation-specific variants, states, exact source line ranges, fidelity checks, and final status here when this family is built.
+- Source: artifacts/qul/src/components/audio-button.tsx, lines 1–95.
+- Public API preserved: `src`, `label`, `testId`, `primary`/`soft` variants,
+  `playbackRate`, and `className`.
+- Playback, pause-and-restart, rate changes, cleanup, localized accessible
+  labels, and missing-audio feedback are preserved. Motion remains under the
+  source-compatible reduced-motion provider.
+- Token-backed primary/secondary surfaces are retained. App aliases now resolve
+  to the package's language hook and `cn` helper.
+- Story: `src/preview/demos/audio-button.tsx` covers both variants, playback
+  rate, language labels, and the error state.
+- The short included sound is only a UI test tone, not Quran recitation or a
+  pronunciation model.
+- Source tests/stories: none found. Package typecheck passes; visual review is
+  pending.
