@@ -6,10 +6,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCompleteLesson, getGetProgressQueryKey } from "@workspace/api-client-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@workspace/qul-design-system/components/ui/accordion";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/qul-design-system/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/qul-design-system/components/ui/select";
 import { useToast } from "@workspace/qul-design-system/hooks/use-toast";
 import { cn } from "@workspace/qul-design-system/lib/utils";
-import { PageTitle } from "@/components/shell";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import { useSessionId } from "@/hooks/use-session";
 import { useLang, ArabicTerm } from "@/lib/i18n";
@@ -87,35 +86,24 @@ export default function LessonPage() {
 
   return (
     <div>
-      <PageTitle
-        eyebrow={isAr ? `منهج حفص عن عاصم · الباب ${unit.number} من ٠٩` : `Hafs ‘an ‘Asim curriculum · Chapter ${unit.number} of 09`}
-        title={isAr ? unit.titleAr : unit.titleEn}
-        arabic={unit.titleAr}
-      >
-        {isAr ? unit.summaryAr : unit.summaryEn}
-      </PageTitle>
-
-      <Tabs value={unit.id} onValueChange={selectUnit}>
-        <section className="mb-7" aria-label={isAr ? "اختيار باب التجويد" : "Choose a Tajweed chapter"}>
-          <p className="mb-2 text-xs text-muted-foreground">{isAr ? "اختر بابًا من المنهج" : "Choose a chapter from the curriculum"}</p>
-          <TabsList aria-label={isAr ? "أبواب التجويد" : "Tajweed chapters"} className="grid h-auto w-full grid-cols-2 gap-2 sm:grid-cols-3">
+      <section className="mb-5" aria-label={isAr ? "اختيار باب التجويد" : "Choose a Tajweed chapter"}>
+        <h1 className={cn("mb-2 text-xl font-semibold", isAr ? "font-arabic" : "font-display")}>
+          {isAr ? "اختر بابًا" : "Choose a chapter"}
+        </h1>
+        <Select value={unit.id} onValueChange={selectUnit}>
+          <SelectTrigger data-testid="select-lesson-chapter" aria-label={isAr ? "باب التجويد" : "Tajweed chapter"}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
             {HAFS_UNITS.map((candidate) => (
-              <TabsTrigger
-                key={candidate.id}
-                value={candidate.id}
-                data-testid={`tab-unit-${candidate.id}`}
-                className="h-auto min-h-14 justify-start whitespace-normal text-start"
-              >
-                <span className="flex items-center gap-2">
-                  <span className="shrink-0 font-mono text-[10px]">{candidate.number}</span>
-                  <span className="min-w-0 leading-snug">{isAr ? candidate.titleAr : candidate.titleEn.split(" (")[0]}</span>
-                </span>
-              </TabsTrigger>
+              <SelectItem key={candidate.id} value={candidate.id}>
+                {candidate.number} · {isAr ? candidate.titleAr : candidate.titleEn}
+              </SelectItem>
             ))}
-          </TabsList>
-        </section>
+          </SelectContent>
+        </Select>
+      </section>
 
-        <TabsContent value={unit.id} className="mt-0">
           <AnimatePresence mode="wait">
             <motion.div
               key={`${unit.id}-${lang}`}
@@ -200,7 +188,7 @@ export default function LessonPage() {
               <AccordionTrigger data-testid="button-expand-chapter-sources" className="min-h-12 py-3 text-start text-sm font-medium text-muted-foreground hover:no-underline hover:text-foreground">
                 <span className="flex items-center gap-2">
                   <BookMarked aria-hidden="true" className="h-4 w-4 text-primary" />
-                  {isAr ? "مصطلحات الباب ومصادره · بانتظار مراجعة المعلم" : "Chapter terms and sources · teacher review pending"}
+                  {isAr ? "مصادر الباب وملاحظات التدريب · بانتظار المراجعة" : "Chapter references and practice cues · review pending"}
                 </span>
               </AccordionTrigger>
               <AccordionContent className="border-t border-border/70 pb-4 pt-3">
@@ -213,6 +201,10 @@ export default function LessonPage() {
                 <span className="me-1 text-xs text-muted-foreground">{isAr ? "مصطلحات الباب:" : "Chapter terms:"}</span>
                 {unit.keyTerms.map((term) => <ArabicTerm key={term.ar} ar={term.ar} en={term.en} />)}
               </div>
+              <h3 className="mb-2 text-xs font-semibold text-foreground">{isAr ? "ملاحظات للتلاوة" : "Practice cues"}</h3>
+              <ul className="mb-4 space-y-1.5 text-xs leading-relaxed text-muted-foreground">
+                {(isAr ? unit.voiceTipsAr : unit.voiceTipsEn).map((tip) => <li key={tip}>{tip}</li>)}
+              </ul>
               <div className="space-y-2">
                 {unit.citations.map((source, index) => (
                   <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 rounded-lg bg-muted/40 p-3 text-xs hover:bg-muted" data-testid={`link-source-${unit.id}-${index + 1}`}>
@@ -229,22 +221,8 @@ export default function LessonPage() {
             </AccordionItem>
           </Accordion>
 
-          <section className="rounded-2xl border border-border bg-secondary/40 p-4 sm:p-5">
-            <h2 className="font-semibold">{isAr ? "تطبيقات في التلاوة" : "Apply it in recitation"}</h2>
-            <ul className="mt-3 space-y-2 text-sm leading-relaxed">
-              {(isAr ? unit.voiceTipsAr : unit.voiceTipsEn).map((tip) => (
-                <li key={tip} className="flex gap-2">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                  <span>{tip}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
             </motion.div>
           </AnimatePresence>
-        </TabsContent>
-      </Tabs>
-
       <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
         <Button type="button" variant="outline" onClick={() => selectUnit(nextUnit.id)} data-testid="button-next-unit">
           {isAr ? `الباب التالي: ${nextUnit.titleAr}` : `Next chapter: ${nextUnit.titleEn.split(" (")[0]}`}

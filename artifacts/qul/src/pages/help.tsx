@@ -1,16 +1,15 @@
 import { Link } from "wouter";
-import { CircleHelp, Compass, GraduationCap, Sparkles } from "lucide-react";
+import { CircleHelp, Sparkles } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@workspace/qul-design-system/components/ui/accordion";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
-import { Card, CardContent } from "@workspace/qul-design-system/components/ui/card";
+import { cn } from "@workspace/qul-design-system/lib/utils";
 import { useLang } from "@/lib/i18n";
-import { PageTitle } from "@/components/shell";
 
 const FAQ = {
   en: [
     {
       q: "What is QUL for?",
-      a: "QUL is a guided companion for learning and practising theoretical Tajweed rules in the Hafs ‘an ‘Asim curriculum. It does not replace a qualified Quran teacher, who should validate your recitation and level.",
+      a: "QUL is a guided companion for learning and practising theoretical Tajweed rules in the Hafs ‘an ‘Asim curriculum.",
     },
     {
       q: "How is the curriculum organized?",
@@ -36,7 +35,7 @@ const FAQ = {
   ar: [
     {
       q: "ما الغرض من قُلْ؟",
-      a: "قُلْ رفيق موجّه لتعلّم قواعد التجويد النظرية والتدرّب عليها في منهج حفص عن عاصم. لا يغني عن معلم قرآن مؤهل، فهو من يتحقق من التلاوة والمستوى.",
+      a: "قُلْ رفيق موجّه لتعلّم قواعد التجويد النظرية والتدرّب عليها في منهج حفص عن عاصم.",
     },
     {
       q: "كيف نُظّم المنهج؟",
@@ -63,24 +62,14 @@ const FAQ = {
 
 const COPY = {
   en: {
-    eyebrow: "Help and guidance",
     title: "Find your way around QUL",
-    intro: "Use the short tour for the learning path, or open an answer below whenever you need it.",
-    tourTitle: "Replay the guided tour",
-    tourText: "A short introduction to chapters, topic learning, practice, and progress.",
     replay: "Start the tour",
     faq: "Frequently asked questions",
-    notAdvice: "For a personal recitation ruling or level validation, ask a qualified Quran teacher.",
   },
   ar: {
-    eyebrow: "المساعدة والإرشاد",
     title: "تعرّف على أقسام قُلْ",
-    intro: "استخدم الجولة المختصرة للتعرّف على مسار التعلّم، أو افتح الإجابة المناسبة عند الحاجة.",
-    tourTitle: "أعد الجولة الإرشادية",
-    tourText: "مقدمة قصيرة عن الأبواب وتعلّم الموضوعات والتدريب والتقدّم.",
     replay: "ابدأ الجولة",
     faq: "الأسئلة الشائعة",
-    notAdvice: "للحصول على حكم خاص بتلاوتك أو التحقق من مستواك، استعن بمعلم قرآن مؤهل.",
   },
 } as const;
 
@@ -91,28 +80,16 @@ export default function HelpPage() {
   const items = isAr ? FAQ.ar : FAQ.en;
 
   return (
-    <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="space-y-7">
-      <PageTitle eyebrow={copy.eyebrow} title={copy.title}>{copy.intro}</PageTitle>
-
-      <Card>
-        <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
-              <Compass aria-hidden="true" className="h-5 w-5" />
-            </span>
-            <div>
-              <h2 className="font-semibold">{copy.tourTitle}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{copy.tourText}</p>
-            </div>
-          </div>
-          <Button asChild data-testid="button-replay-tour" className="shrink-0">
-            <Link href="/?tour=1">
-              <Sparkles aria-hidden="true" className="me-2 h-4 w-4" />
-              {copy.replay}
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
+    <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className={cn("text-xl font-semibold", isAr ? "font-arabic" : "font-display")}>{copy.title}</h1>
+        <Button asChild data-testid="button-replay-tour">
+          <Link href="/?tour=1">
+            <Sparkles aria-hidden="true" className="me-2 h-4 w-4" />
+            {copy.replay}
+          </Link>
+        </Button>
+      </header>
 
       <section aria-labelledby="faq-heading">
         <div className="mb-3 flex items-center gap-2">
@@ -128,11 +105,6 @@ export default function HelpPage() {
           ))}
         </Accordion>
       </section>
-
-      <p className="flex items-start gap-2 text-sm text-muted-foreground">
-        <GraduationCap aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-        {copy.notAdvice}
-      </p>
     </div>
   );
 }

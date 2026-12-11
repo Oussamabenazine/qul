@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { ArrowRight, BookOpen, CheckCircle2, CircleHelp, Mic, RotateCcw } from "lucide-react";
+import { ArrowRight, CheckCircle2, CircleHelp, Mic, RotateCcw } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@workspace/qul-design-system/components/ui/alert";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/qul-design-system/components/ui/card";
@@ -21,13 +21,12 @@ const TEXT = {
   en: {
     eyebrow: "Check your understanding",
     title: "Choose a quiz",
-    intro: "Choose a topic check, a full chapter set, or a short mixed review across the curriculum.",
+    intro: "Pick a chapter or a mixed review.",
     chapterQuiz: "Chapter quiz",
     chapterCount: (count: number) => `${count} topic${count === 1 ? "" : "s"} · ${count * 3} questions`,
     topicQuiz: "Topic quiz",
-    topicQuizDetail: "Choose a topic from its lesson, then answer three focused questions.",
     mixed: "Mixed review",
-    mixedDetail: "One question from each lesson topic across the nine chapters.",
+    mixedDetail: "One question from each topic.",
     startMixed: "Start mixed review",
     startChapter: "Start chapter quiz",
     question: (index: number, total: number) => `Question ${index} of ${total}`,
@@ -49,13 +48,12 @@ const TEXT = {
   ar: {
     eyebrow: "تحقّق من فهمك",
     title: "اختر اختبارًا",
-    intro: "اختر اختبار موضوع أو مجموعة باب كاملة أو مراجعة قصيرة متنوعة عبر المنهج.",
+    intro: "اختر بابًا أو مراجعة متنوعة.",
     chapterQuiz: "اختبار الباب",
     chapterCount: (count: number) => `${count} موضوع · ${count * 3} سؤالًا`,
     topicQuiz: "اختبار الموضوع",
-    topicQuizDetail: "اختر موضوعًا من الدرس ثم أجب عن ثلاثة أسئلة مركّزة.",
     mixed: "مراجعة متنوعة",
-    mixedDetail: "سؤال واحد من كل موضوع تعليمي في الأبواب التسعة.",
+    mixedDetail: "سؤال واحد من كل موضوع.",
     startMixed: "ابدأ المراجعة المتنوعة",
     startChapter: "ابدأ اختبار الباب",
     question: (index: number, total: number) => `السؤال ${index} من ${total}`,
@@ -116,28 +114,19 @@ export default function QuizPage() {
 
   if (!unit && !mixedQuiz) {
     return (
-      <div className="space-y-6">
-        <PageTitle eyebrow={text.eyebrow} title={text.title}>{text.intro}</PageTitle>
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-display text-xl">{text.mixed}</CardTitle>
-            <p className="text-sm text-muted-foreground">{text.mixedDetail}</p>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Button asChild data-testid="button-start-mixed-quiz">
-              <Link href="/quiz?mode=mixed">{text.startMixed}</Link>
-            </Button>
-            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <BookOpen aria-hidden="true" className="h-4 w-4 text-primary" />
-              <span>{text.topicQuizDetail}</span>
-              <Button asChild variant="link" data-testid="link-quiz-curriculum">
-                <Link href="/lesson">{isAr ? "افتح المنهج" : "Open curriculum"}</Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="space-y-4">
+        <h1 className={cn("text-xl font-semibold", isAr ? "font-arabic" : "font-display")}>{text.title}</h1>
+        <Button asChild variant="secondary" data-testid="button-start-mixed-quiz" className="h-auto min-h-14 w-full justify-between whitespace-normal py-3 text-start">
+          <Link href="/quiz?mode=mixed">
+            <span>
+              <span className="block font-medium">{text.mixed}</span>
+              <span className="mt-1 block text-xs font-normal text-muted-foreground">{text.mixedDetail}</span>
+            </span>
+            <span className="shrink-0 text-sm font-medium">{text.startMixed}</span>
+          </Link>
+        </Button>
         <section id="quiz-scope" data-tour="quiz-scope" aria-label={isAr ? "اختيار الباب" : "Choose a chapter"}>
-          <h2 className="mb-3 font-display text-xl">{isAr ? "اختبار حسب الباب" : "Choose a chapter"}</h2>
+          <h2 className={cn("mb-2 text-sm font-medium", isAr ? "font-arabic" : "font-display")}>{isAr ? "اختبار حسب الباب" : "Choose a chapter"}</h2>
           <Accordion type="single" collapsible className="space-y-2">
           {HAFS_UNITS.map((candidate) => (
             <AccordionItem key={candidate.id} value={candidate.id} data-testid={`card-quiz-chapter-${candidate.id}`} className="rounded-xl border border-border bg-card px-4">

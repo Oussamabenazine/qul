@@ -97,7 +97,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div dir={isAr ? "rtl" : "ltr"} lang={lang} className={cn("min-h-[100dvh] flex flex-col", isAr && "font-sans")}>
       <header className="sticky top-0 z-30 backdrop-blur-md bg-background/85 border-b border-border/60">
-        <div className="mx-auto max-w-3xl px-5 py-2 min-h-16 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="mx-auto max-w-3xl px-5 py-2 min-h-16 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
           <Link
             href="/"
             data-testid="link-logo"
@@ -107,7 +107,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <QulLogo size="small" />
           </Link>
 
-          <div className="order-2 flex items-center gap-1">
+          <div role="group" aria-label={isAr ? "أدوات التطبيق" : "App controls"} className="order-2 inline-flex items-center gap-0.5 rounded-full border border-border bg-muted/40 p-0.5">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -117,7 +117,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   aria-label={isAr ? "التبديل إلى الإنجليزية" : "Switch language to Arabic"}
                   variant="ghost"
                   size="icon"
-                  className="rounded-full"
+                  className="min-h-11 min-w-11 rounded-full"
                 >
                   <Languages aria-hidden="true" />
                 </Button>
@@ -137,7 +137,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   aria-pressed={isDark}
                   variant="ghost"
                   size="icon"
-                  className="rounded-full"
+                  className="min-h-11 min-w-11 rounded-full"
                 >
                   {isDark
                     ? <Sun aria-hidden="true" />
@@ -151,7 +151,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button asChild variant="ghost" size="icon" data-testid="link-settings-header" aria-label={isAr ? "الإعدادات" : "Settings"} className="rounded-full">
+                <Button asChild variant="ghost" size="icon" data-testid="link-settings-header" aria-label={isAr ? "الإعدادات" : "Settings"} className="min-h-11 min-w-11 rounded-full">
                   <Link href="/settings" aria-current={loc.startsWith("/settings") ? "page" : undefined}>
                     <Settings aria-hidden="true" />
                   </Link>
@@ -162,7 +162,7 @@ export function Shell({ children }: { children: ReactNode }) {
             {hasAccountChoice && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button asChild variant="ghost" size="icon" data-testid="link-help-header" aria-label={isAr ? "المساعدة والجولة" : "Help and tour"} className="rounded-full">
+                  <Button asChild variant="ghost" size="icon" data-testid="link-help-header" aria-label={isAr ? "المساعدة والجولة" : "Help and tour"} className="min-h-11 min-w-11 rounded-full">
                     <Link href="/help" aria-current={pathname === "/help" ? "page" : undefined}>
                       <CircleHelp aria-hidden="true" />
                     </Link>

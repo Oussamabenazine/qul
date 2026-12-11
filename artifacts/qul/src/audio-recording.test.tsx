@@ -145,14 +145,14 @@ describe("practice playback", () => {
   });
 
   it("labels missing chapter audio without playing an unrelated clip", () => {
-    router.search = "?unit=makharij";
+    router.search = "?unit=makharij&topic=makharij-topic-1";
 
     renderWithLanguage(<PracticePage />);
 
     expect(screen.getByTestId("status-model-audio-unavailable-makharij-rule-1").textContent)
       .toContain("No teacher-reviewed recording is available");
-    expect(screen.queryByTestId("button-play-model-makharij-rule-1")).toBeNull();
-    expect(screen.queryByTestId("button-play-slow-makharij-rule-1")).toBeNull();
+    expect(screen.queryByTestId("button-play-model-makharij-rule-1-letter")).toBeNull();
+    expect(screen.queryByTestId("button-play-slow-makharij-rule-1-letter")).toBeNull();
     expect(audioInstances).toHaveLength(0);
   });
 
@@ -160,12 +160,12 @@ describe("practice playback", () => {
     const subRule = HAFS_UNITS[0].subRules[0];
     const originalAudio = subRule.reviewedAudio;
     subRule.reviewedAudio = "teacher-reviewed-test.mp3";
-    router.search = "?unit=makharij";
+    router.search = "?unit=makharij&topic=makharij-topic-1";
 
     try {
       renderWithLanguage(<PracticePage />);
-      fireEvent.click(screen.getByTestId("button-play-model-makharij-rule-1"));
-      fireEvent.click(screen.getByTestId("button-play-slow-makharij-rule-1"));
+      fireEvent.click(screen.getByTestId("button-play-model-makharij-rule-1-letter"));
+      fireEvent.click(screen.getByTestId("button-play-slow-makharij-rule-1-letter"));
 
       await waitFor(() => expect(audioInstances).toHaveLength(2));
       expect(audioInstances[0].src).toContain("/audio/teacher-reviewed-test.mp3");
@@ -177,6 +177,23 @@ describe("practice playback", () => {
     } finally {
       subRule.reviewedAudio = originalAudio;
     }
+  });
+
+  it("opens a focused topic workspace with the five curriculum-wide practice modes", async () => {
+    router.search = "?unit=makharij&topic=makharij-topic-1";
+
+    renderWithLanguage(<PracticePage />);
+
+    expect(await screen.findByTestId("tab-practice-mode-letter")).toBeTruthy();
+    expect(screen.getByTestId("tab-practice-mode-slow")).toBeTruthy();
+    expect(screen.getByTestId("tab-practice-mode-alternation")).toBeTruthy();
+    expect(screen.getByTestId("tab-practice-mode-word")).toBeTruthy();
+    expect(screen.getByTestId("tab-practice-mode-quranic")).toBeTruthy();
+
+    fireEvent.mouseDown(screen.getByTestId("tab-practice-mode-quranic"), { button: 0, ctrlKey: false });
+    await waitFor(() => expect(screen.getByTestId("tab-practice-mode-quranic").getAttribute("data-state")).toBe("active"));
+    expect((await screen.findByTestId("placeholder-quran-topic")).textContent).toContain("not connected yet");
+    expect(screen.getByTestId("button-back-to-practice-topics")).toBeTruthy();
   });
 });
 
