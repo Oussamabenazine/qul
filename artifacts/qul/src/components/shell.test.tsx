@@ -65,6 +65,15 @@ describe("QUL shell navigation and guided tour", () => {
     expect(expected.map((key) => screen.getByTestId(`link-tab-${key}`).textContent?.trim().replace(/\s+/g, " "))).toEqual([
       "Home", "Learn", "Quiz", "Practice", "Progress",
     ]);
+    const logo = screen.getByTestId("link-logo");
+    const mainNavigation = screen.getByRole("navigation", { name: "Main navigation" });
+    const appControls = screen.getByRole("group", { name: "App controls" });
+    const header = logo.closest("header");
+    expect(header?.contains(mainNavigation)).toBe(true);
+    expect(logo.compareDocumentPosition(mainNavigation) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(mainNavigation.compareDocumentPosition(appControls) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(mainNavigation.className).toContain("md:flex");
+    expect(mainNavigation.className).toContain("flex-1");
     const headerControls = [
       "button-language-toggle",
       "button-theme-toggle",

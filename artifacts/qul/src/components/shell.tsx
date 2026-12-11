@@ -101,7 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div dir={isAr ? "rtl" : "ltr"} lang={lang} className={cn("min-h-[100dvh] flex flex-col", isAr && "font-sans")}>
       <header className="sticky top-0 z-30 border-b border-border/60 bg-background/95 backdrop-blur-md">
-        <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2">
+        <div className="mx-auto flex min-h-16 max-w-5xl items-center gap-2 px-3 py-2 sm:gap-4 sm:px-5">
           <Link
             href="/"
             data-testid="link-logo"
@@ -111,7 +111,35 @@ export function Shell({ children }: { children: ReactNode }) {
             <QulLogo size="small" />
           </Link>
 
-          <div role="group" aria-label={isAr ? "أدوات التطبيق" : "App controls"} className="order-2 inline-flex items-center gap-0.5 rounded-full border border-border bg-card p-0.5">
+          <nav
+            aria-label={isAr ? "التنقل الرئيسي" : "Main navigation"}
+            className={cn("hidden min-w-0 flex-1 items-center justify-center gap-0.5 md:flex", hidePrimaryNavigation && "md:hidden")}
+          >
+            {NAV.map((n) => {
+              const active = n.href === "/" ? loc === "/" : loc.startsWith(n.href);
+              const label = isAr ? n.ar : n.en;
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  aria-current={active ? "page" : undefined}
+                  data-testid={`link-nav-${n.key}`}
+                  data-tour={n.key === "lesson" ? "nav-learn" : n.key === "quiz" ? "nav-quiz" : n.key === "practice" ? "nav-practice" : undefined}
+                  className={cn(
+                    "relative inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:px-3",
+                    active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {active && (
+                    <motion.span layoutId="navpill" className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", stiffness: 380, damping: 32 }} />
+                  )}
+                  <span className="relative">{label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div role="group" aria-label={isAr ? "أدوات التطبيق" : "App controls"} className="ml-auto inline-flex shrink-0 items-center gap-0.5 rounded-full border border-border bg-card p-0.5">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -180,30 +208,6 @@ export function Shell({ children }: { children: ReactNode }) {
               </Tooltip>
             )}
           </div>
-          <nav aria-label={isAr ? "التنقل الرئيسي" : "Main navigation"} className={cn("order-3 hidden w-full justify-center gap-1 border-t border-border/60 pt-2 md:flex", hidePrimaryNavigation && "md:hidden")}>
-            {NAV.map((n) => {
-              const active = n.href === "/" ? loc === "/" : loc.startsWith(n.href);
-              const label = isAr ? n.ar : n.en;
-              return (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  aria-current={active ? "page" : undefined}
-                  data-testid={`link-nav-${n.key}`}
-                  data-tour={n.key === "lesson" ? "nav-learn" : n.key === "quiz" ? "nav-quiz" : n.key === "practice" ? "nav-practice" : undefined}
-                  className={cn(
-                    "relative px-4 min-h-11 inline-flex items-center text-sm rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                    active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {active && (
-                    <motion.span layoutId="navpill" className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", stiffness: 380, damping: 32 }} />
-                  )}
-                  <span className="relative">{label}</span>
-                </Link>
-              );
-            })}
-          </nav>
         </div>
       </header>
 
