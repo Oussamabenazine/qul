@@ -1,303 +1,347 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, CheckCircle2, HelpCircle, RotateCcw, BookOpen, Mic, ChevronLeft } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, CircleHelp, Mic, RotateCcw } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@workspace/qul-design-system/components/ui/alert";
+import { Button } from "@workspace/qul-design-system/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@workspace/qul-design-system/components/ui/card";
+import { Progress } from "@workspace/qul-design-system/components/ui/progress";
 import { AudioButton } from "@workspace/qul-design-system/components/audio-button";
 import { cn } from "@workspace/qul-design-system/lib/utils";
 import { PageTitle } from "@/components/shell";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
-import { QUIZ_QUESTIONS } from "@/data/quiz-questions";
+import type { QuizQuestion } from "@/data/quiz-questions";
+import { TOPIC_QUIZ_QUESTIONS } from "@/data/topic-quiz-questions";
+import { useSessionId } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { audioUrl } from "@/lib/session";
+import { recordLearningQuizAttempt } from "@/lib/learning-progress";
+
+const TEXT = {
+  en: {
+    eyebrow: "Check your understanding",
+    title: "Choose a quiz",
+    intro: "Choose a topic check, a full chapter set, or a short mixed review across the curriculum.",
+    chapterQuiz: "Chapter quiz",
+    chapterCount: (count: number) => `${count} topic${count === 1 ? "" : "s"} · ${count * 3} questions`,
+    topicQuiz: "Topic quiz",
+    topicQuizDetail: "Choose a topic from its lesson, then answer three focused questions.",
+    mixed: "Mixed review",
+    mixedDetail: "One question from each lesson topic across the nine chapters.",
+    startMixed: "Start mixed review",
+    startChapter: "Start chapter quiz",
+    question: (index: number, total: number) => `Question ${index} of ${total}`,
+    pending: "This question set is a learning aid. The curriculum and quiz content still need qualified Tajweed teacher review.",
+    explanation: "Why",
+    correct: "Correct",
+    missed: "Keep exploring",
+    result: (score: number, total: number) => `You answered ${score} of ${total} correctly in this set.`,
+    resultNote: "This result describes only this attempt; it is not a measure of recitation or overall mastery.",
+    next: "Next question",
+    seeResult: "See result",
+    retake: "Try this set again",
+    chooseAnother: "Choose another quiz",
+    reviewLesson: "Review this topic",
+    practice: "Practise this topic",
+    chapterReview: "Review this chapter",
+    sourcePending: "Source reference · teacher review pending",
+  },
+  ar: {
+    eyebrow: "تحقّق من فهمك",
+    title: "اختر اختبارًا",
+    intro: "اختر اختبار موضوع أو مجموعة باب كاملة أو مراجعة قصيرة متنوعة عبر المنهج.",
+    chapterQuiz: "اختبار الباب",
+    chapterCount: (count: number) => `${count} موضوع · ${count * 3} سؤالًا`,
+    topicQuiz: "اختبار الموضوع",
+    topicQuizDetail: "اختر موضوعًا من الدرس ثم أجب عن ثلاثة أسئلة مركّزة.",
+    mixed: "مراجعة متنوعة",
+    mixedDetail: "سؤال واحد من كل موضوع تعليمي في الأبواب التسعة.",
+    startMixed: "ابدأ المراجعة المتنوعة",
+    startChapter: "ابدأ اختبار الباب",
+    question: (index: number, total: number) => `السؤال ${index} من ${total}`,
+    pending: "هذه الأسئلة وسيلة للتعلّم. ما زال محتوى المنهج والاختبارات بحاجة إلى مراجعة مختص مؤهل في التجويد.",
+    explanation: "التوضيح",
+    correct: "إجابة صحيحة",
+    missed: "واصل الاستكشاف",
+    result: (score: number, total: number) => `أجبت عن ${score} من ${total} إجابة صحيحة في هذه المجموعة.`,
+    resultNote: "تصف النتيجة هذه المحاولة فقط، وليست مقياسًا للتلاوة أو الإتقان العام.",
+    next: "السؤال التالي",
+    seeResult: "عرض النتيجة",
+    retake: "أعد هذه المجموعة",
+    chooseAnother: "اختر اختبارًا آخر",
+    reviewLesson: "راجع هذا الموضوع",
+    practice: "تدرّب على هذا الموضوع",
+    chapterReview: "راجع هذا الباب",
+    sourcePending: "مرجع المصدر · بانتظار مراجعة المعلم",
+  },
+} as const;
 
 export default function QuizPage() {
   const { lang } = useLang();
   const isAr = lang === "ar";
+  const text = isAr ? TEXT.ar : TEXT.en;
   const search = useSearch();
   const [, nav] = useLocation();
-  const unitParam = new URLSearchParams(search).get("unit");
-  const unit = HAFS_UNITS.find((candidate) => candidate.id === unitParam);
-  const questions = unit ? QUIZ_QUESTIONS.filter((question) => question.unitId === unit.id) : [];
-  const [idx, setIdx] = useState(0);
+  const sessionId = useSessionId();
+  const params = new URLSearchParams(search);
+  const unitId = params.get("unit");
+  const topicId = params.get("topic");
+  const modeParam = params.get("mode");
+  const unit = HAFS_UNITS.find((candidate) => candidate.id === unitId);
+  const topicQuiz = Boolean(unit && topicId);
+  const mixedQuiz = modeParam === "mixed";
+
+  const questions = useMemo<QuizQuestion[]>(() => {
+    if (topicQuiz) {
+      return TOPIC_QUIZ_QUESTIONS.filter((question) => question.unitId === unitId && question.topicId === topicId);
+    }
+    if (mixedQuiz) {
+      return TOPIC_QUIZ_QUESTIONS.filter((question) => question.id.endsWith("-formula"));
+    }
+    if (unit) return TOPIC_QUIZ_QUESTIONS.filter((question) => question.unitId === unit.id);
+    return [];
+  }, [mixedQuiz, topicId, topicQuiz, unit?.id, unitId]);
+
+  const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
 
   useEffect(() => {
-    setIdx(0);
+    setIndex(0);
     setSelected(null);
     setScore(0);
     setFinished(false);
-  }, [unit?.id]);
+  }, [modeParam, topicId, unitId]);
 
-  if (!unit) {
+  if (!unit && !mixedQuiz) {
     return (
-      <div>
-        <PageTitle
-          eyebrow={isAr ? "منهج حفص عن عاصم · تسع وحدات" : "Hafs ‘an ‘Asim Curriculum · 9 chapters"}
-          title={isAr ? "اختر وحدة للاختبار" : "Choose a quiz chapter"}
-          arabic="اختر وحدة"
-        >
-          {isAr
-            ? "اختر وحدة من المنهج، ثم أجب عن أسئلة موضوعاتها مع شرح فوري ومصادر الدرس."
-            : "Choose a chapter to answer questions about its lesson topics, with immediate explanations and lesson sources."}
-        </PageTitle>
-        <section
-          aria-label={isAr ? "اختيار وحدة الاختبار" : "Choose a quiz chapter"}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
-        >
-          {HAFS_UNITS.map((candidate) => {
-            const questionCount = QUIZ_QUESTIONS.filter((question) => question.unitId === candidate.id).length;
-            return (
-              <button
-                key={candidate.id}
-                type="button"
-                onClick={() => nav(`/quiz?unit=${candidate.id}`)}
-                data-testid={`button-quiz-unit-${candidate.id}`}
-                className="min-h-36 rounded-2xl border border-border bg-card p-4 text-start transition hover:border-primary/50 hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span className="block text-xs font-mono text-primary">{isAr ? `الوحدة ${candidate.number}` : `Chapter ${candidate.number}`}</span>
-                <span className="mt-1 block font-semibold leading-snug">{isAr ? candidate.titleAr : candidate.titleEn}</span>
-                <span className="mt-2 block text-xs leading-relaxed text-muted-foreground">{isAr ? candidate.shortAr : candidate.shortEn}</span>
-                <span className="mt-3 block text-xs font-medium text-primary">
-                  {isAr ? `${questionCount} أسئلة` : `${questionCount} questions`}
-                </span>
-              </button>
-            );
-          })}
+      <div className="space-y-6">
+        <PageTitle eyebrow={text.eyebrow} title={text.title}>{text.intro}</PageTitle>
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-display text-xl">{text.mixed}</CardTitle>
+            <p className="text-sm text-muted-foreground">{text.mixedDetail}</p>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Button asChild data-testid="button-start-mixed-quiz">
+              <Link href="/quiz?mode=mixed">{text.startMixed}</Link>
+            </Button>
+            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <BookOpen aria-hidden="true" className="h-4 w-4 text-primary" />
+              <span>{text.topicQuizDetail}</span>
+              <Button asChild variant="link" data-testid="link-quiz-curriculum">
+                <Link href="/lesson">{isAr ? "افتح المنهج" : "Open curriculum"}</Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+        <section aria-label={isAr ? "اختيار الباب" : "Choose a chapter"} className="grid gap-3 sm:grid-cols-2">
+          {HAFS_UNITS.map((candidate) => (
+            <Card key={candidate.id} data-testid={`card-quiz-chapter-${candidate.id}`}>
+              <CardHeader className="pb-3">
+                <p className="text-xs font-semibold text-primary">{isAr ? `الباب ${candidate.number}` : `Chapter ${candidate.number}`}</p>
+                <CardTitle className="text-base">{isAr ? candidate.titleAr : candidate.titleEn}</CardTitle>
+                <p className="text-xs text-muted-foreground">{text.chapterCount(candidate.subRules.length)}</p>
+              </CardHeader>
+              <CardContent className="flex flex-wrap gap-2">
+                <Button asChild size="sm" data-testid={`button-start-chapter-quiz-${candidate.id}`}>
+                  <Link href={`/quiz?mode=chapter&unit=${candidate.id}`}>{text.startChapter}</Link>
+                </Button>
+                <Button asChild variant="outline" size="sm" data-testid={`link-chapter-topic-quizzes-${candidate.id}`}>
+                  <Link href={`/lesson?unit=${candidate.id}`}>{isAr ? "اختبارات الموضوعات" : "Topic quizzes"}</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
         </section>
       </div>
     );
   }
 
-  const q = questions[idx];
-  const answered = selected !== null;
-  const isCorrect = selected === q.correctId;
-  const source = unit.citations[0];
+  if (questions.length === 0) {
+    return (
+      <div className="space-y-5">
+        <PageTitle eyebrow={text.eyebrow} title={text.title}>{text.intro}</PageTitle>
+        <Alert>
+          <CircleHelp aria-hidden="true" className="h-4 w-4" />
+          <AlertTitle>{isAr ? "لا توجد أسئلة لهذا الموضوع بعد" : "No questions for this topic yet"}</AlertTitle>
+          <AlertDescription>
+            {isAr ? "اختر موضوعًا آخر من المنهج." : "Choose another topic from the curriculum."}
+          </AlertDescription>
+        </Alert>
+        <Button asChild variant="outline"><Link href="/lesson">{isAr ? "العودة إلى المنهج" : "Back to curriculum"}</Link></Button>
+      </div>
+    );
+  }
 
-  const choose = (optId: string) => {
+  const question = questions[index];
+  const answered = selected !== null;
+  const isCorrect = selected === question.correctId;
+  const attemptMode = topicQuiz ? "topic" : mixedQuiz ? "mixed" : "chapter";
+  const quizUnitIds = mixedQuiz ? HAFS_UNITS.map((candidate) => candidate.id) : unit ? [unit.id] : [];
+  const selectedTopicId = topicQuiz ? topicId ?? undefined : question.topicId;
+
+  const choose = (optionId: string) => {
     if (answered) return;
-    setSelected(optId);
-    if (optId === q.correctId) setScore((current) => current + 1);
+    setSelected(optionId);
+    if (optionId === question.correctId) setScore((current) => current + 1);
   };
 
   const next = () => {
-    if (idx < questions.length - 1) {
-      setIdx((current) => current + 1);
+    if (index < questions.length - 1) {
+      setIndex((current) => current + 1);
       setSelected(null);
-    } else {
-      setFinished(true);
+      return;
     }
+    const finalScore = score;
+    recordLearningQuizAttempt(sessionId, {
+      mode: attemptMode,
+      unitIds: quizUnitIds,
+      topicId: attemptMode === "topic" ? selectedTopicId : undefined,
+      score: finalScore,
+      total: questions.length,
+    });
+    setFinished(true);
   };
 
   const restart = () => {
-    setIdx(0);
+    setIndex(0);
     setSelected(null);
     setScore(0);
     setFinished(false);
   };
 
+  const relatedUnit = unit ?? HAFS_UNITS.find((candidate) => candidate.id === question.unitId);
+  const relatedTopicIndex = relatedUnit?.subRules.findIndex((_, topicIndex) => `${relatedUnit.id}-topic-${topicIndex + 1}` === question.topicId) ?? -1;
+  const relatedTopic = relatedUnit && relatedTopicIndex >= 0 ? relatedUnit.subRules[relatedTopicIndex] : undefined;
+  const contextPath = relatedUnit && question.topicId
+    ? `?unit=${relatedUnit.id}&topic=${question.topicId}`
+    : relatedUnit ? `?unit=${relatedUnit.id}` : "";
+  const sourceHref = relatedUnit && question.topicId
+    ? `/lesson?unit=${relatedUnit.id}&topic=${question.topicId}#sources-${question.topicId}`
+    : relatedUnit ? `/lesson?unit=${relatedUnit.id}` : "/lesson";
+  const quizTitle = topicQuiz && relatedTopic
+    ? isAr ? relatedTopic.titleAr : relatedTopic.titleEn
+    : mixedQuiz
+      ? text.mixed
+      : relatedUnit
+        ? isAr ? relatedUnit.titleAr : relatedUnit.titleEn
+        : text.title;
+
   return (
-    <div>
+    <div className="space-y-5">
       <PageTitle
-        eyebrow={isAr ? `اختبار الوحدة ${unit.number} · حفص عن عاصم` : `Chapter ${unit.number} · Hafs ‘an ‘Asim`}
-        title={isAr ? unit.titleAr : unit.titleEn}
-        arabic={unit.titleAr}
+        eyebrow={topicQuiz ? (isAr ? "اختبار موضوع · ٣ أسئلة" : "Topic quiz · 3 questions") : mixedQuiz ? text.mixed : (isAr ? `اختبار الباب ${relatedUnit?.number}` : `Chapter ${relatedUnit?.number} quiz`)}
+        title={quizTitle}
+        arabic={topicQuiz && relatedTopic ? relatedTopic.titleAr : relatedUnit?.titleAr}
       >
-        {isAr ? unit.summaryAr : unit.summaryEn}
+        {relatedUnit ? (isAr ? relatedUnit.summaryAr : relatedUnit.summaryEn) : text.intro}
       </PageTitle>
 
+      <Alert className="bg-muted/50">
+        <CircleHelp aria-hidden="true" className="h-4 w-4" />
+        <AlertDescription>{text.pending}</AlertDescription>
+      </Alert>
+
       {finished ? (
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-[2rem] bg-card border border-border p-7 md:p-9 text-center space-y-5"
-          data-testid="quiz-summary"
-        >
-          <span className="inline-grid place-items-center h-14 w-14 rounded-full bg-primary/10 text-primary mx-auto">
-            <CheckCircle2 className="h-7 w-7" />
-          </span>
-          <div>
-            <p className="text-xs uppercase tracking-[0.18em] text-primary font-semibold">
-              {isAr ? "تقدّم جميل — ما شاء الله" : "Nice progress"}
-            </p>
-            <h2 className="font-display text-3xl mt-1">
-              {isAr ? `أجبت بدقة على ${score} من ${questions.length} أسئلة` : `You recognized ${score} of ${questions.length} rules`}
-            </h2>
-            <p className="text-sm text-muted-foreground mt-2 max-w-md mx-auto leading-relaxed">
-              {isAr
-                ? `كل مراجعة هادئة ترسّخ موضوعات ${unit.titleAr} في ذهنك وتجعلك تقرأ القرآن بثقة أكبر.`
-                : `Every calm review helps the ${unit.titleEn} topics feel more natural in your recitation.`}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={restart}
-              data-testid="button-retake-quiz"
-              className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 min-h-12 text-sm font-semibold"
-            >
-              <RotateCcw className="h-4 w-4" />
-              {isAr ? "أعد الاختبار" : "Retake quiz"}
-            </button>
-            <button
-              type="button"
-              onClick={() => nav("/quiz")}
-              data-testid="button-choose-another-quiz"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-5 min-h-12 text-sm font-medium"
-            >
-              <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
-              {isAr ? "اختر وحدة أخرى" : "Choose another chapter"}
-            </button>
-            <Link
-              href={`/lesson?unit=${unit.id}`}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-5 min-h-12 text-sm font-medium"
-            >
-              <BookOpen className="h-4 w-4" />
-              {isAr ? "مراجعة الدرس" : "Review lesson"}
-            </Link>
-            <Link
-              href="/practice"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-5 min-h-12 text-sm font-medium"
-            >
-              <Mic className="h-4 w-4" />
-              {isAr ? "التدريب الصوتي" : "Voice practice"}
-            </Link>
-          </div>
-        </motion.section>
+        <Card data-testid="quiz-summary">
+          <CardHeader className="items-center text-center">
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-secondary text-primary">
+              <CheckCircle2 aria-hidden="true" className="h-7 w-7" />
+            </span>
+            <CardTitle className="font-display text-2xl">{text.result(score, questions.length)}</CardTitle>
+            <p className="max-w-lg text-sm leading-relaxed text-muted-foreground">{text.resultNote}</p>
+          </CardHeader>
+          <CardContent className="flex flex-wrap justify-center gap-2">
+            <Button type="button" variant="outline" onClick={restart} data-testid="button-retake-quiz">
+              <RotateCcw aria-hidden="true" className="me-2 h-4 w-4" />
+              {text.retake}
+            </Button>
+            <Button asChild variant="outline" data-testid="button-choose-another-quiz">
+              <Link href="/quiz">{text.chooseAnother}</Link>
+            </Button>
+            {relatedUnit && question.topicId && (
+              <>
+                <Button asChild variant="outline" data-testid="link-quiz-review-topic">
+                  <Link href={`/lesson${contextPath}`}>{text.reviewLesson}</Link>
+                </Button>
+                <Button asChild data-testid="link-quiz-practise-topic">
+                  <Link href={`/practice${contextPath}`}>
+                    <Mic aria-hidden="true" className="me-2 h-4 w-4" />
+                    {text.practice}
+                  </Link>
+                </Button>
+              </>
+            )}
+            {relatedUnit && !question.topicId && (
+              <Button asChild data-testid="link-quiz-review-chapter">
+                <Link href={`/lesson?unit=${relatedUnit.id}`}>{text.chapterReview}</Link>
+              </Button>
+            )}
+          </CardContent>
+        </Card>
       ) : (
-        <div className="space-y-5">
-          <button
-            type="button"
-            onClick={() => nav("/quiz")}
-            data-testid="button-change-quiz-chapter"
-            className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4"
-          >
-            <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
-            {isAr ? "تغيير الوحدة" : "Choose another chapter"}
-          </button>
-          <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-            <span>{isAr ? `السؤال ${idx + 1} من ${questions.length}` : `Question ${idx + 1} of ${questions.length}`}</span>
-            <span className="font-medium text-primary">{isAr ? q.topicAr : q.topicEn}</span>
-          </div>
-          <div
-            role="progressbar"
-            aria-valuenow={idx + 1}
-            aria-valuemin={1}
-            aria-valuemax={questions.length}
-            aria-label={isAr ? "تقدّم الاختبار" : "Quiz progress"}
-            className="flex gap-1.5"
-          >
-            {questions.map((item, questionIndex) => (
-              <span
-                key={item.id}
-                className={cn(
-                  "h-1.5 flex-1 rounded-full transition-colors",
-                  questionIndex < idx ? "bg-primary" : questionIndex === idx ? "bg-accent" : "bg-muted",
-                )}
-              />
-            ))}
-          </div>
-
-          <AnimatePresence mode="wait">
-            <motion.section
-              key={q.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25 }}
-              className="rounded-[2rem] bg-card border border-border p-6 md:p-7 space-y-5"
-            >
-              <h2 className="font-display text-xl md:text-2xl leading-snug">
-                {isAr ? q.promptAr : q.promptEn}
-              </h2>
-
-              {q.arabicSample && (
-                <div className="rounded-2xl bg-secondary/55 border border-border/60 py-5 px-4 text-center">
-                  <p dir="rtl" lang="ar" className="font-quran text-4xl md:text-5xl text-primary leading-relaxed">
-                    {q.arabicSample}
-                  </p>
-                </div>
-              )}
-
-              {q.audioFile && (
-                <AudioButton
-                  src={audioUrl(q.audioFile)}
-                  label={isAr ? "استمع للتلاوة النموذجية" : "Play model recitation"}
-                  testId="button-quiz-audio"
-                  className="w-full"
-                />
-              )}
-
-              <div className="space-y-2.5">
-                {q.options.map((option) => {
-                  const chosen = selected === option.id;
-                  const rightOption = option.id === q.correctId;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      disabled={answered}
-                      onClick={() => choose(option.id)}
-                      data-testid={`quiz-opt-${option.id}`}
-                      className={cn(
-                        "w-full rounded-2xl border p-4 text-start text-sm font-medium transition flex items-center justify-between gap-3",
-                        !answered && "bg-background border-border hover:border-primary/50 active:scale-[0.99]",
-                        answered && rightOption && "bg-primary/10 border-primary text-foreground",
-                        answered && chosen && !rightOption && "bg-accent/15 border-accent text-foreground",
-                        answered && !chosen && !rightOption && "opacity-55 bg-background border-border",
-                      )}
-                    >
-                      <span>{isAr ? option.ar : option.en}</span>
-                      {answered && rightOption && <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />}
-                    </button>
-                  );
-                })}
+        <Card data-testid={`quiz-question-${question.id}`}>
+          <CardHeader className="space-y-3">
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span>{text.question(index + 1, questions.length)}</span>
+              <span className="text-end text-xs font-medium text-primary">{isAr ? question.topicAr : question.topicEn}</span>
+            </div>
+            <Progress value={((index + 1) / questions.length) * 100} aria-label={text.question(index + 1, questions.length)} />
+            <CardTitle className="font-display text-xl leading-snug">{isAr ? question.promptAr : question.promptEn}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {question.arabicSample && (
+              <div dir="rtl" lang="ar" className="rounded-xl bg-secondary/50 px-4 py-5 text-center font-quran text-2xl leading-relaxed text-primary">
+                {question.arabicSample}
               </div>
-
-              {answered && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="rounded-2xl bg-secondary/70 border border-border p-4 space-y-2"
-                  data-testid="quiz-explanation"
-                >
-                  <p className="text-sm font-semibold text-primary flex items-center gap-1.5">
-                    {isCorrect ? <CheckCircle2 className="h-4 w-4" /> : <HelpCircle className="h-4 w-4 text-primary" />}
-                    {isCorrect
-                      ? isAr ? "تقدّم جميل — أصبت الحكم بدقة." : "Nice progress — you spotted the rule cleanly."
-                      : isAr ? "محاولة طيبة — إليك توضيح القاعدة بهدوء:" : "Good try — here’s how this rule works:"}
-                  </p>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {isAr ? q.explanationAr : q.explanationEn}
-                  </p>
-                  <div className="flex items-center justify-between gap-2 pt-1 text-xs text-muted-foreground flex-wrap">
-                    <span>{isAr ? `المصدر: ${source.bookAr} — ${source.authorAr}` : `Source: ${source.bookEn} — ${source.authorEn}`}</span>
-                    <Link href={`/lesson?unit=${unit.id}`} className="text-primary font-medium hover:underline underline-offset-4">
-                      {isAr ? "راجع الدرس" : "Review this chapter"}
-                    </Link>
-                  </div>
-                </motion.div>
-              )}
-
-              {answered && (
-                <div className="flex justify-end pt-1">
-                  <button
+            )}
+            {question.audioFile && (
+              <AudioButton src={audioUrl(question.audioFile)} label={isAr ? "استمع إلى التلاوة" : "Play recitation"} testId="button-quiz-audio" className="w-full" />
+            )}
+            <div className="grid gap-2">
+              {question.options.map((option) => {
+                const chosen = selected === option.id;
+                const right = option.id === question.correctId;
+                return (
+                  <Button
+                    key={option.id}
                     type="button"
-                    onClick={next}
-                    data-testid="button-quiz-next"
-                    className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 min-h-12 text-sm font-semibold"
+                    variant={answered && (chosen || right) ? "secondary" : "outline"}
+                    disabled={answered}
+                    onClick={() => choose(option.id)}
+                    data-testid={`quiz-option-${question.id}-${option.id}`}
+                    className={cn("h-auto min-h-12 justify-between whitespace-normal py-3 text-start", answered && !chosen && !right && "opacity-60")}
                   >
-                    {idx < questions.length - 1
-                      ? isAr ? "السؤال التالي" : "Next question"
-                      : isAr ? "عرض النتيجة" : "See summary"}
-                    <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-                  </button>
-                </div>
-              )}
-            </motion.section>
-          </AnimatePresence>
-        </div>
+                    <span>{isAr ? option.ar : option.en}</span>
+                    {answered && right && <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />}
+                  </Button>
+                );
+              })}
+            </div>
+            {answered && (
+              <Alert data-testid="quiz-explanation" className="bg-muted/50">
+                <AlertTitle>{isCorrect ? text.correct : text.missed}</AlertTitle>
+                <AlertDescription className="space-y-2">
+                  <p><strong>{text.explanation}: </strong>{isAr ? question.explanationAr : question.explanationEn}</p>
+                  {relatedUnit && (
+                    <Link href={sourceHref} className="inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+                      {text.sourcePending}
+                    </Link>
+                  )}
+                </AlertDescription>
+              </Alert>
+            )}
+            {answered && (
+              <div className="flex justify-end">
+                <Button type="button" onClick={next} data-testid="button-quiz-next">
+                  {index < questions.length - 1 ? text.next : text.seeResult}
+                  <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" />
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       )}
     </div>
   );

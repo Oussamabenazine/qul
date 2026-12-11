@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
+import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@workspace/qul-design-system/hooks/use-lang";
 import { Recorder } from "@workspace/qul-design-system/components/recorder";
@@ -15,6 +15,7 @@ const router = vi.hoisted(() => ({
 vi.mock("wouter", () => ({
   useSearch: () => router.search,
   useLocation: () => ["/practice", router.navigate],
+  Link: (props: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => <a {...props} />,
 }));
 
 vi.mock("@workspace/api-client-react", () => ({

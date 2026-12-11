@@ -12,6 +12,9 @@ import PracticePage from '@/pages/practice';
 import QuizPage from '@/pages/quiz';
 import ProgressPage from '@/pages/progress';
 import OnboardingPage from '@/pages/onboarding';
+import AssessmentPage from '@/pages/assessment';
+import IdentityPage from '@/pages/identity';
+import HelpPage from '@/pages/help';
 import SettingsPage from '@/pages/settings';
 import { Shell } from '@/components/shell';
 import { ThemeProvider } from '@/lib/theme';
@@ -28,9 +31,11 @@ const queryClient = new QueryClient();
 
 function Router() {
   const [location] = useLocation();
+  const pathname = location.split("?")[0];
+  const onboardingFlow = ["/onboarding", "/assessment", "/identity"].includes(pathname);
   if (
     !hasCompletedOnboarding() &&
-    location !== "/onboarding" &&
+    !onboardingFlow &&
     !location.startsWith("/settings")
   ) {
     return <Redirect to="/onboarding" />;
@@ -41,6 +46,9 @@ function Router() {
       <Switch>
         <Route path="/" component={HomePage} />
         <Route path="/onboarding" component={OnboardingPage} />
+        <Route path="/assessment" component={AssessmentPage} />
+        <Route path="/identity" component={IdentityPage} />
+        <Route path="/help" component={HelpPage} />
         <Route path="/settings" component={SettingsPage} />
         <Route path="/lesson" component={LessonPage} />
         <Route path="/practice" component={PracticePage} />

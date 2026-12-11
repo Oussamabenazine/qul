@@ -1,13 +1,20 @@
+export interface QuizOption {
+  id: string;
+  en: string;
+  ar: string;
+}
+
 export interface QuizQuestion {
   id: string;
   unitId: string;
+  topicId?: string;
   topicEn: string;
   topicAr: string;
   promptEn: string;
   promptAr: string;
   arabicSample: string;
   audioFile?: string;
-  options: { id: string; en: string; ar: string }[];
+  options: QuizOption[];
   correctId: string;
   explanationEn: string;
   explanationAr: string;

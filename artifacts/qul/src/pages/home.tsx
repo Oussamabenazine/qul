@@ -1,231 +1,268 @@
-import { Link } from "wouter";
-import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Mic, LineChart, BookMarked } from "lucide-react";
-import { useGetProgress, getGetProgressQueryKey } from "@workspace/api-client-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "wouter";
+import { ArrowRight, BookOpen, Check, CircleHelp, Compass, History, Mic, Sparkles } from "lucide-react";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
-import { HAFS_UNITS } from "@/data/hafs-curriculum";
+import { Card, CardContent, CardHeader, CardTitle } from "@workspace/qul-design-system/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@workspace/qul-design-system/components/ui/dialog";
+import { Progress } from "@workspace/qul-design-system/components/ui/progress";
+import { useOnboarding } from "@/hooks/use-onboarding";
 import { useSessionId } from "@/hooks/use-session";
-import { useLang, ArabicTerm } from "@/lib/i18n";
-import { cn } from "@workspace/qul-design-system/lib/utils";
+import { HAFS_UNITS } from "@/data/hafs-curriculum";
+import { getTopicId, getTodayTopicChecks, readLearningProgress } from "@/lib/learning-progress";
+import { useLang } from "@/lib/i18n";
+import { PageTitle } from "@/components/shell";
+
+const TOUR = {
+  en: [
+    {
+      title: "Start with one chapter",
+      body: "Browse the nine-chapter curriculum and choose the rule you want to understand. Your progress begins with topics, not a long checklist.",
+    },
+    {
+      title: "Learn, then practise",
+      body: "Each topic has a short explanation, examples, source references, and a path into chapter-linked Guided Practice.",
+    },
+    {
+      title: "Check and return",
+      body: "Use the topic quiz to check theory, and Progress to see what you have explored. A teacher validates recitation and level.",
+    },
+  ],
+  ar: [
+    {
+      title: "ابدأ بباب واحد",
+      body: "تصفّح أبواب المنهج التسعة واختر القاعدة التي تريد فهمها. يبدأ تقدّمك بالموضوعات، لا بقائمة طويلة من المهام.",
+    },
+    {
+      title: "تعلّم ثم تدرّب",
+      body: "يضم كل موضوع شرحًا مختصرًا وأمثلة ومراجع، ومسارًا إلى التدريب الموجّه المرتبط بالباب.",
+    },
+    {
+      title: "اختبر فهمك ثم عُد",
+      body: "استخدم اختبار الموضوع للتحقق من الفهم النظري، وصفحة التقدّم لمعرفة ما استكشفته. ويظل التحقق من التلاوة والمستوى عند المعلم.",
+    },
+  ],
+} as const;
+
+const TEXT = {
+  en: {
+    eyebrow: "Your learning space",
+    title: "One clear next step",
+    intro: "Continue where you left off, or choose a chapter to begin. QUL keeps the learning path focused on Tajweed.",
+    resume: "Continue learning",
+    begin: "Start with the curriculum",
+    browse: "Browse all nine chapters",
+    practice: "Open Guided Practice",
+    progress: "View progress",
+    daily: "Today’s topic-check goal",
+    goal: (done: number, target: number) => `${done} of ${target} topic ${target === 1 ? "check" : "checks"}`,
+    goalDone: "Your target is reached. Continue at your own pace.",
+    goalPending: "A topic check is one focused step; you can change the target in Settings.",
+    suggested: "Suggested starting chapter",
+    quickHelp: "Need help finding your way?",
+    openHelp: "Help and tour",
+    tourTitle: "Your first tour",
+    tourStep: (step: number, total: number) => `Part ${step} of ${total}`,
+    next: "Next",
+    back: "Back",
+    skipTour: "Skip tour",
+    finishTour: "Start learning",
+    notTeacher: "QUL helps you learn and practise theory; it does not replace a qualified Quran teacher.",
+  },
+  ar: {
+    eyebrow: "مساحة تعلّمك",
+    title: "خطوة تالية واضحة",
+    intro: "تابع من حيث توقفت، أو اختر بابًا لتبدأ. يركّز قُلْ مسار التعلّم على التجويد.",
+    resume: "تابع التعلّم",
+    begin: "ابدأ بالمنهج",
+    browse: "تصفّح الأبواب التسعة",
+    practice: "افتح التدريب الموجّه",
+    progress: "عرض التقدّم",
+    daily: "هدف اختبار الموضوع اليوم",
+    goal: (done: number, target: number) => `${done} من ${target} اختبار موضوع`,
+    goalDone: "حققت هدفك. تابع بالوتيرة المناسبة لك.",
+    goalPending: "اختبار الموضوع خطوة مركّزة، ويمكنك تغيير الهدف من الإعدادات.",
+    suggested: "باب مقترح للبداية",
+    quickHelp: "هل تحتاج إلى مساعدة؟",
+    openHelp: "المساعدة والجولة",
+    tourTitle: "جولتك الأولى",
+    tourStep: (step: number, total: number) => `الجزء ${step} من ${total}`,
+    next: "التالي",
+    back: "السابق",
+    skipTour: "تخطي الجولة",
+    finishTour: "ابدأ التعلّم",
+    notTeacher: "يساعدك قُلْ على تعلّم القواعد النظرية والتدرّب عليها، ولا يغني عن معلم قرآن مؤهل.",
+  },
+} as const;
+
+function getResumeDetails(path: string | null, isAr: boolean) {
+  if (!path) return null;
+  const params = new URLSearchParams(path.split("?")[1] ?? "");
+  if (path.startsWith("/quiz") && params.get("mode") === "mixed") {
+    return { title: isAr ? "مراجعة متنوعة" : "Mixed review", path };
+  }
+  const unitId = params.get("unit");
+  const topicId = params.get("topic");
+  const unit = HAFS_UNITS.find((item) => item.id === unitId);
+  if (!unit) return null;
+  const topicIndex = topicId
+    ? unit.subRules.findIndex((_, index) => getTopicId(unit.id, index) === topicId)
+    : -1;
+  const topic = topicIndex >= 0 ? unit.subRules[topicIndex] : undefined;
+  const title = topic
+    ? isAr ? topic.titleAr : topic.titleEn
+    : isAr ? unit.titleAr : unit.titleEn;
+  return { title, path };
+}
 
 export default function HomePage() {
   const { lang } = useLang();
   const isAr = lang === "ar";
+  const text = isAr ? TEXT.ar : TEXT.en;
+  const tourSlides = isAr ? TOUR.ar : TOUR.en;
   const sessionId = useSessionId();
-  const { data } = useGetProgress(
-    { sessionId },
-    { query: { enabled: !!sessionId, queryKey: getGetProgressQueryKey({ sessionId }) } },
-  );
-  return (
-    <div className="space-y-10">
-      {/* Hero — Complete Hafs 'an 'Asim Mission */}
-      <motion.section
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="relative overflow-hidden rounded-[2rem] bg-primary text-primary-foreground p-7 md:p-10"
-      >
-        <div className="relative">
-          <p className="text-xs uppercase tracking-[0.2em] text-primary-foreground/90 font-semibold">
-            {isAr ? "بسم الله · رواية حفص عن عاصم" : "Bismillah · Hafs ‘an ‘Asim Tajweed"}
-          </p>
-          <h1 className="font-display text-4xl md:text-5xl leading-[1.12] mt-4 max-w-xl">
-            {isAr
-              ? "اتقن أحكام التجويد برواية حفص، واقرأ القرآن بثقةٍ وطمأنينة."
-              : "Recite with confidence. All Hafs ‘an ‘Asim tajweed rules, guided calmly."}
-          </h1>
-          <p className="mt-4 text-primary-foreground/85 max-w-xl leading-relaxed">
-            {isAr ? (
-              <>
-                من <ArabicTerm ar="مَخَارِج الحُرُوف" inverted /> و<ArabicTerm ar="النُّون السَّاكِنَة" inverted /> إلى{" "}
-                <ArabicTerm ar="أَحْكَام المَدّ" inverted /> و<ArabicTerm ar="القَلْقَلَة" inverted /> و<ArabicTerm ar="الوَقْف" inverted />
-                — منهجٌ متكامل موثّق من أمهات كتب التجويد عبر منصة قاف (Qaf).
-              </>
-            ) : (
-              <>
-                From <ArabicTerm ar="مَخَارِج الحُرُوف" en="Makharij" inverted /> and{" "}
-                <ArabicTerm ar="النُّون السَّاكِنَة" en="Nun Sakinah" inverted /> to{" "}
-                <ArabicTerm ar="المُدُود" en="Al-Mudud" inverted />,{" "}
-                <ArabicTerm ar="القَلْقَلَة" en="Qalqalah" inverted />, and{" "}
-                <ArabicTerm ar="الوَقْف" en="Al-Waqf" inverted /> — a complete curriculum grounded in classical tajweed books via Qaf.
-              </>
-            )}
-          </p>
+  const { preferences, updatePreferences } = useOnboarding();
+  const [location, setLocation] = useLocation();
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourIndex, setTourIndex] = useState(0);
+  const learningProgress = useMemo(() => readLearningProgress(sessionId), [sessionId, location]);
+  const todayChecks = getTodayTopicChecks(learningProgress);
+  const goalReached = todayChecks >= preferences.dailyGoalTopics;
+  const suggestedUnit = HAFS_UNITS.find((unit) => unit.id === preferences.suggestedChapter);
+  const resume = getResumeDetails(learningProgress.lastLearningPath, isAr);
 
-          <div className="mt-7 flex items-center gap-3 flex-wrap">
-            <Button
-              asChild
-              size="lg"
-              className="gap-3 rounded-full border-transparent bg-accent text-accent-foreground ps-6 pe-2 min-h-14 font-semibold active:scale-[0.98] focus-visible:ring-accent-foreground focus-visible:ring-offset-primary"
-            >
-              <Link href="/lesson?unit=makharij" data-testid="button-start-practice">
-                {isAr ? "تصفّح أدلة منهج حفص (٩ وحدات)" : "Explore all 9 Hafs study units"}
-                <span className="grid place-items-center h-10 w-10 rounded-full bg-primary text-primary-foreground">
-                  <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-                </span>
+  useEffect(() => {
+    const shouldReplay = new URLSearchParams(location.split("?")[1] ?? "").get("tour") === "1";
+    if (preferences.tourPending || shouldReplay) setTourOpen(true);
+  }, [location, preferences.tourPending]);
+
+  const closeTour = () => {
+    setTourOpen(false);
+    updatePreferences({ tourPending: false });
+    if (location.includes("?tour=1")) setLocation("/");
+  };
+
+  const continueTour = () => {
+    if (tourIndex < tourSlides.length - 1) {
+      setTourIndex((current) => current + 1);
+      return;
+    }
+    closeTour();
+  };
+
+  return (
+    <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="space-y-6">
+      <PageTitle eyebrow={text.eyebrow} title={text.title}>{text.intro}</PageTitle>
+
+      <Card className="overflow-hidden border-primary/20">
+        <CardHeader className="pb-3">
+          <div className="flex items-start justify-between gap-4">
+            <div className="grid h-11 w-11 place-items-center rounded-xl bg-secondary text-primary">
+              {resume ? <History aria-hidden="true" /> : <BookOpen aria-hidden="true" />}
+            </div>
+            {suggestedUnit && (
+              <span className="rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold text-accent-foreground">
+                {text.suggested}
+              </span>
+            )}
+          </div>
+          <CardTitle className="font-display text-xl">
+            {resume ? text.resume : text.begin}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-lg font-medium">
+            {resume?.title ?? (suggestedUnit ? (isAr ? suggestedUnit.titleAr : suggestedUnit.titleEn) : (isAr ? "منهج التجويد برواية حفص" : "The Hafs Tajweed curriculum"))}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild data-testid="button-home-resume" className="gap-2">
+              <Link href={resume?.path ?? `/lesson?unit=${suggestedUnit?.id ?? "makharij"}`}>
+                {resume ? text.resume : text.browse}
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               </Link>
             </Button>
-            <Link
-              href="/practice"
-              className="inline-flex items-center gap-2 rounded-full bg-primary-foreground/10 border border-primary-foreground/20 text-primary-foreground px-5 min-h-14 text-sm font-medium hover:bg-primary-foreground/15 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-            >
-              <Mic className="h-4 w-4" aria-hidden="true" />
-              {isAr ? "التدريب الموجّه في وحدات المنهج التسع" : "Guided Practice across all 9 chapters"}
-            </Link>
-          </div>
-        </div>
-      </motion.section>
-
-      {/* Quick Navigation Strip */}
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {[
-          {
-            href: "/lesson",
-            icon: BookOpen,
-            t: isAr ? "منهج التجويد" : "Tajweed Curriculum",
-            s: isAr ? "٩ أدلة دراسية برواية حفص · بمصادر مرتبطة بقاف" : "9 Hafs study guides · Qaf-linked sources",
-            id: "lesson",
-          },
-          {
-            href: "/practice",
-            icon: Mic,
-            t: isAr ? "التدريب الصوتي" : "Voice Practice",
-            s: isAr ? "أمثلة تلاوة لكل وحدة · سجّل وقيّم محاولتك" : "Recitation prompts in every chapter · Record & reflect",
-            id: "practice",
-          },
-          {
-            href: "/progress",
-            icon: LineChart,
-            t: isAr ? "التقدّم" : "Progress",
-            s: data
-              ? isAr ? `${data.totalAttempts} محاولة تدريب مسجّلة` : `${data.totalAttempts} practice attempts recorded`
-              : isAr ? "سجلّك الشخصي الهادئ" : "Your quiet record",
-            id: "progress",
-          },
-        ].map((c, i) => (
-          <motion.div
-            key={c.id}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 + i * 0.06 }}
-          >
-            <Link
-              href={c.href}
-              data-testid={`link-quick-${c.id}`}
-              className="flex sm:flex-col items-center sm:items-start gap-4 rounded-2xl bg-card border border-border p-5 min-h-16 hover:border-primary/40 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <span className="grid place-items-center h-11 w-11 rounded-xl bg-secondary text-primary">
-                <c.icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="flex-1">
-                <span className="block font-display text-lg">{c.t}</span>
-                <span className="block text-sm text-muted-foreground">{c.s}</span>
-              </span>
-              <ArrowRight className="h-4 w-4 text-muted-foreground sm:hidden rtl:rotate-180" aria-hidden="true" />
-            </Link>
-          </motion.div>
-        ))}
-      </section>
-
-      {/* Core Curriculum: Complete Hafs 'an 'Asim Tajweed Units (Powered by Qaf) */}
-      <section>
-        <div className="flex items-end justify-between gap-3 flex-wrap mb-4">
-          <div>
-            <p className="text-xs text-primary font-semibold inline-flex items-center gap-1.5">
-              <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
-              {isAr ? "موثّق من أمهات كتب التجويد عبر قاف (Qaf)" : "Grounded in classical tajweed books via Qaf"}
-            </p>
-            <h2 className="font-display text-2xl md:text-3xl mt-1">
-              {isAr ? "منهج أحكام التجويد الكامل — حفص عن عاصم" : "Complete Hafs ‘an ‘Asim Tajweed Curriculum"}
-            </h2>
-          </div>
-          <span className="text-xs text-muted-foreground">
-            {isAr ? "٩ أدلة دراسية · تدريب تلاوة في كل وحدة" : "9 study guides · Recitation practice in every chapter"}
-          </span>
-        </div>
-
-        {/* Concise Qaf-Verified Classical Sources Explainer */}
-        <div
-          data-testid="callout-qaf-explainer"
-          className="mb-4 rounded-2xl bg-secondary/50 border border-border/80 px-4 py-3 text-xs text-muted-foreground leading-relaxed flex items-start gap-2.5"
-        >
-          <BookMarked className="h-4 w-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-          <p>
-            {isAr ? (
-              <>
-                <strong className="text-foreground font-semibold">ما معنى «مستند إلى مصادر قاف»؟</strong>{" "}
-                كل وحدة تربط بمواضع مختارة من كتب التجويد عبر منصة <span className="font-medium text-foreground">قاف (qaf.ai)</span>. تساعد هذه المراجع على تتبّع المصدر، لكنها لا تعني اعتماد شيخ التجويد لكل درس. تتضمن الوحدات أمثلة تلاوة مرتبطة بدروسها مع التسجيل والتقييم الذاتي. ويبقى تدريب ق / ك الصوتي مثالًا اختياريًا في الوحدات المناسبة.
-              </>
-            ) : (
-              <>
-                <strong className="text-foreground font-semibold">What “Qaf-sourced” means:</strong>{" "}
-                each chapter links to selected passages from classical Tajweed manuals indexed on{" "}
-                <span className="font-medium text-foreground">Qaf (qaf.ai)</span>. These references make sources traceable; they do not mean a Tajweed teacher has approved every lesson. Each chapter has lesson-matched recitation prompts with recording and self-review. The ق / ك audio contrast remains an optional example in relevant chapters.
-              </>
-            )}
-          </p>
-        </div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {HAFS_UNITS.map((unit) => {
-            const hasVoice = true;
-            const hasVisual = unit.id === "makharij";
-            const modeLabel = hasVisual
-              ? isAr ? "دليل + تلاوة + رسم 2D/3D" : "Study + recitation + 2D/3D"
-              : isAr ? "دليل + تدريب تلاوة" : "Study + recitation";
-
-            return (
-              <Link
-                key={unit.id}
-                href={`/lesson?unit=${unit.id}`}
-                data-testid={`card-unit-${unit.id}`}
-                className="group rounded-2xl bg-card border border-border p-4.5 hover:border-primary/50 hover:shadow-xs transition flex flex-col justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-accent-foreground bg-accent/15 px-2 py-0.5 rounded-full shrink-0">
-                      {unit.number}
-                    </span>
-                    {!isAr && (
-                      <span dir="rtl" lang="ar" className="font-arabic text-xl text-primary leading-none shrink-0">
-                        {unit.titleAr}
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="font-display text-lg mt-2.5 group-hover:text-primary transition-colors">
-                    {isAr ? unit.titleAr : unit.titleEn}
-                  </h3>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    {isAr ? unit.shortAr : unit.shortEn}
-                  </p>
-                  <div className="mt-2.5">
-                    <span
-                      className={cn(
-                        "text-[11px] font-medium px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 whitespace-nowrap",
-                        hasVoice
-                          ? "bg-primary/12 text-primary"
-                          : hasVisual
-                            ? "bg-secondary text-secondary-foreground"
-                            : "bg-muted text-muted-foreground",
-                      )}
-                    >
-                      {hasVoice && <Mic className="h-3 w-3" aria-hidden="true" />}
-                      {modeLabel}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between pt-2 border-t border-border/50 text-[11px] text-muted-foreground">
-                  <span>
-                    {isAr ? `${unit.subRules.length} محاور · ${unit.citations.length} مصدر قاف` : `${unit.subRules.length} rules · ${unit.citations.length} Qaf source${unit.citations.length > 1 ? "s" : ""}`}
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-primary rtl:rotate-180 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform" aria-hidden="true" />
-                </div>
+            <Button asChild variant="outline" data-testid="button-home-practice">
+              <Link href={suggestedUnit ? `/practice?unit=${suggestedUnit.id}` : "/practice"}>
+                <Mic aria-hidden="true" className="me-2 h-4 w-4" />
+                {text.practice}
               </Link>
-            );
-          })}
-        </div>
+            </Button>
+          </div>
+          {suggestedUnit && !resume && (
+            <p className="text-sm text-muted-foreground">
+              {isAr ? suggestedUnit.shortAr : suggestedUnit.shortEn}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card data-testid="card-daily-goal">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between gap-3">
+            <CardTitle className="text-base">{text.daily}</CardTitle>
+            {goalReached && <Check aria-label={isAr ? "تم" : "Reached"} className="h-5 w-5 text-primary" />}
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className="font-medium">{text.goal(todayChecks, preferences.dailyGoalTopics)}</span>
+            <Button asChild variant="ghost" size="sm" data-testid="link-home-settings">
+              <Link href="/settings">{isAr ? "تغيير الهدف" : "Change goal"}</Link>
+            </Button>
+          </div>
+          <Progress value={Math.min(100, (todayChecks / preferences.dailyGoalTopics) * 100)} aria-label={text.daily} />
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {goalReached ? text.goalDone : text.goalPending}
+          </p>
+        </CardContent>
+      </Card>
+
+      <section className="grid gap-3 sm:grid-cols-2">
+        <Button asChild variant="outline" className="min-h-14 justify-start gap-3" data-testid="link-home-progress">
+          <Link href="/progress">
+            <History className="h-5 w-5 text-primary" aria-hidden="true" />
+            {text.progress}
+          </Link>
+        </Button>
+        <Button asChild variant="outline" className="min-h-14 justify-start gap-3" data-testid="link-home-help">
+          <Link href="/help">
+            <CircleHelp className="h-5 w-5 text-primary" aria-hidden="true" />
+            {text.openHelp}
+          </Link>
+        </Button>
       </section>
 
+      <p className="rounded-lg border border-border/70 bg-muted/40 p-4 text-sm leading-relaxed text-muted-foreground">
+        {text.notTeacher}
+      </p>
+
+      <Dialog open={tourOpen} onOpenChange={(open) => { if (!open) closeTour(); }}>
+        <DialogContent dir={isAr ? "rtl" : "ltr"} lang={lang} data-testid="dialog-guided-tour" className="sm:max-w-lg">
+          <DialogHeader>
+            <div className="mb-2 grid h-10 w-10 place-items-center rounded-xl bg-secondary text-primary">
+              <Sparkles aria-hidden="true" className="h-5 w-5" />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary">{text.tourStep(tourIndex + 1, tourSlides.length)}</p>
+            <DialogTitle className="font-display text-2xl">{tourSlides[tourIndex].title}</DialogTitle>
+            <DialogDescription className="text-sm leading-relaxed">{tourSlides[tourIndex].body}</DialogDescription>
+          </DialogHeader>
+          <Progress value={((tourIndex + 1) / tourSlides.length) * 100} aria-label={text.tourStep(tourIndex + 1, tourSlides.length)} />
+          <DialogFooter className="flex-row items-center justify-between gap-2 sm:justify-between">
+            <div>
+              {tourIndex > 0 && (
+                <Button type="button" variant="ghost" onClick={() => setTourIndex((current) => Math.max(0, current - 1))} data-testid="button-tour-back">
+                  {text.back}
+                </Button>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="ghost" onClick={closeTour} data-testid="button-tour-skip">{text.skipTour}</Button>
+              <Button type="button" onClick={continueTour} data-testid="button-tour-next">
+                {tourIndex === tourSlides.length - 1 ? text.finishTour : text.next}
+              </Button>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { useSearch, useLocation } from "wouter";
+import { Link, useSearch, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Headphones, BookOpenCheck, Eye, EyeOff } from "lucide-react";
 import { useGetQuranVerse, type DrillType } from "@workspace/api-client-react";
 import { AudioButton } from "@workspace/qul-design-system/components/audio-button";
 import { ArticulationGuide } from "@workspace/qul-design-system/components/articulation-guide";
+import { Articulation3D } from "@workspace/qul-design-system/components/articulation-3d";
+import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { Recorder } from "@workspace/qul-design-system/components/recorder";
 import { cn } from "@workspace/qul-design-system/lib/utils";
 import { PageTitle } from "@/components/shell";
@@ -13,6 +15,7 @@ import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import { useSessionId } from "@/hooks/use-session";
 import { useLang, ArabicTerm } from "@/lib/i18n";
 import { audioUrl } from "@/lib/session";
+import { getTopicId } from "@/lib/learning-progress";
 
 type Item = {
   key: string;
@@ -224,6 +227,7 @@ export default function PracticePage() {
   const params = new URLSearchParams(search);
   const drillParam = params.get("drill");
   const unitParam = params.get("unit");
+  const topicParam = params.get("topic");
   const initialUnit = HAFS_UNITS.find((unit) => unit.id === unitParam) ?? HAFS_UNITS[0];
   const sessionId = useSessionId();
   const [stage, setStage] = useState(() => stageFromParam(drillParam));
@@ -231,6 +235,7 @@ export default function PracticePage() {
   const [unitId, setUnitId] = useState(initialUnit.id);
   const [promptIdx, setPromptIdx] = useState(0);
   const [showGuide, setShowGuide] = useState(false);
+  const [guideMode, setGuideMode] = useState<"2d" | "3d">("2d");
   const [dir, setDir] = useState(1);
   const { data: quranVerse } = useGetQuranVerse(
     { verseKey: "109:1" },
@@ -246,9 +251,12 @@ export default function PracticePage() {
     const unit = HAFS_UNITS.find((candidate) => candidate.id === unitParam);
     if (unit) {
       setUnitId(unit.id);
-      setPromptIdx(0);
+      const topicIndex = topicParam
+        ? unit.subRules.findIndex((_, index) => getTopicId(unit.id, index) === topicParam)
+        : -1;
+      setPromptIdx(topicIndex >= 0 ? topicIndex : 0);
     }
-  }, [unitParam]);
+  }, [topicParam, unitParam]);
 
   const unit = HAFS_UNITS.find((candidate) => candidate.id === unitId) ?? HAFS_UNITS[0];
   const chapterPrompts: Item[] = unit.subRules.map((rule, index) => ({
@@ -279,6 +287,10 @@ export default function PracticePage() {
       setUnitId(id);
       setPromptIdx(0);
       nav(`/practice?unit=${id}`, { replace: true });
+    };
+    const choosePrompt = (index: number) => {
+      setPromptIdx(index);
+      nav(`/practice?unit=${unit.id}&topic=${getTopicId(unit.id, index)}`, { replace: true });
     };
     const canOpenContrast = unit.id === "makharij" || unit.id === "tafkhim";
 
@@ -332,7 +344,7 @@ export default function PracticePage() {
               <button
                 key={rule.titleEn}
                 type="button"
-                onClick={() => setPromptIdx(index)}
+                onClick={() => choosePrompt(index)}
                 aria-pressed={index === promptIdx}
                 data-testid={`button-practice-prompt-${unit.id}-${index + 1}`}
                 className={cn(
@@ -440,6 +452,11 @@ export default function PracticePage() {
                 hasModelAudio={Boolean(chapterPrompt.audio)}
               />
             </div>
+            <Button asChild variant="outline" data-testid={`link-topic-quiz-${unit.id}-${promptIdx + 1}`} className="w-full">
+              <Link href={`/quiz?unit=${unit.id}&topic=${getTopicId(unit.id, promptIdx)}`}>
+                {isAr ? "اختبر فهمك لهذا الموضوع" : "Take this topic quiz"}
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
@@ -595,7 +612,7 @@ export default function PracticePage() {
                   </p>
                 </div>
 
-                {/* Optional Instant 2D Articulation Peek right inside Practice */}
+                {/* Optional contextual articulation model for the ق / ك example */}
                 {item.guideLetter && (
                   <div>
                     <button
@@ -606,12 +623,31 @@ export default function PracticePage() {
                     >
                       {showGuide ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                       {showGuide
-                        ? isAr ? "إخفاء الرسم التوضيحي للمخرج" : "Hide 2D tongue guide"
-                        : isAr ? "اعرض الرسم التوضيحي للمخرج (2D)" : "Show 2D tongue & mouth guide"}
+                        ? isAr ? "إخفاء دليل المخرج" : "Hide articulation guide"
+                        : isAr ? "اعرض دليل المخرج (اختياري)" : "Show optional articulation guide"}
                     </button>
                     {showGuide && (
-                      <div className="mt-3 rounded-2xl bg-background border border-border/60 p-3">
-                        <ArticulationGuide letter={item.guideLetter} />
+                      <div className="mt-3 space-y-3 rounded-2xl border border-border/60 bg-background p-3">
+                        <div className="flex gap-2">
+                          {(["2d", "3d"] as const).map((mode) => (
+                            <button
+                              key={mode}
+                              type="button"
+                              onClick={() => setGuideMode(mode)}
+                              aria-pressed={guideMode === mode}
+                              data-testid={`button-practice-guide-${mode}`}
+                              className={cn(
+                                "min-h-10 rounded-full border px-4 text-xs font-medium",
+                                guideMode === mode ? "border-primary bg-secondary text-primary" : "border-border text-muted-foreground",
+                              )}
+                            >
+                              {mode === "2d" ? "2D" : "3D"}
+                            </button>
+                          ))}
+                        </div>
+                        {guideMode === "2d"
+                          ? <ArticulationGuide letter={item.guideLetter} />
+                          : <Articulation3D letter={item.guideLetter} />}
                       </div>
                     )}
                   </div>

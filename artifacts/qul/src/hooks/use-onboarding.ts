@@ -4,6 +4,7 @@ export type LearningGoal = "foundations" | "strengthen" | "chapter";
 export type Familiarity = "new" | "some-rules" | "reviewing";
 export type ScriptReadiness = "comfortable" | "some" | "learning";
 export type CheckSignal = "review" | "familiar" | "ready-to-practice";
+export type AccountChoice = "guest" | "quran-id-preview";
 
 export interface ChapterCheckSignal {
   baseline: "correct" | "needs-review";
@@ -16,7 +17,11 @@ export interface OnboardingPreferences {
   goal: LearningGoal;
   familiarity: Familiarity;
   scriptReadiness: ScriptReadiness | null;
+  dailyGoalTopics: 1 | 2 | 3;
   selectedChapter: string | null;
+  suggestedChapter: string | null;
+  accountChoice: AccountChoice | null;
+  tourPending: boolean;
   chapterChecks: Record<string, ChapterCheckSignal>;
 }
 
@@ -27,7 +32,11 @@ const DEFAULT_PREFERENCES: OnboardingPreferences = {
   goal: "foundations",
   familiarity: "new",
   scriptReadiness: null,
+  dailyGoalTopics: 1,
   selectedChapter: null,
+  suggestedChapter: null,
+  accountChoice: null,
+  tourPending: false,
   chapterChecks: {},
 };
 
@@ -45,6 +54,10 @@ function readPreferences(): OnboardingPreferences {
       ...DEFAULT_PREFERENCES,
       ...parsed,
       scriptReadiness: isScriptReadiness(parsed.scriptReadiness) ? parsed.scriptReadiness : null,
+      dailyGoalTopics:
+        parsed.dailyGoalTopics === 2 || parsed.dailyGoalTopics === 3
+          ? parsed.dailyGoalTopics
+          : 1,
       chapterChecks: parsed.chapterChecks ?? {},
     };
   } catch (error) {

@@ -29,14 +29,20 @@ A calm, mobile-first Quran pronunciation and Tajweed companion helping Muslims b
 
 ## Architecture decisions
 
-- Works without login via an anonymous `qul_session_id` stored in `localStorage`, persisted to PostgreSQL for cross-reload progress tracking.
+- Works without login via an anonymous `qul_session_id` stored in `localStorage`; current voice-practice attempts persist to PostgreSQL. Topic-read markers, quiz history, and the daily topic goal are currently stored locally per anonymous session and are not cross-device synced.
 - Model audio is stored locally in `artifacts/qul/public/audio/` so playback is fast and reliable without external runtime dependencies.
 - User recording uses the browser `MediaRecorder` API with local in-browser playback comparison and self-rating ("Close" / "Need more practice").
-- The curriculum is the primary product structure: Home, Guided Practice, Quiz, and Progress organize around the same nine chapters and their deeper topics. Keep letter-pair drills optional and contextual, not a homepage feature. Use a visible responsive chapter selector rather than horizontal-scrolling unit navigation.
+- The curriculum is the primary product structure: Home, Lesson, Guided Practice, Quiz, and Progress organize around the same nine chapters and their deeper topics. Keep letter-pair drills optional and contextual, not a homepage feature. Use a visible responsive chapter selector rather than horizontal-scrolling unit navigation.
 - Use Qaf search results to find candidate Tajweed sources, then preserve direct passage links and bibliographic details. Qaf indexing is not teacher approval; mark content as awaiting expert review until a qualified Tajweed teacher verifies it.
 - Keep Settings accessible from the top app header, with its placement following the current LTR or RTL direction rather than a fixed left/right position.
-- The QUL design system is complete in `artifacts/qul-design-system` but has not yet been applied to the product screens. Future UI work should migrate the existing app incrementally using that package and its web consumption/migration guides.
+- The QUL design system is complete in `artifacts/qul-design-system` and is being applied incrementally to product screens. Use its package tokens and components for new or updated UI; do not invent replacement styles.
 - The pre-redesign product UI is preserved on the local Git branch `before-qul-ui-redesign` as a read-only reference. Verify the branch exists before using it; do not alter or delete it without approval.
 - Confirmed logo foundation: a solid green badge, geometrically centered white Q, two yellow dots, and no outer stroke, on the `#F9FBFB` base.
 - Confirmed lockup direction: use the English-only horizontal QUL arrangement as the master/default, with optically balanced QUL spacing. Do not create an Arabic brand lockup; Arabic Quran content remains part of the product. Specific palette roles, typography details, icons, and teaching illustrations remain reviewable candidates until explicitly confirmed.
 - Keep QUL project skills current, and add focused skills to preserve reusable progress for other product areas, including areas not yet raised by the user.
+- New-user flow: four-step onboarding (welcome, learning goal, Arabic-script comfort, daily topic target), an optional five-question theory check, then a guest choice. Treat the check as a provisional starting suggestion, never a Tajweed level or mastery result.
+- After the guest choice, show the skippable guided tour once. Keep Help and FAQ available from the top header, and let learners replay the tour from Help.
+- Quran ID is a future, non-functional preview only. Do not implement sign-in or Quran Foundation account APIs until the user asks after reviewing the learner journey and curriculum.
+- Topic cards share one learning pattern, but the content and teaching modality vary by rule. Each topic currently has three draft theory questions; chapter quizzes cover all chapter topics and mixed review samples one question per topic. Keep quiz copy clear that content still awaits qualified teacher review.
+- Topic-read markers, quiz attempts, and daily topic-check counts currently live in browser storage keyed by the anonymous session. Reset must clear local topic/quiz history and server practice history together.
+- The optional ق / ك contrast remains only in relevant practice contexts. The current Quran verse lookup uses a legacy endpoint; do not expand it. Handle Quran Foundation content/API migration as a separate, explicitly requested integration task.

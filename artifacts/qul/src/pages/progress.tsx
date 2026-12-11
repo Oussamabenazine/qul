@@ -1,86 +1,122 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "wouter";
-import { motion } from "framer-motion";
-import { ArrowRight, Check, RotateCcw, Circle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { ArrowRight, Check, CircleHelp, RotateCcw, Target } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useGetProgress, useResetProgress, getGetProgressQueryKey, type PracticedItemSummary } from "@workspace/api-client-react";
-import { Skeleton } from "@workspace/qul-design-system/components/ui/skeleton";
+import { useGetProgress, useResetProgress, getGetProgressQueryKey } from "@workspace/api-client-react";
+import { Alert, AlertDescription, AlertTitle } from "@workspace/qul-design-system/components/ui/alert";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@workspace/qul-design-system/components/ui/alert-dialog";
+import { Button } from "@workspace/qul-design-system/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@workspace/qul-design-system/components/ui/card";
+import { Progress as ProgressBar } from "@workspace/qul-design-system/components/ui/progress";
+import { Skeleton } from "@workspace/qul-design-system/components/ui/skeleton";
 import { useToast } from "@workspace/qul-design-system/hooks/use-toast";
-import { cn } from "@workspace/qul-design-system/lib/utils";
 import { PageTitle } from "@/components/shell";
+import { useOnboarding } from "@/hooks/use-onboarding";
 import { useSessionId } from "@/hooks/use-session";
-import { useLang } from "@/lib/i18n";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
+import { clearLearningProgress, getTodayTopicChecks, readLearningProgress } from "@/lib/learning-progress";
+import { useLang } from "@/lib/i18n";
 
-const DRILLS: [string, string, string][] = [
-  ["letter_qaf", "Letter ق", "نطق حرف القاف (ق)"],
-  ["letter_kaf", "Letter ك", "نطق حرف الكاف (ك)"],
-  ["slow_drill", "Slow drill", "التدريب البطيء"],
-  ["alternation_drill", "Alternation", "التناوب (ق / ك)"],
-  ["word_drill", "Word pair", "الكلمات المتقابلة (قَلْب / كَلْب)"],
-  ["quran_example", "Quranic example", "التطبيق القرآني"],
-];
-
-function ItemRow({ it, isAr }: { it: PracticedItemSummary; isAr: boolean }) {
-  const ratio = it.attemptsCount ? it.closeCount / it.attemptsCount : 0;
-  const pct = Math.round(ratio * 100);
-  return (
-    <div className="flex items-center gap-4 py-3" data-testid={`row-item-${it.itemKey}`}>
-      <span dir="rtl" lang="ar" className="font-arabic text-3xl w-16 text-center text-primary">{it.arabicText}</span>
-      <div className="flex-1 min-w-0">
-        <div className="flex justify-between text-sm">
-          <span className="font-medium truncate">{it.label}</span>
-          <span className="text-muted-foreground shrink-0">
-            {isAr ? `${it.closeCount}/${it.attemptsCount} قريب` : `${it.closeCount}/${it.attemptsCount} close`}
-          </span>
-        </div>
-        <div
-          role="progressbar"
-          aria-valuenow={pct}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={isAr ? `نسبة إتقان ${it.label}` : `${it.label} progress`}
-          className="h-1.5 rounded-full bg-muted mt-2 overflow-hidden"
-        >
-          <motion.div
-            className="h-full bg-primary rounded-full"
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: ratio }}
-            style={{ originX: isAr ? 1 : 0 }}
-            transition={{ duration: 0.8 }}
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
+const TEXT = {
+  en: {
+    eyebrow: "Your learning record",
+    title: "Progress",
+    intro: "See the topics you have explored, the quizzes you have taken, and the practice you have logged.",
+    topics: "Topics reviewed",
+    quizzes: "Quiz attempts",
+    practice: "Practice attempts",
+    daily: "Today’s topic-check goal",
+    today: (done: number, goal: number) => `${done} of ${goal} topic checks`,
+    targetDone: "Target reached. Continue at your own pace.",
+    targetPending: "This is a flexible reminder, not a score or streak.",
+    chapterStatus: (learned: number, total: number, attempts: number) => `${learned} of ${total} topics reviewed · ${attempts} practice attempts`,
+    notStarted: "Not explored yet",
+    open: "Open chapter",
+    recent: "Recent quiz attempts",
+    result: (score: number, total: number) => `${score} / ${total} correct`,
+    topic: "Topic check",
+    chapter: "Chapter quiz",
+    mixed: "Mixed review",
+    baseline: "Starter check",
+    noQuizzes: "Quiz attempts will appear here after your first check.",
+    optional: "Optional ق / ك practice",
+    optionalCopy: "This contrast drill is available only as a contextual example, not the core curriculum.",
+    reset: "Reset progress",
+    resetTitle: "Clear saved progress?",
+    resetCopy: "This clears server practice attempts and this device’s topic and quiz history. It cannot be undone.",
+    cancel: "Keep progress",
+    confirm: "Clear progress",
+    retry: "Retry",
+    loadError: "Progress could not load",
+  },
+  ar: {
+    eyebrow: "سجلّ تعلّمك",
+    title: "التقدّم",
+    intro: "اطّلع على الموضوعات التي استكشفتها والاختبارات التي أجريتها ومحاولات التدريب المسجلة.",
+    topics: "موضوعات تمت مراجعتها",
+    quizzes: "محاولات الاختبار",
+    practice: "محاولات التدريب",
+    daily: "هدف اختبار الموضوع اليوم",
+    today: (done: number, goal: number) => `${done} من ${goal} اختبار موضوع`,
+    targetDone: "حققت الهدف. تابع بالوتيرة المناسبة لك.",
+    targetPending: "هذا تذكير مرن، وليس درجة أو سلسلة أيام.",
+    chapterStatus: (learned: number, total: number, attempts: number) => `مراجعة ${learned} من ${total} موضوع · ${attempts} محاولة تدريب`,
+    notStarted: "لم يُستكشف بعد",
+    open: "افتح الباب",
+    recent: "أحدث محاولات الاختبار",
+    result: (score: number, total: number) => `${score} / ${total} صحيحة`,
+    topic: "اختبار موضوع",
+    chapter: "اختبار باب",
+    mixed: "مراجعة متنوعة",
+    baseline: "اختبار تمهيدي",
+    noQuizzes: "ستظهر محاولات الاختبار هنا بعد أول اختبار.",
+    optional: "تدريب اختياري: ق / ك",
+    optionalCopy: "يتوفر تدريب المقارنة كمثال سياقي فقط، وليس جوهر المنهج.",
+    reset: "إعادة تعيين التقدّم",
+    resetTitle: "هل تريد مسح التقدّم المحفوظ؟",
+    resetCopy: "يمسح هذا محاولات التدريب على الخادم وسجل الموضوعات والاختبارات على هذا الجهاز. لا يمكن التراجع.",
+    cancel: "الاحتفاظ بالتقدّم",
+    confirm: "مسح التقدّم",
+    retry: "إعادة المحاولة",
+    loadError: "تعذّر تحميل التقدّم",
+  },
+} as const;
 
 export default function ProgressPage() {
   const { lang } = useLang();
   const isAr = lang === "ar";
+  const text = isAr ? TEXT.ar : TEXT.en;
   const sessionId = useSessionId();
+  const { preferences } = useOnboarding();
   const qc = useQueryClient();
   const { toast } = useToast();
-  const [open, setOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const { data, isLoading, isError, refetch } = useGetProgress(
     { sessionId },
     { query: { enabled: !!sessionId, queryKey: getGetProgressQueryKey({ sessionId }) } },
   );
   const reset = useResetProgress();
+  const localProgress = useMemo(() => readLearningProgress(sessionId), [sessionId, confirmReset, reset.isSuccess]);
 
-  const doReset = () =>
+  const learnedCount = Object.values(localProgress.topics).filter((topic) => topic.learnedAt).length;
+  const quizCount = localProgress.quizAttempts.length;
+  const todayChecks = getTodayTopicChecks(localProgress);
+  const chapterAttempts = new Map<string, number>(data?.chapterProgress.map((chapter) => [chapter.unitId, chapter.attemptsCount]) ?? []);
+  const chapterQuizCounts = new Map<string, number>();
+  localProgress.quizAttempts.forEach((attempt) => {
+    attempt.unitIds.forEach((unitId) => chapterQuizCounts.set(unitId, (chapterQuizCounts.get(unitId) ?? 0) + 1));
+  });
+
+  const doReset = () => {
     reset.mutate(
       { params: { sessionId } },
       {
         onSuccess: () => {
+          clearLearningProgress(sessionId);
           qc.invalidateQueries({ queryKey: getGetProgressQueryKey({ sessionId }) });
-          setOpen(false);
-          toast({
-            title: isAr ? "تم مسح التقدّم" : "Progress cleared",
-            description: isAr ? "بداية جديدة وهادئة." : "A fresh start.",
-          });
+          setConfirmReset(false);
+          toast({ title: isAr ? "تم مسح التقدّم" : "Progress cleared" });
         },
         onError: () =>
           toast({
@@ -89,297 +125,164 @@ export default function ProgressPage() {
           }),
       },
     );
+  };
 
   if (isLoading || !sessionId) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-40 rounded-[2rem]" />
-        <Skeleton className="h-28 rounded-3xl" />
-        <Skeleton className="h-28 rounded-3xl" />
+        <Skeleton className="h-28 rounded-2xl" />
+        <Skeleton className="h-24 rounded-2xl" />
       </div>
     );
   }
-
-  if (isError || !data) {
-    return (
-      <div className="rounded-3xl border border-border bg-card p-8 text-center">
-        <p className="font-display text-xl">{isAr ? "تعذّر تحميل سجلّ التقدّم" : "Your progress couldn't load"}</p>
-        <p className="text-sm text-muted-foreground mt-1">
-          {isAr ? "لم يضع شيء. تحقق من الاتصال وحاول مجددًا." : "Nothing is lost. Check your connection and try again."}
-        </p>
-        <button
-          onClick={() => refetch()}
-          data-testid="button-retry-progress"
-          className="mt-4 rounded-full bg-primary text-primary-foreground px-6 min-h-12 text-sm font-semibold"
-        >
-          {isAr ? "إعادة المحاولة" : "Retry"}
-        </button>
-      </div>
-    );
-  }
-
-  const pct = Math.max(0, Math.min(100, Math.round(data.completionPercent)));
-  const rec = data.nextRecommendedDrill;
-  const C = 2 * Math.PI * 52;
-  const practicedChapters = data.chapterProgress.filter((chapter) => chapter.attemptsCount > 0).length;
-  const chapterCoverage = Math.round((practicedChapters / HAFS_UNITS.length) * 100);
-  const chapterProgressById = new Map<string, (typeof data.chapterProgress)[number]>(
-    data.chapterProgress.map((chapter) => [chapter.unitId, chapter]),
-  );
 
   return (
-    <div className="space-y-6">
-      <PageTitle
-        eyebrow={isAr ? "سجلّك الشخصي" : "Your record"}
-        title={isAr ? "التقدّم" : "Progress"}
-        arabic="تَقَدُّم"
-      />
+    <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="space-y-6">
+      <PageTitle eyebrow={text.eyebrow} title={text.title}>{text.intro}</PageTitle>
 
-      <section className="rounded-[2rem] bg-primary text-primary-foreground p-6 flex items-center gap-6 relative overflow-hidden">
-        <div
-          role="progressbar"
-          aria-valuenow={chapterCoverage}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={isAr ? "نسبة فصول التجويد التي تدربت عليها" : "Tajweed chapters practiced"}
-          className="relative h-28 w-28 shrink-0"
-        >
-          <svg viewBox="0 0 120 120" className="h-28 w-28 -rotate-90" aria-hidden="true">
-            <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="8" />
-            <motion.circle
-              cx="60"
-              cy="60"
-              r="52"
-              fill="none"
-              stroke="hsl(var(--accent))"
-              strokeWidth="8"
-              strokeLinecap="round"
-              strokeDasharray={C}
-              initial={{ strokeDashoffset: C }}
-              animate={{ strokeDashoffset: C * (1 - chapterCoverage / 100) }}
-              transition={{ duration: 1.1, ease: "easeOut" }}
-            />
-          </svg>
-        </div>
-        <div className="relative">
-          <p className="font-display text-4xl" data-testid="text-chapter-coverage">{practicedChapters}/9</p>
-          <p className="text-sm text-primary-foreground/75">
-            {isAr ? "فصول تدربت عليها" : "chapters practiced"}
-          </p>
-          <p className="text-sm mt-2" data-testid="text-attempts">
-            {isAr
-              ? `${data.totalAttempts} محاولة · ${data.closeAttempts} قيّمتها بأنها واضحة`
-              : `${data.totalAttempts} attempts · ${data.closeAttempts} rated clear`}
-          </p>
-        </div>
-      </section>
+      {(isError || !data) && (
+        <Alert variant="destructive">
+          <CircleHelp aria-hidden="true" className="h-4 w-4" />
+          <AlertTitle>{text.loadError}</AlertTitle>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{isAr ? "سيظل سجل الموضوعات والاختبارات المحلي ظاهرًا. تعذّر تحميل محاولات التدريب." : "Your local topic and quiz history remains visible, but practice attempts could not load."}</span>
+            <Button type="button" variant="outline" onClick={() => refetch()} data-testid="button-retry-progress">{text.retry}</Button>
+          </AlertDescription>
+        </Alert>
+      )}
 
-      <section className="rounded-3xl bg-card border border-border p-5">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-3">
-          <div>
-            <h2 className="font-display text-lg">{isAr ? "تقدّم فصول التجويد" : "Tajweed chapter progress"}</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              {isAr ? "عدد المحاولات وآخر تقييم ذاتي لكل فصل." : "Attempt counts and your latest self-rating for each chapter."}
-            </p>
-          </div>
-          <Link href="/lesson" className="text-sm font-medium text-primary shrink-0">
-            {isAr ? "استكشاف الفصول" : "Explore chapters"}
-          </Link>
-        </div>
-        <ul className="divide-y divide-border">
-          {HAFS_UNITS.map((unit) => {
-            const chapter = chapterProgressById.get(unit.id);
-            const count = chapter?.attemptsCount ?? 0;
-            const rating = chapter?.lastRating;
-            return (
-              <li key={unit.id} className="flex items-center gap-3 py-3" data-testid={`progress-chapter-${unit.id}`}>
-                <span className="grid place-items-center rounded-xl bg-secondary text-secondary-foreground font-mono text-xs w-10 h-10 shrink-0">
-                  {unit.number}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-sm leading-snug">{isAr ? unit.titleAr : unit.titleEn}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {isAr
-                      ? `${count} ${count === 1 ? "محاولة" : "محاولات"}`
-                      : `${count} ${count === 1 ? "attempt" : "attempts"}`}
-                  </p>
-                </div>
-                <span className={cn(
-                  "text-xs rounded-full px-2.5 py-1 shrink-0",
-                  rating === "close"
-                    ? "bg-primary/10 text-primary"
-                    : rating === "need_more_practice"
-                      ? "bg-accent/20 text-foreground"
-                      : "bg-muted text-muted-foreground",
-                )}>
-                  {rating === "close"
-                    ? isAr ? "واضح" : "Clear"
-                    : rating === "need_more_practice"
-                      ? isAr ? "إعادة تدريب" : "Practice again"
-                      : isAr ? "لم يبدأ" : "Not started"}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <details className="rounded-3xl border border-border bg-card">
-        <summary className="cursor-pointer list-none p-5 flex items-center justify-between gap-4">
-          <span>
-            <span className="block font-display text-lg">{isAr ? "مثال اختياري: ق / ك" : "Optional example: ق / ك"}</span>
-            <span className="block text-sm text-muted-foreground mt-1">
-              {isAr ? "تفاصيل تقدم التدريب التمهيدي" : "Starter drill progress details"}
-            </span>
-          </span>
-          <span className="text-sm text-primary font-medium">{isAr ? "عرض" : "View"}</span>
-        </summary>
-        <div className="space-y-6 px-5 pb-5">
-      <section className="rounded-3xl border border-accent/50 bg-accent/10 p-5">
-        <p className={cn("text-xs text-primary font-semibold", !isAr && "uppercase tracking-[0.18em]")}>
-          {isAr ? "الخطوة التالية بإذن الله" : "Next, insha'Allah"}
-        </p>
-        <div className="flex items-center justify-between gap-4 mt-2">
-          <div className="min-w-0">
-            <p className="font-display text-xl" data-testid="text-next-drill">
-              {isAr ? (data.lessonCompleted ? "واصل التدريب الصوتي" : "ابدأ بالدرس التمهيدي") : rec.title}
-            </p>
-            <p className="text-sm text-muted-foreground mt-1">
-              {isAr
-                ? "استمع ببطء، سجّل صوتك، وابنِ ثقةً هادئة في كل مخرج."
-                : rec.reason}
-            </p>
-          </div>
-          <span dir="rtl" lang="ar" className="font-arabic text-3xl text-primary shrink-0">{rec.arabicPrompt}</span>
-        </div>
-        <Link
-          href={rec.route || "/practice"}
-          data-testid="button-next-drill"
-          className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 min-h-12 text-sm font-semibold"
-        >
-          {isAr ? "متابعة" : "Continue"}
-          <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-        </Link>
-      </section>
-
-      <section className="rounded-3xl bg-card border border-border p-5">
-        <h2 className="font-display text-lg mb-3">{isAr ? "خريطة الوحدة الأولى" : "Starter module path"}</h2>
-        <ul className="space-y-2">
-          <li className="flex items-center gap-3 text-sm" data-testid="status-lesson">
-            {data.lessonCompleted ? <Check className="h-4 w-4 text-primary" /> : <Circle className="h-4 w-4 text-muted-foreground" />}
-            <span className={cn(!data.lessonCompleted && "text-muted-foreground")}>
-              {isAr ? "الدرس: التَّفْخِيم والتَّرْقِيق" : "Lesson: Tafkhim & Tarqiq"}
-            </span>
-            {!data.lessonCompleted && (
-              <Link href="/lesson" data-testid="link-open-lesson" className="ms-auto text-primary font-medium">
-                {isAr ? "افتح" : "Open"}
-              </Link>
-            )}
-          </li>
-          {DRILLS.map(([k, en, ar]) => {
-            const done = data.drillsCompleted.includes(k);
-            return (
-              <li key={k} className="flex items-center gap-3 text-sm" data-testid={`status-drill-${k}`}>
-                {done ? <Check className="h-4 w-4 text-primary" /> : <Circle className="h-4 w-4 text-muted-foreground" />}
-                <span className={cn(!done && "text-muted-foreground")}>{isAr ? ar : en}</span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <div className="grid md:grid-cols-2 gap-6">
+      <section className="grid gap-3 sm:grid-cols-3" aria-label={isAr ? "ملخص التقدّم" : "Progress summary"}>
         {[
-          { t: isAr ? "الأصوات المتدرَّب عليها" : "Sounds practiced", items: data.soundsPracticed, empty: "قَ  كَ" },
-          { t: isAr ? "الكلمات المتدرَّب عليها" : "Words practiced", items: data.wordsPracticed, empty: "قَلْب  كَلْب" },
-        ].map((g) => (
-          <section key={g.t} className="rounded-3xl bg-card border border-border p-5">
-            <h2 className="font-display text-lg">{g.t}</h2>
-            {g.items.length ? (
-              <div className="divide-y divide-border">
-                {g.items.map((it) => <ItemRow key={it.itemKey} it={it} isAr={isAr} />)}
-              </div>
-            ) : (
-              <div className="py-6 text-center">
-                <p dir="rtl" className="font-arabic text-3xl text-muted-foreground/50">{g.empty}</p>
-                <p className="text-sm text-muted-foreground mt-2">
-                  {isAr ? "لم تتدرّب عليها بعد." : "Not yet practiced."}
-                </p>
-              </div>
-            )}
-          </section>
+          [text.topics, learnedCount],
+          [text.quizzes, quizCount],
+          [text.practice, data?.totalAttempts ?? 0],
+        ].map(([label, value]) => (
+          <Card key={label} data-testid={`card-progress-summary-${String(label)}`}>
+            <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">{label}</CardTitle></CardHeader>
+            <CardContent><p className="font-display text-3xl">{value}</p></CardContent>
+          </Card>
         ))}
-      </div>
+      </section>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Target aria-hidden="true" className="h-5 w-5 text-primary" />
+            {text.daily}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex justify-between gap-3 text-sm">
+            <span className="font-medium">{text.today(todayChecks, preferences.dailyGoalTopics)}</span>
+            {todayChecks >= preferences.dailyGoalTopics && <Check aria-label={isAr ? "تم" : "Reached"} className="h-4 w-4 text-primary" />}
+          </div>
+          <ProgressBar value={Math.min(100, (todayChecks / preferences.dailyGoalTopics) * 100)} aria-label={text.daily} />
+          <p className="text-sm text-muted-foreground">
+            {todayChecks >= preferences.dailyGoalTopics ? text.targetDone : text.targetPending}
+          </p>
+        </CardContent>
+      </Card>
+
+      <section aria-labelledby="chapter-progress-heading">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div>
+            <h2 id="chapter-progress-heading" className="font-display text-xl">{isAr ? "تقدّم أبواب التجويد" : "Tajweed chapter progress"}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{isAr ? "كل رقم يصف ما استكشفته، وليس حكمًا على إتقانك." : "Counts show what you explored; they do not certify mastery."}</p>
+          </div>
+          <Button asChild variant="link" data-testid="link-progress-curriculum"><Link href="/lesson">{isAr ? "المنهج" : "Curriculum"}</Link></Button>
+        </div>
+        <div className="space-y-2">
+          {HAFS_UNITS.map((unit) => {
+            const learned = Object.values(localProgress.topics).filter((topic) => topic.unitId === unit.id && topic.learnedAt).length;
+            const practiceAttempts = chapterAttempts.get(unit.id) ?? 0;
+            const quizzes = chapterQuizCounts.get(unit.id) ?? 0;
+            const summary = text.chapterStatus(learned, unit.subRules.length, practiceAttempts);
+            return (
+              <Card key={unit.id} data-testid={`progress-chapter-${unit.id}`}>
+                <CardContent className="flex items-center gap-3 p-4">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary font-mono text-xs text-primary">{unit.number}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium leading-snug">{isAr ? unit.titleAr : unit.titleEn}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{learned === 0 && practiceAttempts === 0 && quizzes === 0 ? text.notStarted : summary}</p>
+                    {quizzes > 0 && <p className="mt-1 text-xs text-muted-foreground">{isAr ? `${quizzes} اختبار` : `${quizzes} quiz ${quizzes === 1 ? "attempt" : "attempts"}`}</p>}
+                  </div>
+                  <Button asChild variant="ghost" size="sm" data-testid={`link-progress-chapter-${unit.id}`} aria-label={`${text.open}: ${isAr ? unit.titleAr : unit.titleEn}`}>
+                    <Link href={`/lesson?unit=${unit.id}`}>
+                      <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </section>
+
+      <Card>
+        <CardHeader><CardTitle className="font-display text-lg">{text.recent}</CardTitle></CardHeader>
+        <CardContent>
+          {localProgress.quizAttempts.length === 0 ? (
+            <p className="py-2 text-sm text-muted-foreground">{text.noQuizzes}</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {localProgress.quizAttempts.slice(0, 8).map((attempt) => {
+                const attemptUnit = HAFS_UNITS.find((unit) => unit.id === attempt.unitIds[0]);
+                const modeLabel = attempt.mode === "topic" ? text.topic : attempt.mode === "chapter" ? text.chapter : attempt.mode === "mixed" ? text.mixed : text.baseline;
+                return (
+                  <li key={attempt.id} data-testid={`row-quiz-attempt-${attempt.id}`} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                    <div>
+                      <p className="text-sm font-medium">{attemptUnit ? `${modeLabel} · ${isAr ? attemptUnit.titleAr : attemptUnit.titleEn}` : modeLabel}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {!isAr && formatDistanceToNow(new Date(attempt.completedAt), { addSuffix: true })}
+                        {isAr ? new Date(attempt.completedAt).toLocaleDateString("ar") : ""}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">{text.result(attempt.score, attempt.total)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      <details className="rounded-xl border border-border bg-card">
+        <summary className="cursor-pointer list-none p-4">
+          <span className="font-medium">{text.optional}</span>
+          <span className="mt-1 block text-sm text-muted-foreground">{text.optionalCopy}</span>
+        </summary>
+        <div className="border-t border-border px-4 py-3">
+          <p className="text-sm text-muted-foreground">
+            {isAr
+            ? `${data?.drillsCompleted.length ?? 0} مراحل تدريب إضافية مسجلة · ${data?.soundsPracticed.length ?? 0} أصوات · ${data?.wordsPracticed.length ?? 0} كلمات`
+              : `${data?.drillsCompleted.length ?? 0} optional drill stages · ${data?.soundsPracticed.length ?? 0} sounds · ${data?.wordsPracticed.length ?? 0} words`}
+          </p>
+          <Button asChild variant="link" className="mt-2 px-0" data-testid="link-optional-contrast">
+            <Link href="/practice?unit=makharij&drill=letter">
+              {isAr ? "افتح المثال الاختياري" : "Open optional example"}
+            </Link>
+          </Button>
         </div>
       </details>
 
-      <section className="rounded-3xl bg-card border border-border p-5">
-        <h2 className="font-display text-lg mb-2">{isAr ? "أحدث المحاولات" : "Recent attempts"}</h2>
-        {data.recentAttempts.length ? (
-          <ul className="divide-y divide-border">
-            {data.recentAttempts.slice(0, 8).map((a) => (
-              <li key={a.id} className="flex items-center gap-3 py-3" data-testid={`row-attempt-${a.id}`}>
-                <span dir="rtl" lang="ar" className="font-arabic text-xl flex-1 truncate">{a.arabicText}</span>
-                <span className={cn("text-xs rounded-full px-2.5 py-1", a.rating === "close" ? "bg-primary/10 text-primary" : "bg-accent/15 text-foreground")}>
-                  {a.rating === "close"
-                    ? isAr ? "قريب" : "Close"
-                    : isAr ? "يحتاج تدريبًا" : "More practice"}
-                </span>
-                {!isAr && (
-                  <span className="text-xs text-muted-foreground w-24 text-end">
-                    {formatDistanceToNow(new Date(a.createdAt), { addSuffix: true })}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="py-6 text-center text-sm text-muted-foreground">
-            {isAr ? "ستظهر محاولاتك هنا بهدوء." : "Your attempts will appear here, quietly."}
-            <div>
-              <Link href="/practice" data-testid="link-begin-practice" className="inline-block mt-3 text-primary font-medium">
-                {isAr ? "ابدأ التدريب" : "Begin practice"}
-              </Link>
-            </div>
-          </div>
-        )}
-      </section>
-
-      <div className="text-center pt-2">
-        <button
-          onClick={() => setOpen(true)}
-          data-testid="button-reset-progress"
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-destructive min-h-11 px-4"
-        >
-          <RotateCcw className="h-4 w-4" />
-          {isAr ? "إعادة تعيين التقدّم" : "Reset progress"}
-        </button>
+      <div className="flex justify-center pt-1">
+        <Button type="button" variant="ghost" onClick={() => setConfirmReset(true)} data-testid="button-reset-progress" className="text-muted-foreground hover:text-destructive">
+          <RotateCcw aria-hidden="true" className="me-2 h-4 w-4" />
+          {text.reset}
+        </Button>
       </div>
 
-      <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogContent className="rounded-3xl" dir={isAr ? "rtl" : "ltr"}>
+      <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
+        <AlertDialogContent dir={isAr ? "rtl" : "ltr"}>
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-display">
-              {isAr ? "هل تريد البدء من جديد؟" : "Start again from the beginning?"}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {isAr
-                ? "سيؤدي هذا إلى مسح حالة الدرس وتقييماتك ومحاولاتك على هذا الجهاز ولا يمكن التراجع عنه."
-                : "This clears your lesson status, ratings and attempts on this device. It cannot be undone."}
-            </AlertDialogDescription>
+            <AlertDialogTitle>{text.resetTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{text.resetCopy}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel data-testid="button-cancel-reset" className="rounded-full">
-              {isAr ? "الاحتفاظ بالتقدّم" : "Keep progress"}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              data-testid="button-confirm-reset"
-              onClick={(e) => { e.preventDefault(); doReset(); }}
-              disabled={reset.isPending}
-              className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {reset.isPending ? (isAr ? "جارٍ المسح…" : "Resetting…") : (isAr ? "إعادة التعيين" : "Reset")}
+            <AlertDialogCancel data-testid="button-cancel-reset">{text.cancel}</AlertDialogCancel>
+            <AlertDialogAction onClick={(event) => { event.preventDefault(); doReset(); }} disabled={reset.isPending} data-testid="button-confirm-reset">
+              {reset.isPending ? (isAr ? "جارٍ المسح…" : "Clearing…") : text.confirm}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

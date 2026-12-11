@@ -1,6 +1,6 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, Home, Mic, LineChart, Languages, ClipboardCheck, Moon, Sun, Settings } from "lucide-react";
+import { BookOpen, Home, Mic, LineChart, Languages, ClipboardCheck, Moon, Sun, Settings, CircleHelp } from "lucide-react";
 import { motion } from "framer-motion";
 import { QulLogo } from "@workspace/qul-design-system/components/qul-logo";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
@@ -8,6 +8,8 @@ import { cn } from "@workspace/qul-design-system/lib/utils";
 import { useLang } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { hasCompletedOnboarding } from "@/hooks/use-onboarding";
+import { useSessionId } from "@/hooks/use-session";
+import { rememberLearningPath } from "@/lib/learning-progress";
 
 const NAV = [
   { href: "/", key: "home", en: "Home", ar: "الرئيسية", icon: Home },
@@ -19,11 +21,19 @@ const NAV = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
+  const sessionId = useSessionId();
   const { lang, setLang } = useLang();
   const { theme, toggleTheme } = useTheme();
   const isAr = lang === "ar";
   const isDark = theme === "dark";
-  const hidePrimaryNavigation = loc === "/onboarding" || !hasCompletedOnboarding();
+  const pathname = loc.split("?")[0];
+  const preAccountFlow = ["/onboarding", "/assessment", "/identity"].includes(pathname);
+  const hasAccountChoice = hasCompletedOnboarding();
+  const hidePrimaryNavigation = preAccountFlow || !hasAccountChoice;
+
+  useEffect(() => {
+    rememberLearningPath(sessionId, loc);
+  }, [loc, sessionId]);
 
   return (
     <div dir={isAr ? "rtl" : "ltr"} lang={lang} className={cn("min-h-[100dvh] flex flex-col", isAr && "font-sans")}>
@@ -123,6 +133,14 @@ export function Shell({ children }: { children: ReactNode }) {
                 <span className="hidden sm:inline">{isAr ? "الإعدادات" : "Settings"}</span>
               </Link>
             </Button>
+            {hasAccountChoice && (
+              <Button asChild variant="outline" size="sm" data-testid="link-help-header" aria-label={isAr ? "المساعدة والجولة" : "Help and tour"} className="gap-1.5 px-2 sm:px-3">
+                <Link href="/help" aria-current={pathname === "/help" ? "page" : undefined}>
+                  <CircleHelp className="h-4 w-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">{isAr ? "المساعدة" : "Help"}</span>
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
       </header>

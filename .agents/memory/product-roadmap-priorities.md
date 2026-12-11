@@ -18,7 +18,11 @@ The user considers these elements important for QUL's future roadmap:
 - Consider tafsir or rare-word explanations as optional context, not as a second core curriculum.
 - Consider a gentle daily learning goal and a Ramadan message about improving recitation quality alongside reading habits.
 - Review and revise the app flows before building a foundational Help area with a skippable/replayable guided tour and persistent FAQ; make it available to guests as well as connected users.
+- Confirmed journey direction: four onboarding steps, an optional short theory check, then a guest choice; show Quran ID as planned UI only until the learner flows are reviewed.
+- After guest entry, show a short guided tour once and keep a Help/FAQ area available from the header. Keep the tour skippable and replayable.
+- Use a consistent topic-learning structure across all nine chapters, with three focused questions per topic, a chapter quiz, a short mixed review, and progress tied to topics and quiz attempts.
+- Defer real Quran Foundation identity/account connections until the product journey and content are reviewed. Qaf references are traceable source links, not teacher approval.
 
-**Why:** The user described these as important elements for QUL's roadmap and clarified that the nine-chapter Tajweed curriculum, not the Qaf/Kaf contrast, is the product's core. They also want to review and correct user flows before building Help and Tour.
+**Why:** The user clarified that the nine-chapter Tajweed curriculum—not the Qaf/Kaf contrast—is QUL's core, then supplied and approved the updated learner journey and asked to implement it.
 
-**How to apply:** Treat them as candidate roadmap requirements, not as a confirmed implementation order or completed scope. Keep lesson, practice, quiz, and progress aligned to the same chapter/topic. Keep daily goals centered on learning and applying a Tajweed rule, not only reading volume. Clarify the 3D model direction and agree on the unified to-do list before creating tasks. Wait for the user to review the flow map before implementing Help and Tour.
+**How to apply:** Keep lesson, practice, quiz, and progress aligned to the same chapter/topic. Treat any assessment as a provisional learning suggestion, not a level or mastery score. Keep daily goals centered on topic checks. Use Quran ID only as a clearly future, non-functional preview until the user asks to connect it. Keep source review status explicit.

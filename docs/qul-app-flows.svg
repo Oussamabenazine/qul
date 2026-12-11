@@ -1,260 +1,249 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1420" viewBox="0 0 1920 1420" role="img" aria-labelledby="title description">
-  <title id="title">QUL app flow map — current product and proposed foundations</title>
-  <desc id="description">An editable flow diagram showing QUL's current first-visit flow, chapter learning flow, global settings, and proposed optional account and Help and Tour foundations.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1540" viewBox="0 0 1800 1540" role="img" aria-labelledby="title description">
+  <title id="title">QUL learner journey and product flow</title>
+  <desc id="description">Editable product map for four-step onboarding, optional theory check, guest access, the nine-chapter Tajweed learning loop, Help, settings, and future Quran ID integration.</desc>
   <defs>
     <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1" fill="#D8E3DF" opacity="0.55"/>
     </pattern>
-    <marker id="arrow-current" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#397A69" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
-    <marker id="arrow-proposed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#536862" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
-    <marker id="arrow-gap" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <marker id="arrow-future" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#D39A4B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <style>
       text { font-family: "Space Grotesk", "IBM Plex Sans Arabic", sans-serif; fill: #203C4A; }
       .title { font-size: 42px; font-weight: 700; letter-spacing: -1px; }
-      .subtitle { font-size: 18px; fill: #536862; }
-      .eyebrow { font-size: 14px; font-weight: 700; letter-spacing: 1.8px; fill: #397A69; }
+      .subtitle { font-size: 17px; fill: #536862; }
+      .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 1.8px; fill: #397A69; }
       .section-title { font-size: 22px; font-weight: 700; }
-      .node-title { font-size: 18px; font-weight: 700; }
-      .node-copy { font-size: 14px; fill: #536862; }
-      .small { font-size: 12px; fill: #536862; }
-      .tiny { font-size: 11px; fill: #536862; }
-      .label { font-size: 12px; font-weight: 700; letter-spacing: 0.7px; }
+      .node-title { font-size: 17px; font-weight: 700; }
+      .node-copy { font-size: 13px; fill: #536862; }
+      .small { font-size: 11px; fill: #536862; }
+      .tiny { font-size: 10px; fill: #536862; }
+      .label { font-size: 10px; font-weight: 700; letter-spacing: .8px; }
       .panel { fill: #FFFFFF; stroke: #D8E3DF; stroke-width: 1.5; }
       .node { fill: #FFFFFF; stroke: #397A69; stroke-width: 2; }
-      .preview { fill: #FFFFFF; stroke: #D39A4B; stroke-width: 2; }
-      .proposed { fill: #F9FBFB; stroke: #397A69; stroke-width: 2; stroke-dasharray: 9 7; }
-      .gap { fill: #EDF2F0; stroke: #D39A4B; stroke-width: 1.5; }
-      .current-line { fill: none; stroke: #397A69; stroke-width: 2.5; marker-end: url(#arrow-current); }
-      .proposed-line { fill: none; stroke: #536862; stroke-width: 2.2; stroke-dasharray: 8 7; marker-end: url(#arrow-proposed); }
-      .gap-line { fill: none; stroke: #D39A4B; stroke-width: 2.2; stroke-dasharray: 4 6; marker-end: url(#arrow-gap); }
-      .green-fill { fill: #E6F0EB; }
-      .gold-fill { fill: #EDF2F0; }
-      .tag-current { fill: #397A69; }
-      .tag-preview { fill: #D39A4B; }
-      .tag-proposed { fill: #E6F0EB; stroke: #D8E3DF; stroke-width: 1; }
-      .tag-text-light { font-size: 10px; font-weight: 700; letter-spacing: 0.8px; fill: #FFFFFF; }
-      .tag-text-dark { font-size: 10px; font-weight: 700; letter-spacing: 0.8px; fill: #203C4A; }
+      .future { fill: #F9FBFB; stroke: #D39A4B; stroke-width: 2; stroke-dasharray: 8 6; }
+      .soft { fill: #E6F0EB; stroke: #D8E3DF; stroke-width: 1.5; }
+      .tag { fill: #397A69; }
+      .tag-future { fill: #D39A4B; }
+      .tag-text-light { fill: #FFFFFF; font-size: 9px; font-weight: 700; letter-spacing: .7px; }
+      .tag-text-dark { fill: #203C4A; font-size: 9px; font-weight: 700; letter-spacing: .7px; }
+      .line { fill: none; stroke: #397A69; stroke-width: 2.4; marker-end: url(#arrow); }
+      .line-muted { fill: none; stroke: #536862; stroke-width: 2; marker-end: url(#arrow-muted); }
+      .line-future { fill: none; stroke: #D39A4B; stroke-width: 2; stroke-dasharray: 7 6; marker-end: url(#arrow-future); }
     </style>
   </defs>
 
-  <rect width="1920" height="1420" fill="#F9FBFB"/>
-  <rect width="1920" height="1420" fill="url(#dot-grid)"/>
+  <rect width="1800" height="1540" fill="#F9FBFB"/>
+  <rect width="1800" height="1540" fill="url(#dot-grid)"/>
 
   <g id="header">
-    <text x="64" y="62" class="eyebrow">QUL · PRODUCT FLOW MAP</text>
-    <text x="64" y="116" class="title">Current journeys to review</text>
-    <text x="64" y="150" class="subtitle">Current app routes are solid. Preview-only items are gold. Dashed items are proposed foundations, not built features.</text>
-
-    <g id="legend" transform="translate(1180 52)">
-      <rect x="0" y="0" width="676" height="104" rx="18" class="panel"/>
-      <line x1="24" y1="34" x2="74" y2="34" stroke="#397A69" stroke-width="3"/>
-      <text x="88" y="39" class="small">Available now</text>
-      <line x1="244" y1="34" x2="294" y2="34" stroke="#D39A4B" stroke-width="3"/>
-      <text x="308" y="39" class="small">Preview / current flow gap</text>
-      <line x1="24" y1="73" x2="74" y2="73" stroke="#536862" stroke-width="2.5" stroke-dasharray="8 7"/>
-      <text x="88" y="78" class="small">Proposed after flow review</text>
-      <text x="344" y="78" class="small">Editable draft · 11 Dec 2026</text>
+    <text x="56" y="54" class="eyebrow">QUL · LEARNER JOURNEY MAP</text>
+    <text x="56" y="105" class="title">One chapter at a time</text>
+    <text x="56" y="137" class="subtitle">Current target flow · nine-chapter Hafs Tajweed curriculum · guest-first · teacher-validated recitation</text>
+    <g id="legend" transform="translate(1215 38)">
+      <rect width="530" height="112" rx="18" class="panel"/>
+      <line x1="22" y1="34" x2="68" y2="34" stroke="#397A69" stroke-width="3"/>
+      <text x="80" y="38" class="small">Built / available</text>
+      <line x1="230" y1="34" x2="276" y2="34" stroke="#D39A4B" stroke-width="2.5" stroke-dasharray="7 6"/>
+      <text x="288" y="38" class="small">Future / not connected</text>
+      <text x="22" y="76" class="small">Content status: Qaf passages are source references, not teacher approval.</text>
+      <text x="22" y="96" class="tiny">Edit node text, IDs, and connectors in this SVG to revise the flow.</text>
     </g>
   </g>
 
-  <g id="first-visit-current">
-    <text x="64" y="214" class="eyebrow">01 · FIRST VISIT — CURRENT</text>
-    <rect x="48" y="232" width="1824" height="314" rx="28" class="panel"/>
+  <g id="first-visit">
+    <text x="56" y="196" class="eyebrow">01 · FIRST VISIT</text>
+    <rect x="40" y="214" width="1720" height="322" rx="26" class="panel"/>
 
-    <g id="first-visit-start">
-      <circle cx="112" cy="374" r="45" fill="#FFFFFF" stroke="#397A69" stroke-width="2.5"/>
-      <text x="112" y="369" text-anchor="middle" class="node-title">First</text>
-      <text x="112" y="391" text-anchor="middle" class="node-title">visit</text>
+    <g id="start">
+      <circle cx="96" cy="360" r="38" class="soft"/>
+      <text x="96" y="355" text-anchor="middle" class="node-title">Start</text>
+      <text x="96" y="376" text-anchor="middle" class="small">guest-first</text>
     </g>
-    <path d="M 157 374 H 194" class="current-line"/>
+    <path d="M 134 360 H 174" class="line"/>
 
-    <g id="onboarding-current">
-      <rect x="202" y="286" width="380" height="176" rx="20" class="node"/>
-      <rect x="222" y="304" width="98" height="23" rx="11.5" class="tag-current"/>
-      <text x="271" y="320" text-anchor="middle" class="tag-text-light">CURRENT</text>
-      <text x="222" y="356" class="node-title">Onboarding · 7 steps</text>
-      <text x="222" y="384" class="node-copy">Goal · Tajweed familiarity · Arabic-script readiness</text>
-      <text x="222" y="407" class="node-copy">Optional chapter choice and theory check</text>
-      <text x="222" y="434" class="small">Skip setup is available; reading readiness is not a gate.</text>
+    <g id="onboarding">
+      <rect x="182" y="282" width="290" height="156" rx="18" class="node"/>
+      <rect x="200" y="299" width="78" height="20" rx="10" class="tag"/>
+      <text x="239" y="313" text-anchor="middle" class="tag-text-light">4 STEPS</text>
+      <text x="200" y="348" class="node-title">Onboarding</text>
+      <text x="200" y="374" class="node-copy">Welcome · learning goal</text>
+      <text x="200" y="397" class="node-copy">Arabic-script comfort · daily target</text>
+      <text x="200" y="422" class="small">Each step can be skipped.</text>
     </g>
-    <path d="M 582 374 H 626" class="current-line"/>
+    <path d="M 472 360 H 520" class="line"/>
 
-    <g id="onboarding-choice">
-      <path d="M 684 316 L 742 374 L 684 432 L 626 374 Z" fill="#E6F0EB" stroke="#397A69" stroke-width="2"/>
-      <text x="684" y="368" text-anchor="middle" class="small" font-weight="700">Continue</text>
-      <text x="684" y="386" text-anchor="middle" class="small" font-weight="700">or skip?</text>
+    <g id="starter-check">
+      <rect x="528" y="282" width="292" height="156" rx="18" class="node"/>
+      <rect x="546" y="299" width="102" height="20" rx="10" class="tag"/>
+      <text x="597" y="313" text-anchor="middle" class="tag-text-light">OPTIONAL</text>
+      <text x="546" y="348" class="node-title">Theory starter check</text>
+      <text x="546" y="374" class="node-copy">Five questions from selected topics</text>
+      <text x="546" y="397" class="node-copy">Suggests where to begin</text>
+      <text x="546" y="422" class="small">Not a level, mastery, or recitation test.</text>
+    </g>
+    <path d="M 820 360 H 868" class="line"/>
+
+    <g id="identity-choice">
+      <rect x="876" y="282" width="278" height="156" rx="18" class="node"/>
+      <text x="896" y="322" class="node-title">Choose access</text>
+      <text x="896" y="350" class="node-copy">Continue as a guest</text>
+      <text x="896" y="374" class="node-copy">or see Quran ID as a future option.</text>
+      <text x="896" y="404" class="small">No account is required to learn.</text>
+      <text x="896" y="423" class="small">Quran ID is not connected yet.</text>
+    </g>
+    <path d="M 1154 360 H 1202" class="line"/>
+
+    <g id="guest">
+      <rect x="1210" y="302" width="210" height="116" rx="18" class="node"/>
+      <text x="1230" y="344" class="node-title">Guest mode</text>
+      <text x="1230" y="372" class="node-copy">Enter the app</text>
+      <text x="1230" y="394" class="small">Anonymous progress</text>
+    </g>
+    <path d="M 1420 360 H 1462" class="line"/>
+
+    <g id="first-tour">
+      <rect x="1470" y="302" width="248" height="116" rx="18" class="node"/>
+      <text x="1490" y="344" class="node-title">Guided tour</text>
+      <text x="1490" y="372" class="node-copy">Shown once after guest entry</text>
+      <text x="1490" y="394" class="small">Skip · replay later from Help</text>
     </g>
 
-    <path d="M 718 340 C 742 320 748 320 778 320" class="current-line"/>
-    <g id="guest-path-current">
-      <rect x="786" y="274" width="248" height="102" rx="18" class="node"/>
-      <rect x="804" y="289" width="98" height="22" rx="11" class="tag-current"/>
-      <text x="853" y="304" text-anchor="middle" class="tag-text-light">CURRENT</text>
-      <text x="804" y="337" class="node-title">Continue as guest</text>
-      <text x="804" y="359" class="small">No account required</text>
+    <g id="quran-id-future">
+      <rect x="876" y="458" width="278" height="54" rx="14" class="future"/>
+      <text x="894" y="481" class="node-copy">Future: connect Quran ID</text>
+      <text x="894" y="499" class="tiny">No sign-in or API connection in this build.</text>
     </g>
-    <path d="M 1034 325 H 1074" class="current-line"/>
-    <g id="selected-lesson-current">
-      <rect x="1082" y="274" width="250" height="102" rx="18" class="node"/>
-      <text x="1102" y="311" class="node-title">Suggested lesson</text>
-      <text x="1102" y="336" class="node-copy">Opens the selected / suggested</text>
-      <text x="1102" y="357" class="node-copy">chapter in the curriculum.</text>
+    <path d="M 1015 438 V 450" class="line-future"/>
+  </g>
+
+  <g id="core-learning-loop">
+    <text x="56" y="585" class="eyebrow">02 · THE NINE-CHAPTER LEARNING LOOP</text>
+    <rect x="40" y="603" width="1720" height="590" rx="26" class="panel"/>
+    <text x="72" y="642" class="small">Home is a brief resume point; the curriculum owns the nine chapter details.</text>
+
+    <g id="home">
+      <rect x="72" y="682" width="222" height="144" rx="18" class="node"/>
+      <circle cx="101" cy="711" r="13" class="soft"/>
+      <text x="101" y="715" text-anchor="middle" class="label">1</text>
+      <text x="96" y="750" class="node-title">Home</text>
+      <text x="96" y="776" class="node-copy">Resume last touchpoint</text>
+      <text x="96" y="799" class="node-copy">See today’s topic goal</text>
+    </g>
+    <path d="M 294 754 H 330" class="line"/>
+
+    <g id="curriculum">
+      <rect x="338" y="682" width="238" height="144" rx="18" class="node"/>
+      <circle cx="367" cy="711" r="13" class="soft"/>
+      <text x="367" y="715" text-anchor="middle" class="label">2</text>
+      <text x="362" y="750" class="node-title">Curriculum</text>
+      <text x="362" y="776" class="node-copy">Choose one of nine</text>
+      <text x="362" y="799" class="node-copy">Hafs Tajweed chapters</text>
+    </g>
+    <path d="M 576 754 H 612" class="line"/>
+
+    <g id="topic-learning">
+      <rect x="620" y="682" width="270" height="144" rx="18" class="node"/>
+      <circle cx="649" cy="711" r="13" class="soft"/>
+      <text x="649" y="715" text-anchor="middle" class="label">3</text>
+      <text x="644" y="750" class="node-title">Topic learning card</text>
+      <text x="644" y="776" class="node-copy">Rule · explanation · example</text>
+      <text x="644" y="799" class="node-copy">Source reference · review status</text>
+    </g>
+    <path d="M 890 754 C 915 754 912 716 938 716" class="line"/>
+    <path d="M 890 754 C 915 754 912 934 938 934" class="line"/>
+
+    <g id="guided-practice">
+      <rect x="946" y="662" width="302" height="162" rx="18" class="node"/>
+      <circle cx="975" cy="691" r="13" class="soft"/>
+      <text x="975" y="695" text-anchor="middle" class="label">4</text>
+      <text x="970" y="730" class="node-title">Guided Practice · same topic</text>
+      <text x="970" y="756" class="node-copy">Example · reviewed audio if available</text>
+      <text x="970" y="779" class="node-copy">Local recording · self-reflection</text>
+      <text x="970" y="803" class="small">Optional 2D/3D guide only when relevant.</text>
     </g>
 
-    <path d="M 718 408 C 742 428 748 428 778 428" class="current-line"/>
-    <g id="skip-path-current">
-      <rect x="786" y="394" width="248" height="68" rx="16" class="node"/>
-      <text x="806" y="422" class="node-title">Skip setup</text>
-      <text x="806" y="444" class="small">Goes to Home</text>
-    </g>
-    <path d="M 1034 428 H 1074" class="current-line"/>
-    <g id="home-after-skip">
-      <rect x="1082" y="394" width="250" height="68" rx="16" class="node"/>
-      <text x="1102" y="422" class="node-title">Home</text>
-      <text x="1102" y="444" class="small">Browse all 9 chapters</text>
+    <g id="topic-quiz">
+      <rect x="946" y="870" width="302" height="162" rx="18" class="node"/>
+      <circle cx="975" cy="899" r="13" class="soft"/>
+      <text x="975" y="903" text-anchor="middle" class="label">5</text>
+      <text x="970" y="938" class="node-title">Topic quiz · same topic</text>
+      <text x="970" y="964" class="node-copy">Three focused theory questions</text>
+      <text x="970" y="987" class="node-copy">Explanation and source reference</text>
+      <text x="970" y="1011" class="small">Score describes this attempt only.</text>
     </g>
 
-    <g id="account-preview-current">
-      <rect x="1382" y="274" width="454" height="188" rx="20" class="preview"/>
-      <rect x="1402" y="292" width="142" height="22" rx="11" class="tag-preview"/>
-      <text x="1473" y="307" text-anchor="middle" class="tag-text-light">PREVIEW ONLY</text>
-      <text x="1402" y="342" class="node-title">Accounts are not connected</text>
-      <text x="1402" y="370" class="node-copy">Settings shows Google, Apple, and Quran ID options,</text>
-      <text x="1402" y="392" class="node-copy">but sign-in and account linking are not implemented.</text>
-      <text x="1402" y="425" class="small">Current working path: continue as a guest.</text>
+    <path d="M 1248 742 C 1288 742 1288 800 1314 800" class="line-muted"/>
+    <path d="M 1248 948 C 1288 948 1288 852 1314 852" class="line-muted"/>
+    <g id="chapter-and-mixed-review">
+      <rect x="1322" y="732" width="360" height="194" rx="18" class="node"/>
+      <text x="1344" y="770" class="node-title">Broader review options</text>
+      <text x="1344" y="798" class="node-copy">Chapter quiz · three questions per topic</text>
+      <text x="1344" y="824" class="node-copy">Mixed review · one question per topic</text>
+      <text x="1344" y="850" class="node-copy">Start from a topic link or review a chapter</text>
+      <text x="1344" y="889" class="small">Results link back to the chapter and practice.</text>
+    </g>
+
+    <path d="M 1502 926 V 975" class="line"/>
+    <g id="progress">
+      <rect x="1322" y="983" width="360" height="142" rx="18" class="node"/>
+      <circle cx="1351" cy="1012" r="13" class="soft"/>
+      <text x="1351" y="1016" text-anchor="middle" class="label">6</text>
+      <text x="1346" y="1051" class="node-title">Progress</text>
+      <text x="1346" y="1077" class="node-copy">Topics read · quiz attempts</text>
+      <text x="1346" y="1100" class="node-copy">Practice attempts · daily target</text>
+    </g>
+
+    <g id="optional-contrast">
+      <rect x="72" y="888" width="818" height="152" rx="18" class="soft"/>
+      <text x="96" y="926" class="node-title">Optional contextual example: ق / ك</text>
+      <text x="96" y="954" class="node-copy">Keep the existing contrast drill and its visual guide inside relevant practice.</text>
+      <text x="96" y="979" class="node-copy">Do not organize the curriculum, Home, or every chapter around this letter pair.</text>
+      <text x="96" y="1015" class="small">The same learning pattern applies to each rule; the teaching content and modality vary.</text>
     </g>
   </g>
 
-  <g id="chapter-learning-flow">
-    <text x="64" y="594" class="eyebrow">02 · CHAPTER LEARNING — CURRENT ROUTES + CONNECTION GAP</text>
-    <rect x="48" y="612" width="1824" height="446" rx="28" class="panel"/>
-    <text x="78" y="650" class="small">The same nine chapters appear in Home, Lesson, Guided Practice, and Quiz. The chapter is not always carried between screens.</text>
+  <g id="shared-controls">
+    <text x="56" y="1251" class="eyebrow">03 · SHARED CONTROLS, SOURCES, AND INTEGRATION BOUNDARIES</text>
+    <rect x="40" y="1268" width="1720" height="220" rx="26" class="panel"/>
 
-    <g id="home-screen">
-      <rect x="74" y="694" width="222" height="152" rx="20" class="node"/>
-      <circle cx="104" cy="724" r="14" class="green-fill"/>
-      <text x="104" y="729" text-anchor="middle" class="label">1</text>
-      <text x="98" y="762" class="node-title">Home</text>
-      <text x="98" y="788" class="node-copy">Choose among 9 chapters</text>
-      <text x="98" y="811" class="node-copy">or use the main navigation.</text>
-      <text x="98" y="833" class="tiny">Current</text>
-    </g>
-    <path d="M 296 770 H 332" class="current-line"/>
-
-    <g id="lesson-screen">
-      <rect x="340" y="694" width="260" height="152" rx="20" class="node"/>
-      <circle cx="370" cy="724" r="14" class="green-fill"/>
-      <text x="370" y="729" text-anchor="middle" class="label">2</text>
-      <text x="364" y="762" class="node-title">Chapter lesson</text>
-      <text x="364" y="788" class="node-copy">Rule cards, Quran examples,</text>
-      <text x="364" y="811" class="node-copy">source references, and context.</text>
-      <text x="364" y="833" class="tiny">Complete lesson → Practice</text>
-    </g>
-    <path d="M 600 770 H 636" class="current-line"/>
-
-    <g id="practice-screen">
-      <rect x="644" y="694" width="304" height="152" rx="20" class="node"/>
-      <circle cx="674" cy="724" r="14" class="green-fill"/>
-      <text x="674" y="729" text-anchor="middle" class="label">3</text>
-      <text x="668" y="762" class="node-title">Guided Practice</text>
-      <text x="668" y="788" class="node-copy">Choose a chapter topic; listen,</text>
-      <text x="668" y="811" class="node-copy">record, and self-rate.</text>
-      <text x="668" y="833" class="tiny">Optional ق / ك examples in relevant chapters</text>
+    <g id="settings-help">
+      <rect x="72" y="1300" width="422" height="148" rx="18" class="node"/>
+      <text x="94" y="1337" class="node-title">Settings · always at the top</text>
+      <text x="94" y="1364" class="node-copy">Language (LTR / RTL) · light / dark · daily goal</text>
+      <text x="94" y="1388" class="node-copy">Guest status · Quran ID preview · Help entry</text>
+      <text x="94" y="1422" class="small">Help stays available; FAQ and tour live there.</text>
     </g>
 
-    <path d="M 948 770 H 1004" class="gap-line"/>
+    <path d="M 494 1374 H 538" class="line-muted"/>
 
-    <g id="quiz-screen">
-      <rect x="1012" y="694" width="276" height="152" rx="20" class="node"/>
-      <circle cx="1042" cy="724" r="14" class="green-fill"/>
-      <text x="1042" y="729" text-anchor="middle" class="label">4</text>
-      <text x="1036" y="762" class="node-title">Chapter quiz</text>
-      <text x="1036" y="788" class="node-copy">Choose a chapter, answer</text>
-      <text x="1036" y="811" class="node-copy">questions, review explanations.</text>
-      <text x="1036" y="833" class="tiny">Results: retake · lesson · practice</text>
+    <g id="content-review">
+      <rect x="546" y="1300" width="496" height="148" rx="18" class="node"/>
+      <text x="568" y="1337" class="node-title">Content and source review</text>
+      <text x="568" y="1364" class="node-copy">Qaf passages support traceable references.</text>
+      <text x="568" y="1388" class="node-copy">A qualified Tajweed teacher must verify content.</text>
+      <text x="568" y="1422" class="small">Do not label Qaf indexing as scholar approval.</text>
     </g>
 
-    <path d="M 1288 770 H 1344" class="gap-line"/>
+    <path d="M 1042 1374 H 1086" class="line-future"/>
 
-    <g id="progress-screen">
-      <rect x="1352" y="694" width="282" height="152" rx="20" class="node"/>
-      <circle cx="1382" cy="724" r="14" class="green-fill"/>
-      <text x="1382" y="729" text-anchor="middle" class="label">5</text>
-      <text x="1376" y="762" class="node-title">Progress</text>
-      <text x="1376" y="788" class="node-copy">Chapter attempt counts and</text>
-      <text x="1376" y="811" class="node-copy">latest self-ratings.</text>
-      <text x="1376" y="833" class="tiny">Can return to lesson / practice</text>
-    </g>
-
-    <g id="loop-gap-callout">
-      <rect x="74" y="882" width="1760" height="132" rx="18" class="gap"/>
-      <text x="100" y="916" class="label" fill="#203C4A">FLOW GAP TO REVIEW</text>
-      <text x="100" y="946" class="node-title">Practice does not currently lead directly to the matching chapter quiz.</text>
-      <text x="100" y="975" class="node-copy">Learners reach Quiz through the main navigation and choose a chapter again. The intended loop is: Lesson → same-chapter Practice → same-chapter Quiz → Progress.</text>
-      <text x="100" y="997" class="small">The chapter pages exist; connecting and preserving the selected chapter is the flow decision to review.</text>
-    </g>
-  </g>
-
-  <g id="shared-and-proposed-foundations">
-    <text x="64" y="1104" class="eyebrow">03 · SHARED CONTROLS + FOUNDATIONS TO REVIEW</text>
-    <rect x="48" y="1122" width="1824" height="250" rx="28" class="panel"/>
-
-    <g id="global-controls-current">
-      <rect x="74" y="1160" width="390" height="172" rx="20" class="node"/>
-      <rect x="94" y="1177" width="98" height="22" rx="11" class="tag-current"/>
-      <text x="143" y="1192" text-anchor="middle" class="tag-text-light">CURRENT</text>
-      <text x="94" y="1227" class="node-title">Global controls</text>
-      <text x="94" y="1252" class="node-copy">Header: English / Arabic · light / dark · Settings</text>
-      <text x="94" y="1275" class="node-copy">Settings: guest status + preview-only account options</text>
-      <text x="94" y="1307" class="small">Main nav: Home · Lesson · Practice · Quiz · Progress</text>
-    </g>
-
-    <path d="M 464 1246 H 510" class="proposed-line"/>
-
-    <g id="help-hub-proposed">
-      <rect x="518" y="1160" width="386" height="172" rx="20" class="proposed"/>
-      <rect x="538" y="1177" width="116" height="22" rx="11" class="tag-proposed"/>
-      <text x="596" y="1192" text-anchor="middle" class="tag-text-dark">PROPOSED</text>
-      <text x="538" y="1227" class="node-title">Persistent Help area</text>
-      <text x="538" y="1252" class="node-copy">Obvious Help entry in the header, available</text>
-      <text x="538" y="1275" class="node-copy">to guests and signed-in users across the app.</text>
-      <text x="538" y="1307" class="small">Foundational update after you revise these flows.</text>
-    </g>
-
-    <path d="M 904 1210 H 950" class="proposed-line"/>
-    <path d="M 904 1284 C 928 1284 930 1305 950 1305" class="proposed-line"/>
-
-    <g id="guided-tour-proposed">
-      <rect x="958" y="1150" width="330" height="108" rx="18" class="proposed"/>
-      <text x="980" y="1184" class="node-title">Guided tour</text>
-      <text x="980" y="1209" class="node-copy">Short · skippable · replayable</text>
-      <text x="980" y="1233" class="small">Offer after guest / account choice.</text>
-    </g>
-
-    <g id="faq-proposed">
-      <rect x="958" y="1270" width="330" height="82" rx="18" class="proposed"/>
-      <text x="980" y="1304" class="node-title">FAQ and navigation help</text>
-      <text x="980" y="1328" class="small">Grouped answers; always available.</text>
-    </g>
-
-    <g id="identity-flow-open">
-      <rect x="1340" y="1160" width="494" height="172" rx="20" class="preview"/>
-      <rect x="1360" y="1177" width="172" height="22" rx="11" class="tag-preview"/>
-      <text x="1446" y="1192" text-anchor="middle" class="tag-text-light">OPEN FOR REVIEW</text>
-      <text x="1360" y="1227" class="node-title">Optional identity choice</text>
-      <text x="1360" y="1252" class="node-copy">Possible flow: Guest (works today) or connect Quran ID (future).</text>
-      <text x="1360" y="1275" class="node-copy">Google / Apple / Quran ID buttons in Settings are preview-only.</text>
-      <text x="1360" y="1307" class="small">Decide whether this belongs after onboarding or in Settings.</text>
+    <g id="quran-foundation-later">
+      <rect x="1094" y="1300" width="588" height="148" rx="18" class="future"/>
+      <rect x="1114" y="1317" width="94" height="19" rx="9.5" class="tag-future"/>
+      <text x="1161" y="1330" text-anchor="middle" class="tag-text-light">LATER</text>
+      <text x="1114" y="1365" class="node-title">Quran Foundation APIs and Quran ID</text>
+      <text x="1114" y="1391" class="node-copy">Real integration follows UI and content review.</text>
+      <text x="1114" y="1417" class="small">Do not present planned connections as working.</text>
     </g>
   </g>
 
   <g id="footer">
-    <text x="64" y="1402" class="tiny">This is a discussion map of current screens and candidate foundations—not a confirmed final sitemap. Edit the labeled SVG groups, connectors, or copy to revise the journeys.</text>
+    <text x="56" y="1520" class="tiny">Editable flow map · Current implementation is not teacher-approved content. Lesson examples, quiz questions, and source-to-topic mapping still require qualified review.</text>
   </g>
 </svg>
