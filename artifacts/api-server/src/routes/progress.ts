@@ -6,7 +6,7 @@ import {
   CompleteLessonBody,
   RecordAttemptBody,
 } from "@workspace/api-zod";
-import { buildChapterProgress } from "./progress-summary";
+import { buildChapterProgress, HAFS_UNIT_IDS } from "./progress-summary";
 
 const router: IRouter = Router();
 
@@ -17,7 +17,7 @@ const ACTIVE_DRILL_TYPES = [
   "quran_example",
 ] as const;
 
-type DrillTypeValue = (typeof ALL_DRILL_TYPES)[number];
+type DrillTypeValue = (typeof ACTIVE_DRILL_TYPES)[number];
 
 async function ensureSession(sessionId: string) {
   const existing = await db

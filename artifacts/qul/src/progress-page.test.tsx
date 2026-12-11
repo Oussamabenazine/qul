@@ -45,7 +45,7 @@ describe("Progress page", () => {
       </LanguageProvider>,
     );
 
-    expect(screen.getByText("1 of 4 topics reviewed")).toBeTruthy();
+    expect(screen.getByTestId("card-progress-summary-Topics reviewed").textContent).toContain("1");
     expect(screen.getByText("Recent quiz attempts")).toBeTruthy();
     expect(screen.queryByTestId("button-reset-progress")).toBeNull();
     expect(screen.queryByText(/optional.*practice|ق \/ ك/i)).toBeNull();

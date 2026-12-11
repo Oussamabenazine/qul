@@ -54,7 +54,7 @@ describe("quiz answer feedback", () => {
     expect(correctButton.className).toContain("border-primary");
     expect(screen.getByTestId("quiz-explanation").className).toContain("border-destructive");
     expect(screen.getByTestId("status-quiz-review").textContent).toContain("awaiting qualified teacher review");
-    expect(screen.queryByText(/Optional example|Qaf vs\\. Kaf|ق \\/ ك/i)).toBeNull();
+    expect(screen.queryByText(/Optional example|Qaf vs. Kaf|ق\s*\/\s*ك/i)).toBeNull();
   });
 
   it("shows a distinct positive state for a correct answer", () => {

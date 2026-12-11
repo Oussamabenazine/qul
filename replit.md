@@ -22,7 +22,7 @@ A calm, mobile-first Quran pronunciation and Tajweed companion helping Muslims b
 ## Where things live
 
 - `artifacts/qul/` — Mobile-first React frontend (`src/pages/home.tsx`, `lesson.tsx`, `practice.tsx`, `progress.tsx`, `src/components/articulation.tsx`, `recorder.tsx`, `audio-button.tsx`)
-- `artifacts/qul/public/audio/` — Local Arabic model audio files (`qaf.mp3`, `kaf.mp3`, `qaf-slow.mp3`, `kaf-slow.mp3`, `alternation.mp3`, `qalb.mp3`, `kalb.mp3`, `quran-example.mp3`)
+- `artifacts/qul/public/audio/` — Local audio assets; only link recordings that are reviewed for the selected curriculum topic.
 - `lib/api-spec/openapi.yaml` — OpenAPI contract for progress endpoints
 - `lib/db/src/schema/practice.ts` — PostgreSQL schema (`practice_sessions`, `practice_attempts`)
 - `artifacts/api-server/src/routes/progress.ts` — Express routes for anonymous session progress tracking

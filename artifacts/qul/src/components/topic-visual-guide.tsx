@@ -3,7 +3,6 @@ import {
   ArrowLeftRight,
   ArrowUp,
   AudioLines,
-  CircleCheck,
   CircleDot,
   Layers,
   Pause,
@@ -82,6 +81,8 @@ export function TopicVisualGuide({
   const Icon = FAMILY_ICON[meta.family];
   const labels = isAr ? ["الإشارة", "الحكم", "المثال"] : ["Cue", "Rule", "Example"];
   const steps = [formula || example, title, example];
+  const strokeFor = (step: number) => activeStep === step ? "stroke-primary" : "stroke-muted-foreground/40";
+  const fillFor = (step: number) => activeStep === step ? "fill-primary" : "fill-secondary";
 
   return (
     <section
@@ -119,43 +120,126 @@ export function TopicVisualGuide({
         </div>
       </header>
 
-      <div className={cn("grid grid-cols-3 gap-2", view === "3d" && "perspective-[900px]")}>
+      <div
+        className={cn(
+          "mb-3 grid h-24 place-items-center overflow-hidden rounded-xl bg-secondary/50 [perspective:900px]",
+        )}
+        data-view={view}
+      >
+        <svg
+          viewBox="0 0 320 88"
+          role="img"
+          aria-label={isAr ? meta.ar : meta.en}
+          className={cn(
+            "h-full w-full max-w-sm text-primary transition-transform duration-300 motion-reduce:transition-none",
+            view === "3d" && "drop-shadow-md",
+          )}
+          style={view === "3d" ? { transform: "rotateX(18deg) rotateY(-8deg) scale(.94)" } : undefined}
+        >
+          {meta.family === "place" && (
+            <>
+              <path d="M38 44H282" className="stroke-border" strokeWidth="4" strokeLinecap="round" />
+              {[0, 1, 2].map((step) => (
+                <g key={step}>
+                  <circle cx={72 + step * 88} cy="44" r="18" className={cn(fillFor(step), strokeFor(step))} strokeWidth="3" />
+                  <circle cx={72 + step * 88} cy="44" r="5" className="fill-background" />
+                </g>
+              ))}
+            </>
+          )}
+          {(meta.family === "air" || meta.family === "flow") && (
+            <>
+              <path d="M24 44C48 14 70 74 96 44S144 14 168 44s48 30 72 0 34-24 56 0" className="stroke-border" strokeWidth="4" fill="none" strokeLinecap="round" />
+              <path d={activeStep === 0 ? "M24 44C48 14 70 74 96 44" : activeStep === 1 ? "M96 44C120 14 144 14 168 44" : "M168 44s48 30 72 0 34-24 56 0"} className="stroke-primary" strokeWidth="5" fill="none" strokeLinecap="round" />
+              {[42, 130, 218].map((cx, step) => <circle key={cx} cx={cx} cy="44" r="8" className={cn(fillFor(step), strokeFor(step))} strokeWidth="3" />)}
+            </>
+          )}
+          {(meta.family === "join" || meta.family === "conceal") && (
+            <>
+              <path d="M40 44H280" className="stroke-border" strokeWidth="4" strokeLinecap="round" />
+              <circle cx="66" cy="44" r="17" className={cn(fillFor(0), strokeFor(0))} strokeWidth="3" />
+              <circle cx="160" cy="44" r="19" className={cn(fillFor(1), strokeFor(1))} strokeWidth="3" />
+              <circle cx="254" cy="44" r="17" className={cn(fillFor(2), strokeFor(2))} strokeWidth="3" />
+              {meta.family === "join" && <path d="m119 38 25 6-25 6m82-12-25 6 25 6" className="stroke-primary" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+              {meta.family === "conceal" && <rect x="136" y="18" width="48" height="52" rx="18" className="fill-background/70 stroke-primary" strokeWidth="2" />}
+            </>
+          )}
+          {meta.family === "nasal" && (
+            <>
+              <circle cx="72" cy="44" r="15" className={cn(fillFor(0), strokeFor(0))} strokeWidth="3" />
+              <path d="M87 44h42m0 0c44 0 38-25 78-25h42m-120 25c44 0 38 25 78 25h42" className="stroke-border" strokeWidth="4" fill="none" strokeLinecap="round" />
+              <path d={activeStep === 0 ? "M87 44h42" : activeStep === 1 ? "M129 44c44 0 38-25 78-25h42" : "M129 44c44 0 38 25 78 25h42"} className="stroke-primary" strokeWidth="5" fill="none" strokeLinecap="round" />
+              <circle cx="270" cy="19" r="9" className={cn(fillFor(1), strokeFor(1))} strokeWidth="3" />
+              <circle cx="270" cy="69" r="9" className={cn(fillFor(2), strokeFor(2))} strokeWidth="3" />
+            </>
+          )}
+          {meta.family === "timing" && (
+            <>
+              {[0, 1, 2].map((step) => (
+                <g key={step}>
+                  <rect x={32 + step * 94} y={activeStep === step ? 24 : 34} width={66} height={activeStep === step ? 40 : 20} rx="10" className={cn(fillFor(step), strokeFor(step))} strokeWidth="3" />
+                  <path d={`M${42 + step * 94} 44h${46}`} className={activeStep === step ? "stroke-primary-foreground" : "stroke-muted-foreground"} strokeWidth="2" strokeLinecap="round" />
+                </g>
+              ))}
+            </>
+          )}
+          {meta.family === "quality" && (
+            <>
+              <path d="M38 68H282" className="stroke-border" strokeWidth="3" strokeLinecap="round" />
+              {[0, 1, 2].map((step) => {
+                const height = step === 0 ? 18 : step === 1 ? 34 : 50;
+                return <rect key={step} x={54 + step * 92} y={68 - height} width="48" height={height} rx="10" className={cn(fillFor(step), strokeFor(step))} strokeWidth="3" />;
+              })}
+              <path d="m270 61 10 7-10 7" className="stroke-primary" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </>
+          )}
+          {meta.family === "release" && (
+            <>
+              <path d="M40 64H280" className="stroke-border" strokeWidth="4" strokeLinecap="round" />
+              {[0, 1, 2].map((step) => (
+                <g key={step}>
+                  <circle cx={72 + step * 88} cy="48" r={activeStep === step ? 23 : 16} className={cn(fillFor(step), strokeFor(step))} strokeWidth="3" />
+                  <path d={`M${64 + step * 88} 48h16m-8-8v16`} className="stroke-primary" strokeWidth="2.5" strokeLinecap="round" />
+                </g>
+              ))}
+            </>
+          )}
+          {meta.family === "pause" && (
+            <>
+              <path d="M28 44h100m64 0h100" className="stroke-border" strokeWidth="5" strokeLinecap="round" />
+              <path d={activeStep === 0 ? "M28 44h100" : activeStep === 1 ? "M128 44h64" : "M192 44h100"} className="stroke-primary" strokeWidth="6" strokeLinecap="round" />
+              <path d="M144 28v32m32-32v32" className={activeStep === 1 ? "stroke-primary" : "stroke-muted-foreground/60"} strokeWidth="4" strokeLinecap="round" />
+              <circle cx="144" cy="44" r="4" className="fill-background" />
+              <circle cx="176" cy="44" r="4" className="fill-background" />
+            </>
+          )}
+        </svg>
+      </div>
+      <div role="group" aria-label={isAr ? "مراحل الدليل" : "Guide steps"} className="grid grid-cols-3 gap-1.5">
         {steps.map((step, index) => (
-          <button
+          <Button
             key={`${topicId}-${index}`}
             type="button"
+            size="sm"
+            variant={activeStep === index ? "secondary" : "ghost"}
             aria-pressed={activeStep === index}
             data-testid={`button-topic-guide-step-${index + 1}`}
             onClick={() => setActiveStep(index)}
-            style={view === "3d" ? {
-              transform: `rotateY(${(1 - index) * 9}deg) translateZ(${index === activeStep ? 20 : 0}px)`,
-              transformStyle: "preserve-3d",
-            } : undefined}
-            className={cn(
-              "min-h-20 rounded-xl border p-2 text-start transition-transform duration-300",
-              activeStep === index
-                ? "border-primary/50 bg-primary/10 text-primary"
-                : "border-border bg-background text-foreground",
-            )}
+            className="min-w-0 justify-start gap-1 px-2 text-xs"
           >
-            <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-              <span>{index + 1}</span>
-              {activeStep === index && <CircleCheck aria-hidden="true" className="h-3.5 w-3.5 text-primary" />}
-              <span className="truncate">{labels[index]}</span>
-            </span>
-            <span
-              dir={index === 2 || /[\u0600-\u06ff]/.test(step) ? "rtl" : undefined}
-              lang={/[\u0600-\u06ff]/.test(step) ? "ar" : undefined}
-              className={cn(
-                "mt-2 block line-clamp-2 text-xs font-semibold leading-relaxed",
-                /[\u0600-\u06ff]/.test(step) && "font-arabic",
-              )}
-            >
-              {step}
-            </span>
-          </button>
+            <span className="text-muted-foreground">{index + 1}</span>
+            <span className="truncate">{labels[index]}</span>
+          </Button>
         ))}
       </div>
+      <p
+        dir={/[\u0600-\u06ff]/.test(steps[activeStep]) ? "rtl" : undefined}
+        lang={/[\u0600-\u06ff]/.test(steps[activeStep]) ? "ar" : undefined}
+        aria-live="polite"
+        className={cn("mt-2 min-h-5 text-xs font-medium text-foreground", /[\u0600-\u06ff]/.test(steps[activeStep]) && "font-arabic")}
+      >
+        {steps[activeStep]}
+      </p>
       <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground" role="note">
         {isAr
           ? "مخطط تعليمي مبسّط، وليس نموذجًا تشريحيًا دقيقًا."

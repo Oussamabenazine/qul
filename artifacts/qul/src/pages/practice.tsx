@@ -69,12 +69,13 @@ const TOPIC_MODES: { id: TopicPracticeMode; en: string; ar: string }[] = [
   { id: "quranic", en: "Qur’an", ar: "قرآني" },
 ];
 
-const MODE_HINTS: Record<TopicPracticeMode, { en: keyof typeof COPY.en; ar: keyof typeof COPY.ar }> = {
-  letter: { en: "letterHint", ar: "letterHint" },
-  slow: { en: "slowHint", ar: "slowHint" },
-  alternation: { en: "alternationHint", ar: "alternationHint" },
-  word: { en: "wordHint", ar: "wordHint" },
-  quranic: { en: "quranicHint", ar: "quranicHint" },
+type PracticeHintKey = "letterHint" | "slowHint" | "alternationHint" | "wordHint" | "quranicHint";
+const MODE_HINTS: Record<TopicPracticeMode, PracticeHintKey> = {
+  letter: "letterHint",
+  slow: "slowHint",
+  alternation: "alternationHint",
+  word: "wordHint",
+  quranic: "quranicHint",
 };
 
 export default function PracticePage() {
@@ -200,7 +201,9 @@ export default function PracticePage() {
 
         {TOPIC_MODES.map((mode) => {
           const isActive = mode.id === topicMode;
-          const hint = copy[hintKey[isAr ? "ar" : "en"] as keyof typeof copy];
+          const hint = isAr
+            ? COPY.ar[MODE_HINTS[mode.id]]
+            : COPY.en[MODE_HINTS[mode.id]];
           return (
             <TabsContent
               key={mode.id}
