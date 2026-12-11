@@ -5,6 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from "@workspace/qul-design-syste
 import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/qul-design-system/components/ui/card";
 import { Progress } from "@workspace/qul-design-system/components/ui/progress";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@workspace/qul-design-system/components/ui/accordion";
 import { AudioButton } from "@workspace/qul-design-system/components/audio-button";
 import { cn } from "@workspace/qul-design-system/lib/utils";
 import { PageTitle } from "@/components/shell";
@@ -30,7 +31,7 @@ const TEXT = {
     startMixed: "Start mixed review",
     startChapter: "Start chapter quiz",
     question: (index: number, total: number) => `Question ${index} of ${total}`,
-    pending: "This question set is a learning aid. The curriculum and quiz content still need qualified Tajweed teacher review.",
+    pending: "Draft quiz content awaits qualified Tajweed teacher review.",
     explanation: "Why",
     correct: "Correct",
     missed: "Keep exploring",
@@ -43,7 +44,7 @@ const TEXT = {
     reviewLesson: "Review this topic",
     practice: "Practise this topic",
     chapterReview: "Review this chapter",
-    sourcePending: "Source reference · teacher review pending",
+    sourcePending: "View cited source",
   },
   ar: {
     eyebrow: "تحقّق من فهمك",
@@ -58,7 +59,7 @@ const TEXT = {
     startMixed: "ابدأ المراجعة المتنوعة",
     startChapter: "ابدأ اختبار الباب",
     question: (index: number, total: number) => `السؤال ${index} من ${total}`,
-    pending: "هذه الأسئلة وسيلة للتعلّم. ما زال محتوى المنهج والاختبارات بحاجة إلى مراجعة مختص مؤهل في التجويد.",
+    pending: "أسئلة المسودة بانتظار مراجعة معلم تجويد مؤهل.",
     explanation: "التوضيح",
     correct: "إجابة صحيحة",
     missed: "واصل الاستكشاف",
@@ -71,7 +72,7 @@ const TEXT = {
     reviewLesson: "راجع هذا الموضوع",
     practice: "تدرّب على هذا الموضوع",
     chapterReview: "راجع هذا الباب",
-    sourcePending: "مرجع المصدر · بانتظار مراجعة المعلم",
+    sourcePending: "عرض المصدر",
   },
 } as const;
 
@@ -135,24 +136,31 @@ export default function QuizPage() {
             </div>
           </CardContent>
         </Card>
-        <section aria-label={isAr ? "اختيار الباب" : "Choose a chapter"} className="grid gap-3 sm:grid-cols-2">
+        <section id="quiz-scope" data-tour="quiz-scope" aria-label={isAr ? "اختيار الباب" : "Choose a chapter"}>
+          <h2 className="mb-3 font-display text-xl">{isAr ? "اختبار حسب الباب" : "Choose a chapter"}</h2>
+          <Accordion type="single" collapsible className="space-y-2">
           {HAFS_UNITS.map((candidate) => (
-            <Card key={candidate.id} data-testid={`card-quiz-chapter-${candidate.id}`}>
-              <CardHeader className="pb-3">
-                <p className="text-xs font-semibold text-primary">{isAr ? `الباب ${candidate.number}` : `Chapter ${candidate.number}`}</p>
-                <CardTitle className="text-base">{isAr ? candidate.titleAr : candidate.titleEn}</CardTitle>
-                <p className="text-xs text-muted-foreground">{text.chapterCount(candidate.subRules.length)}</p>
-              </CardHeader>
-              <CardContent className="flex flex-wrap gap-2">
+            <AccordionItem key={candidate.id} value={candidate.id} data-testid={`card-quiz-chapter-${candidate.id}`} className="rounded-xl border border-border bg-card px-4">
+              <AccordionTrigger data-testid={`button-expand-quiz-chapter-${candidate.id}`} className="min-h-16 py-3 text-start hover:no-underline">
+                <span className="min-w-0 pe-3 text-start">
+                  <span className="block text-xs font-semibold text-primary">{isAr ? `الباب ${candidate.number}` : `Chapter ${candidate.number}`}</span>
+                  <span className="mt-1 block font-medium leading-snug">{isAr ? candidate.titleAr : candidate.titleEn}</span>
+                  <span className="mt-1 block text-xs font-normal text-muted-foreground">{text.chapterCount(candidate.subRules.length)}</span>
+                </span>
+              </AccordionTrigger>
+              <AccordionContent>
+                <div className="flex flex-wrap gap-2">
                 <Button asChild size="sm" data-testid={`button-start-chapter-quiz-${candidate.id}`}>
                   <Link href={`/quiz?mode=chapter&unit=${candidate.id}`}>{text.startChapter}</Link>
                 </Button>
                 <Button asChild variant="outline" size="sm" data-testid={`link-chapter-topic-quizzes-${candidate.id}`}>
                   <Link href={`/lesson?unit=${candidate.id}`}>{isAr ? "اختبارات الموضوعات" : "Topic quizzes"}</Link>
                 </Button>
-              </CardContent>
-            </Card>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
           ))}
+          </Accordion>
         </section>
       </div>
     );
@@ -212,6 +220,11 @@ export default function QuizPage() {
   };
 
   const relatedUnit = unit ?? HAFS_UNITS.find((candidate) => candidate.id === question.unitId);
+  const scopeLabel = topicQuiz
+    ? isAr ? `اختبار موضوع · ${relatedUnit?.titleAr ?? ""}` : `Topic quiz · ${relatedUnit?.titleEn ?? ""}`
+    : mixedQuiz
+      ? text.mixed
+      : isAr ? `اختبار الباب · ${relatedUnit?.titleAr ?? ""}` : `Chapter quiz · ${relatedUnit?.titleEn ?? ""}`;
   const relatedTopicIndex = relatedUnit?.subRules.findIndex((_, topicIndex) => `${relatedUnit.id}-topic-${topicIndex + 1}` === question.topicId) ?? -1;
   const relatedTopic = relatedUnit && relatedTopicIndex >= 0 ? relatedUnit.subRules[relatedTopicIndex] : undefined;
   const contextPath = relatedUnit && question.topicId
@@ -238,14 +251,15 @@ export default function QuizPage() {
         {relatedUnit ? (isAr ? relatedUnit.summaryAr : relatedUnit.summaryEn) : text.intro}
       </PageTitle>
 
-      <Alert className="bg-muted/50">
+      <p data-testid="status-quiz-review" className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
         <CircleHelp aria-hidden="true" className="h-4 w-4" />
-        <AlertDescription>{text.pending}</AlertDescription>
-      </Alert>
+        <span>{text.pending}</span>
+      </p>
 
       {finished ? (
         <Card data-testid="quiz-summary">
           <CardHeader className="items-center text-center">
+            <p className="text-xs font-semibold text-primary">{scopeLabel}</p>
             <span className="grid h-14 w-14 place-items-center rounded-full bg-secondary text-primary">
               <CheckCircle2 aria-hidden="true" className="h-7 w-7" />
             </span>
@@ -283,11 +297,15 @@ export default function QuizPage() {
       ) : (
         <Card data-testid={`quiz-question-${question.id}`}>
           <CardHeader className="space-y-3">
-            <div className="flex items-center justify-between gap-3 text-sm">
-              <span>{text.question(index + 1, questions.length)}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="font-medium">{scopeLabel}</span>
+              <span className="text-muted-foreground">{text.question(index + 1, questions.length)}</span>
               <span className="text-end text-xs font-medium text-primary">{isAr ? question.topicAr : question.topicEn}</span>
             </div>
             <Progress value={((index + 1) / questions.length) * 100} aria-label={text.question(index + 1, questions.length)} />
+            <p className="text-xs text-muted-foreground" aria-live="polite">
+              {isAr ? `الإجابات الصحيحة حتى الآن: ${score}` : `Correct so far: ${score}`}
+            </p>
             <CardTitle className="font-display text-xl leading-snug">{isAr ? question.promptAr : question.promptEn}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">

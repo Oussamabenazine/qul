@@ -106,7 +106,7 @@ describe("first visit and help journey", () => {
     expect(router.navigate).toHaveBeenCalledWith("/");
   });
 
-  it("shows the first-use tour once and keeps a replay link in Help", async () => {
+  it("keeps tour launch in the app shell and provides replay from Help", async () => {
     window.localStorage.setItem("qul-onboarding", JSON.stringify({
       completed: true,
       goal: "foundations",
@@ -120,10 +120,8 @@ describe("first visit and help journey", () => {
       chapterChecks: {},
     }));
     renderPage(<HomePage />);
-    expect(await screen.findByTestId("dialog-guided-tour")).toBeTruthy();
-    fireEvent.click(screen.getByTestId("button-tour-skip"));
-    await waitFor(() => expect(screen.queryByTestId("dialog-guided-tour")).toBeNull());
-    expect(JSON.parse(window.localStorage.getItem("qul-onboarding") ?? "{}").tourPending).toBe(false);
+    expect(screen.queryByTestId("dialog-guided-tour")).toBeNull();
+    expect(document.getElementById("home-next-step")).toBeTruthy();
 
     cleanup();
     renderPage(<HelpPage />);

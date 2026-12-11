@@ -323,7 +323,7 @@ export default function PracticePage() {
           </div>
         </section>
 
-        <section aria-label={isAr ? "أمثلة التدريب" : "Practice examples"} className="mb-4">
+        <section id="practice-topic-selection" data-tour="practice-topic-selection" aria-label={isAr ? "أمثلة التدريب" : "Practice examples"} className="mb-4">
           <p className="text-xs text-muted-foreground mb-2">
             {isAr ? "اختر مثالًا من موضوعات الوحدة" : "Choose an example from this chapter"}
           </p>

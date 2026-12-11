@@ -1,0 +1,92 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Router, useLocation } from "wouter";
+import { memoryLocation } from "wouter/memory-location";
+import { Shell } from "./shell";
+import { LanguageProvider } from "@/lib/i18n";
+import { ThemeProvider } from "@/lib/theme";
+
+function TourTargets() {
+  const [location] = useLocation();
+  const path = location.split("?")[0];
+  const target = path === "/lesson"
+    ? "lesson-topic-list"
+    : path === "/practice"
+      ? "practice-topic-selection"
+      : path === "/quiz"
+        ? "quiz-scope"
+        : path === "/progress"
+          ? "chapter-progress-heading"
+          : "home-next-step";
+  return <div id={target} data-testid={`tour-target-${target}`}>{path}</div>;
+}
+
+function renderShell(path = "/") {
+  const { hook } = memoryLocation({ path });
+  return render(
+    <Router hook={hook}>
+      <ThemeProvider>
+        <LanguageProvider>
+          <Shell><TourTargets /></Shell>
+        </LanguageProvider>
+      </ThemeProvider>
+    </Router>,
+  );
+}
+
+beforeEach(() => {
+  window.localStorage.clear();
+  window.localStorage.setItem("qul-onboarding", JSON.stringify({
+    completed: true,
+    tourPending: true,
+    dailyGoalTopics: 1,
+  }));
+  Element.prototype.scrollIntoView = vi.fn();
+});
+
+afterEach(() => cleanup());
+
+describe("QUL shell navigation and guided tour", () => {
+  it("keeps learning destinations in Learn, Quiz, Practice order on desktop and mobile", () => {
+    renderShell();
+    const expected = ["home", "lesson", "quiz", "practice", "progress"];
+    expect(expected.map((key) => screen.getByTestId(`link-nav-${key}`).getAttribute("href"))).toEqual([
+      "/", "/lesson", "/quiz", "/practice", "/progress",
+    ]);
+    expect(expected.map((key) => screen.getByTestId(`link-tab-${key}`).getAttribute("href"))).toEqual([
+      "/", "/lesson", "/quiz", "/practice", "/progress",
+    ]);
+    expect(expected.map((key) => screen.getByTestId(`link-nav-${key}`).textContent?.trim())).toEqual([
+      "Home", "Learn", "Quiz", "Practice", "Progress",
+    ]);
+    expect(expected.map((key) => screen.getByTestId(`link-tab-${key}`).textContent?.trim().replace(/\s+/g, " "))).toEqual([
+      "Home", "Learn", "Quiz", "Practice", "Progress",
+    ]);
+    expect(screen.getByTestId("link-settings-header")).toBeTruthy();
+  });
+
+  it("starts once and moves the guided tour across real routes with an identified target", async () => {
+    renderShell();
+    expect(await screen.findByTestId("dialog-guided-tour")).toBeTruthy();
+    expect(screen.getByTestId("tour-target-home-next-step").classList.contains("ring-primary")).toBe(true);
+
+    fireEvent.click(screen.getByTestId("button-tour-next"));
+    await waitFor(() => expect(screen.getByTestId("tour-target-lesson-topic-list").textContent).toBe("/lesson"));
+    expect(screen.getByTestId("tour-target-lesson-topic-list").classList.contains("ring-primary")).toBe(true);
+
+    fireEvent.click(screen.getByTestId("button-tour-next"));
+    await waitFor(() => expect(screen.getByTestId("tour-target-practice-topic-selection").textContent).toBe("/practice"));
+    expect(screen.getByText(/No quiz is required/)).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("button-tour-next"));
+    await waitFor(() => expect(screen.getByTestId("tour-target-quiz-scope").textContent).toBe("/quiz"));
+    fireEvent.click(screen.getByTestId("button-tour-next"));
+    await waitFor(() => expect(screen.getByTestId("tour-target-chapter-progress-heading").textContent).toBe("/progress"));
+    fireEvent.click(screen.getByTestId("button-tour-back"));
+    await waitFor(() => expect(screen.getByTestId("tour-target-quiz-scope").textContent).toBe("/quiz"));
+
+    fireEvent.click(screen.getByTestId("button-tour-skip"));
+    await waitFor(() => expect(screen.queryByTestId("dialog-guided-tour")).toBeNull());
+    expect(JSON.parse(window.localStorage.getItem("qul-onboarding") ?? "{}").tourPending).toBe(false);
+  });
+});
