@@ -11,6 +11,7 @@ import { useTheme } from "@/lib/theme";
 import { hasCompletedOnboarding, useOnboarding } from "@/hooks/use-onboarding";
 import { useSessionId } from "@/hooks/use-session";
 import { rememberLearningPath } from "@/lib/learning-progress";
+import { rememberSettingsReturnPath } from "@/lib/settings-navigation";
 
 const NAV = [
   { href: "/", key: "home", en: "Home", ar: "الرئيسية", icon: Home },
@@ -155,7 +156,11 @@ export function Shell({ children }: { children: ReactNode }) {
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button asChild variant="ghost" size="icon" data-testid="link-settings-header" aria-label={isAr ? "الإعدادات" : "Settings"} className="min-h-11 min-w-11 rounded-full">
-                  <Link href="/settings" aria-current={loc.startsWith("/settings") ? "page" : undefined}>
+                  <Link
+                    href="/settings"
+                    aria-current={loc.startsWith("/settings") ? "page" : undefined}
+                    onClick={() => rememberSettingsReturnPath(loc)}
+                  >
                     <Settings aria-hidden="true" />
                   </Link>
                 </Button>

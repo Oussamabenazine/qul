@@ -8,6 +8,7 @@ import { useSessionId } from "@/hooks/use-session";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import { getTopicId, getTodayTopicChecks, readLearningProgress } from "@/lib/learning-progress";
 import { useLang } from "@/lib/i18n";
+import { rememberSettingsReturnPath } from "@/lib/settings-navigation";
 
 const TEXT = {
   en: {
@@ -87,7 +88,9 @@ export default function HomePage() {
         <div className="flex items-center gap-3">
           <Progress value={Math.min(100, (todayChecks / preferences.dailyGoalTopics) * 100)} aria-label={text.daily} className="flex-1" />
           <Button asChild variant="ghost" size="icon" aria-label={text.changeGoal} data-testid="link-home-settings">
-            <Link href="/settings"><Settings2 aria-hidden="true" className="h-4 w-4" /></Link>
+            <Link href="/settings" onClick={() => rememberSettingsReturnPath(location)}>
+              <Settings2 aria-hidden="true" className="h-4 w-4" />
+            </Link>
           </Button>
         </div>
       </section>

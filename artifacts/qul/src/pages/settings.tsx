@@ -1,5 +1,5 @@
-import { Link } from "wouter";
-import { CircleUserRound, Languages, Moon, Sun, Target } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import { ArrowLeft, ArrowRight, CircleUserRound, Languages, Moon, Sun, Target } from "lucide-react";
 import { Badge } from "@workspace/qul-design-system/components/ui/badge";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/qul-design-system/components/ui/card";
@@ -9,6 +9,7 @@ import { useOnboarding } from "@/hooks/use-onboarding";
 import { useLang } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { PageTitle } from "@/components/shell";
+import { consumeSettingsReturnPath } from "@/lib/settings-navigation";
 
 const TEXT = {
   en: {
@@ -60,18 +61,33 @@ const TEXT = {
 } as const;
 
 export default function SettingsPage() {
+  const [, setLocation] = useLocation();
   const { lang, setLang } = useLang();
   const { theme, toggleTheme } = useTheme();
   const { preferences, updatePreferences } = useOnboarding();
   const isAr = lang === "ar";
   const text = isAr ? TEXT.ar : TEXT.en;
+  const goBack = () => setLocation(consumeSettingsReturnPath());
 
   const setAppearance = (value: string) => {
     if ((value === "dark" || value === "light") && value !== theme) toggleTheme();
   };
 
   return (
-    <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="space-y-6">
+    <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="space-y-6" data-testid="settings-page">
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={goBack}
+        aria-label={isAr ? "العودة إلى الصفحة السابقة" : "Back to previous page"}
+        data-testid="button-settings-back"
+        className="min-h-11"
+      >
+        {isAr
+          ? <ArrowRight aria-hidden="true" className="me-2 h-4 w-4" />
+          : <ArrowLeft aria-hidden="true" className="me-2 h-4 w-4" />}
+        {isAr ? "رجوع" : "Back"}
+      </Button>
       <PageTitle eyebrow={text.eyebrow} title={text.title}>{text.intro}</PageTitle>
 
       <Card>
