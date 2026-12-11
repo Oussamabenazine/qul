@@ -4,6 +4,7 @@ import { BookOpen, Home, Mic, LineChart, Languages, ClipboardCheck, Moon, Sun, S
 import { motion } from "framer-motion";
 import { QulLogo } from "@workspace/qul-design-system/components/qul-logo";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/qul-design-system/components/ui/tooltip";
 import { cn } from "@workspace/qul-design-system/lib/utils";
 import { useLang } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
@@ -107,69 +108,68 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="order-2 flex items-center gap-1">
-            {/* Bilingual Language Switcher: العربية (RTL) / EN (LTR) */}
-            <div
-              role="group"
-              aria-label={isAr ? "تبديل اللغة" : "Switch language"}
-              className="inline-flex items-center rounded-full bg-muted p-0.5 border border-border/70"
-            >
-              <Button
-                type="button"
-                onClick={() => setLang("ar")}
-                data-testid="button-lang-ar"
-                aria-pressed={isAr}
-                variant={isAr ? "default" : "ghost"}
-                size="sm"
-                className="min-h-11 rounded-full px-2"
-              >
-                <Languages className="h-3 w-3 opacity-80" aria-hidden="true" />
-                <span className="font-arabic text-sm leading-none">العربية</span>
-              </Button>
-              <Button
-                type="button"
-                onClick={() => setLang("en")}
-                data-testid="button-lang-en"
-                aria-pressed={!isAr}
-                variant={!isAr ? "default" : "ghost"}
-                size="sm"
-                className="min-h-11 rounded-full px-2"
-              >
-                EN
-              </Button>
-            </div>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  onClick={() => setLang(isAr ? "en" : "ar")}
+                  data-testid="button-language-toggle"
+                  aria-label={isAr ? "التبديل إلى الإنجليزية" : "Switch language to Arabic"}
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full"
+                >
+                  <Languages aria-hidden="true" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{isAr ? "التبديل إلى الإنجليزية" : "Switch to Arabic"}</TooltipContent>
+            </Tooltip>
 
-            <Button
-              type="button"
-              onClick={toggleTheme}
-              data-testid="button-theme-toggle"
-              aria-label={isAr
-                ? (isDark ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن")
-                : (isDark ? "Switch to light mode" : "Switch to dark mode")}
-              aria-pressed={isDark}
-              title={isAr ? (isDark ? "الوضع الفاتح" : "الوضع الداكن") : (isDark ? "Light mode" : "Dark mode")}
-              variant="outline"
-              size="sm"
-              className="min-h-11 rounded-full px-2"
-            >
-              {isDark
-                ? <Sun className="h-4 w-4" aria-hidden="true" />
-                : <Moon className="h-4 w-4" aria-hidden="true" />}
-              <span className="sr-only">{isAr ? (isDark ? "فاتح" : "داكن") : (isDark ? "Light" : "Dark")}</span>
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  onClick={toggleTheme}
+                  data-testid="button-theme-toggle"
+                  aria-label={isAr
+                    ? (isDark ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن")
+                    : (isDark ? "Switch to light mode" : "Switch to dark mode")}
+                  aria-pressed={isDark}
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full"
+                >
+                  {isDark
+                    ? <Sun aria-hidden="true" />
+                    : <Moon aria-hidden="true" />}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {isAr ? (isDark ? "الوضع الفاتح" : "الوضع الداكن") : (isDark ? "Light mode" : "Dark mode")}
+              </TooltipContent>
+            </Tooltip>
 
-            <Button asChild variant="outline" size="sm" data-testid="link-settings-header" aria-label={isAr ? "الإعدادات" : "Settings"} title={isAr ? "الإعدادات" : "Settings"} className="gap-1.5 px-2 sm:px-3">
-              <Link href="/settings" aria-current={loc.startsWith("/settings") ? "page" : undefined}>
-                <Settings className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden lg:inline">{isAr ? "الإعدادات" : "Settings"}</span>
-              </Link>
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button asChild variant="ghost" size="icon" data-testid="link-settings-header" aria-label={isAr ? "الإعدادات" : "Settings"} className="rounded-full">
+                  <Link href="/settings" aria-current={loc.startsWith("/settings") ? "page" : undefined}>
+                    <Settings aria-hidden="true" />
+                  </Link>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{isAr ? "الإعدادات" : "Settings"}</TooltipContent>
+            </Tooltip>
             {hasAccountChoice && (
-              <Button asChild variant="outline" size="sm" data-testid="link-help-header" aria-label={isAr ? "المساعدة والجولة" : "Help and tour"} title={isAr ? "المساعدة والجولة" : "Help and tour"} className="gap-1.5 px-2 sm:px-3">
-                <Link href="/help" aria-current={pathname === "/help" ? "page" : undefined}>
-                  <CircleHelp className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden lg:inline">{isAr ? "المساعدة" : "Help"}</span>
-                </Link>
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button asChild variant="ghost" size="icon" data-testid="link-help-header" aria-label={isAr ? "المساعدة والجولة" : "Help and tour"} className="rounded-full">
+                    <Link href="/help" aria-current={pathname === "/help" ? "page" : undefined}>
+                      <CircleHelp aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{isAr ? "المساعدة والجولة" : "Help and tour"}</TooltipContent>
+              </Tooltip>
             )}
           </div>
           <nav aria-label={isAr ? "التنقل الرئيسي" : "Main navigation"} className={cn("order-3 hidden w-full justify-center gap-1 border-t border-border/60 pt-2 md:flex", hidePrimaryNavigation && "md:hidden")}>
@@ -289,7 +289,7 @@ export function PageTitle({
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mb-8">
       <p className={cn("text-xs text-primary font-semibold", !isRtl && "uppercase tracking-[0.2em]")}>{eyebrow}</p>
       <div className="mt-2 flex flex-col items-start gap-1">
-        <h1 className="w-full font-display text-2xl leading-tight sm:text-3xl">{title}</h1>
+        <h1 className={cn("w-full text-2xl leading-tight sm:text-3xl", isRtl ? "font-arabic" : "font-display")}>{title}</h1>
         {arabic && !isRtl && (
           <span dir="rtl" lang="ar" className="font-arabic text-xl leading-relaxed text-primary sm:text-2xl">
             {arabic}

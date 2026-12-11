@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Router, useLocation } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
+import { TooltipProvider } from "@workspace/qul-design-system/components/ui/tooltip";
 import { Shell } from "./shell";
 import { LanguageProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
@@ -27,7 +28,9 @@ function renderShell(path = "/") {
     <Router hook={hook}>
       <ThemeProvider>
         <LanguageProvider>
-          <Shell><TourTargets /></Shell>
+          <TooltipProvider>
+            <Shell><TourTargets /></Shell>
+          </TooltipProvider>
         </LanguageProvider>
       </ThemeProvider>
     </Router>,
@@ -62,7 +65,23 @@ describe("QUL shell navigation and guided tour", () => {
     expect(expected.map((key) => screen.getByTestId(`link-tab-${key}`).textContent?.trim().replace(/\s+/g, " "))).toEqual([
       "Home", "Learn", "Quiz", "Practice", "Progress",
     ]);
-    expect(screen.getByTestId("link-settings-header")).toBeTruthy();
+    const headerControls = [
+      "button-language-toggle",
+      "button-theme-toggle",
+      "link-settings-header",
+      "link-help-header",
+    ].map((testId) => screen.getByTestId(testId));
+    expect(new Set(headerControls.map((control) => control.className)).size).toBe(1);
+  });
+
+  it("uses one icon-only language control with an accessible action name", () => {
+    renderShell();
+    const languageToggle = screen.getByTestId("button-language-toggle");
+    expect(languageToggle.textContent).toBe("");
+    expect(languageToggle.getAttribute("aria-label")).toBe("Switch language to Arabic");
+
+    fireEvent.click(languageToggle);
+    expect(screen.getByTestId("button-language-toggle").getAttribute("aria-label")).toBe("التبديل إلى الإنجليزية");
   });
 
   it("starts once and moves the guided tour across real routes with an identified target", async () => {
