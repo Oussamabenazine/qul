@@ -21,8 +21,8 @@ The user considers these elements important for QUL's future roadmap:
 - Confirmed journey direction: four onboarding steps, an optional short theory check, then a guest choice; show Quran ID as planned UI only until the learner flows are reviewed.
 - After guest entry, show a short guided tour once and keep a Help/FAQ area available from the header. Keep the tour skippable and replayable.
 - Use a consistent topic-learning structure across all nine chapters, with three focused questions per topic, a chapter quiz, a short mixed review, and progress tied to topics and quiz attempts.
-- Defer real Quran Foundation identity/account connections until the product journey and content are reviewed. Qaf references are traceable source links, not teacher approval.
+- Defer all new API integrations until the user reviews the UI and provides the required API details; build UI placeholders only. Leave existing connections unchanged unless the user asks to disable them. Qaf references are traceable source links, not teacher approval.
 
-**Why:** The user clarified that the nine-chapter Tajweed curriculum—not the Qaf/Kaf contrast—is QUL's core, then supplied and approved the updated learner journey and asked to implement it.
+**Why:** The user clarified that the nine-chapter Tajweed curriculum—not the Qaf/Kaf contrast—is QUL's core, approved the updated learner journey, and set a project-wide boundary to defer new API connections until the UI is reviewed.
 
-**How to apply:** Keep lesson, practice, quiz, and progress aligned to the same chapter/topic. Treat any assessment as a provisional learning suggestion, not a level or mastery score. Keep daily goals centered on topic checks. Use Quran ID only as a clearly future, non-functional preview until the user asks to connect it. Keep source review status explicit.
+**How to apply:** Keep lesson, practice, quiz, and progress aligned to the same chapter/topic. Treat any assessment as a provisional learning suggestion, not a level or mastery score. Keep daily goals centered on topic checks. For new API ideas, implement the planned UI state only and document the required API details for later; do not connect them until the user provides/approves the integration. Keep existing API behavior unchanged unless the user explicitly asks to disable it, and keep source review status explicit.
