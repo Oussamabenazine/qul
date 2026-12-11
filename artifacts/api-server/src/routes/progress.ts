@@ -7,6 +7,7 @@ import {
   CompleteLessonBody,
   RecordAttemptBody,
 } from "@workspace/api-zod";
+import { buildChapterProgress } from "./progress-summary";
 
 const router: IRouter = Router();
 
@@ -27,18 +28,6 @@ const ALL_DRILL_TYPES = [
   "alternation_drill",
   "word_drill",
   "quran_example",
-] as const;
-
-const HAFS_UNIT_IDS = [
-  "makharij",
-  "sifat",
-  "nun-sakinah",
-  "mim-sakinah",
-  "ghunnah",
-  "mudud",
-  "tafkhim",
-  "qalqalah",
-  "waqf",
 ] as const;
 
 type DrillTypeValue = (typeof ALL_DRILL_TYPES)[number];
@@ -108,22 +97,7 @@ async function buildProgressSummary(sessionId: string) {
   });
 
   const wordsPracticed = summarizeCatalog(WORD_CATALOG);
-  const chapterProgress = HAFS_UNIT_IDS.map((unitId) => {
-    const matching = attempts.filter((attempt) =>
-      attempt.itemKey.startsWith(`${unitId}-rule-`),
-    );
-    const latest = matching[0] ?? null;
-    return {
-      unitId,
-      attemptsCount: matching.length,
-      closeCount: matching.filter((attempt) => attempt.rating === "close").length,
-      needMorePracticeCount: matching.filter(
-        (attempt) => attempt.rating === "need_more_practice",
-      ).length,
-      lastRating: latest ? latest.rating : null,
-      lastPracticedAt: latest ? latest.createdAt.toISOString() : null,
-    };
-  });
+  const chapterProgress = buildChapterProgress(attempts);
 
   const drillsCompleted = ALL_DRILL_TYPES.filter((dt) =>
     attempts.some((a) => a.drillType === dt),
