@@ -1,26 +1,25 @@
-import { ArrowLeft, ArrowRight, BookOpenCheck, Languages, Target } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/qul-design-system/components/ui/card";
 import { Label } from "@workspace/qul-design-system/components/ui/label";
-import { Progress } from "@workspace/qul-design-system/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@workspace/qul-design-system/components/ui/radio-group";
+import { cn } from "@workspace/qul-design-system/lib/utils";
 import { useOnboarding, type LearningGoal, type ScriptReadiness } from "@/hooks/use-onboarding";
 import { useLang } from "@/lib/i18n";
-import { PageTitle } from "@/components/shell";
 
 type Step = 0 | 1 | 2 | 3;
 
+const ILLUSTRATIONS = ["welcome", "goal", "script", "daily"] as const;
+
 const COPY = {
   en: {
-    eyebrow: "A calm start",
-    title: "Make your learning path yours",
-    intro: "Four short steps. You can skip any of them and change your choices later in Settings.",
     step: (number: number) => `Step ${number} of 4`,
     welcomeTitle: "Start with a clear path",
-    welcomeBody: "QUL guides you through nine Tajweed chapters. Learn a topic, practise it, then check your understanding. Your first knowledge check is optional and is not a formal level test.",
+    welcomeBody: "Learn a topic, practise it, then check your understanding. The optional starter check only suggests where to begin.",
+    welcomeAlt: "A learner opens a workbook beside a tablet to begin a study session.",
     goalTitle: "What would you like to focus on?",
+    goalAlt: "A learner considers three different study paths.",
     goalOptions: [
       ["foundations", "Build foundations", "Start with core rules and move through the curriculum."],
       ["strengthen", "Strengthen what I know", "Review important rules and focus on topics that feel difficult."],
@@ -28,6 +27,7 @@ const COPY = {
     ] as const,
     scriptTitle: "How comfortable are you reading Arabic script?",
     scriptIntro: "This helps us present examples clearly. It does not limit what you can learn.",
+    scriptAlt: "A learner studies an open workbook and listens at their own pace.",
     scriptOptions: [
       ["comfortable", "Comfortable", "I can read Arabic text."],
       ["some", "Somewhat", "I can read some Arabic, with support."],
@@ -35,21 +35,21 @@ const COPY = {
     ] as const,
     goalDailyTitle: "Choose a gentle daily target",
     goalDailyIntro: "Count a topic check as one focused learning step. Change this whenever you like.",
+    dailyAlt: "A learner marks one flexible study session on a paper planner.",
     topics: (count: number) => `${count} topic ${count === 1 ? "check" : "checks"} a day`,
     goalNote: "This is a flexible reminder, not a streak or a pass/fail target.",
     back: "Back",
     skip: "Skip setup",
     continue: "Continue",
-    startCheck: "Continue to optional check",
+    startCheck: "Continue",
   },
   ar: {
-    eyebrow: "بداية هادئة",
-    title: "اجعل مسار تعلّمك مناسبًا لك",
-    intro: "أربع خطوات قصيرة. يمكنك تخطيها وتغيير اختياراتك لاحقًا من الإعدادات.",
     step: (number: number) => `الخطوة ${number} من ٤`,
     welcomeTitle: "ابدأ بمسار واضح",
-    welcomeBody: "يرشدك قُلْ عبر تسعة أبواب في التجويد. تعلّم موضوعًا، وتدرّب عليه، ثم اختبر فهمك. الاختبار الأولي اختياري وليس تحديدًا رسميًا للمستوى.",
+    welcomeBody: "تعلّم موضوعًا، وتدرّب عليه، ثم تحقّق من فهمك. الاختبار التمهيدي اختياري ويقترح نقطة بداية فقط.",
+    welcomeAlt: "متعلّم يفتح كراسة بجانب جهاز لوحي ليبدأ جلسة تعلّم.",
     goalTitle: "ما الذي ترغب في التركيز عليه؟",
+    goalAlt: "متعلّم يتأمل ثلاثة مسارات مختلفة للدراسة.",
     goalOptions: [
       ["foundations", "بناء الأساس", "ابدأ بالقواعد الأساسية ثم تقدّم في المنهج."],
       ["strengthen", "تعزيز ما أعرفه", "راجع القواعد المهمة وركّز على ما يبدو صعبًا."],
@@ -57,6 +57,7 @@ const COPY = {
     ] as const,
     scriptTitle: "ما مدى ارتياحك لقراءة النص العربي؟",
     scriptIntro: "يساعدنا ذلك على عرض الأمثلة بوضوح ولا يحدّ مما يمكنك تعلّمه.",
+    scriptAlt: "متعلّم يراجع كراسة ويستمع وفق وتيرته.",
     scriptOptions: [
       ["comfortable", "مرتاح", "أستطيع قراءة النص العربي."],
       ["some", "إلى حد ما", "أقرأ بعض العربية مع الاستعانة بالمساعدة."],
@@ -64,12 +65,13 @@ const COPY = {
     ] as const,
     goalDailyTitle: "اختر هدفًا يوميًا بسيطًا",
     goalDailyIntro: "يُحتسب اختبار موضوع واحد كخطوة تعلّم مركّزة. يمكنك تغيير الهدف متى شئت.",
+    dailyAlt: "متعلّم يضع علامة على جلسة تعلّم مرنة في مخطط ورقي.",
     topics: (count: number) => `${count} ${count === 1 ? "اختبار موضوع" : "اختبارات موضوع"} يوميًا`,
     goalNote: "هذا تذكير مرن، وليس سلسلة أيام أو هدف نجاح وإخفاق.",
     back: "رجوع",
     skip: "تخطي الإعداد",
     continue: "متابعة",
-    startCheck: "المتابعة إلى اختبار اختياري",
+    startCheck: "متابعة",
   },
 } as const;
 
@@ -81,6 +83,17 @@ export default function OnboardingPage() {
   const [, setLocation] = useLocation();
   const [step, setStep] = useState<Step>(0);
   const direction = isAr ? "rtl" : "ltr";
+  const title =
+    step === 0 ? copy.welcomeTitle
+      : step === 1 ? copy.goalTitle
+        : step === 2 ? copy.scriptTitle
+          : copy.goalDailyTitle;
+  const illustrationAlt =
+    step === 0 ? copy.welcomeAlt
+      : step === 1 ? copy.goalAlt
+        : step === 2 ? copy.scriptAlt
+          : copy.dailyAlt;
+  const illustrationPath = `${import.meta.env.BASE_URL}illustrations/onboarding-${ILLUSTRATIONS[step]}.webp`;
 
   const continueSetup = () => {
     if (step < 3) {
@@ -93,41 +106,55 @@ export default function OnboardingPage() {
   const skipSetup = () => setLocation("/assessment?skipped=1");
 
   return (
-    <div dir={direction} lang={lang} className="mx-auto max-w-2xl space-y-6">
-      <PageTitle eyebrow={copy.eyebrow} title={copy.title}>
-        {copy.intro}
-      </PageTitle>
-
-      <div className="space-y-2" data-testid="onboarding-progress">
-        <div className="flex items-center justify-between gap-3 text-xs font-medium">
+    <div dir={direction} lang={lang} className="mx-auto max-w-5xl space-y-5">
+      <div className="mx-auto max-w-3xl space-y-2" data-testid="onboarding-progress">
+        <div className="flex items-center justify-between gap-3 text-xs font-medium text-muted-foreground">
           <span>{copy.step(step + 1)}</span>
-          <span className="text-muted-foreground">{Math.round(((step + 1) / 4) * 100)}%</span>
         </div>
-        <Progress value={((step + 1) / 4) * 100} aria-label={copy.step(step + 1)} />
+        <div
+          role="progressbar"
+          aria-label={copy.step(step + 1)}
+          aria-valuemin={1}
+          aria-valuemax={4}
+          aria-valuenow={step + 1}
+          className="grid grid-cols-4 gap-1.5"
+        >
+          {ILLUSTRATIONS.map((illustration, index) => (
+            <span
+              key={illustration}
+              aria-hidden="true"
+              data-testid={`onboarding-step-marker-${index}`}
+              className={cn("h-1 rounded-full", index <= step ? "bg-primary" : "bg-muted")}
+            />
+          ))}
+        </div>
       </div>
 
-      <Card data-testid={`onboarding-step-${step}`} className="overflow-hidden">
-        <CardHeader>
-          <div className="mb-2 grid h-11 w-11 place-items-center rounded-lg bg-secondary text-primary">
-            {step === 0 ? <BookOpenCheck aria-hidden="true" /> : step === 2 ? <Languages aria-hidden="true" /> : <Target aria-hidden="true" />}
-          </div>
-          <CardTitle className="font-display text-2xl leading-tight sm:text-3xl">
-            {step === 0 ? copy.welcomeTitle
-              : step === 1 ? copy.goalTitle
-                : step === 2 ? copy.scriptTitle
-                  : copy.goalDailyTitle}
-          </CardTitle>
-          {(step === 2 || step === 3) && (
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {step === 2 ? copy.scriptIntro : copy.goalDailyIntro}
+      <section
+        data-testid={`onboarding-step-${step}`}
+        className="grid gap-5 md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] md:items-stretch md:gap-8"
+      >
+        <figure className="overflow-hidden rounded-2xl border border-border bg-secondary/40">
+          <img
+            src={illustrationPath}
+            alt={illustrationAlt}
+            data-testid={`img-onboarding-${ILLUSTRATIONS[step]}`}
+            className="aspect-[16/10] w-full object-cover md:aspect-[5/6]"
+            fetchPriority="high"
+          />
+        </figure>
+
+        <div className="flex min-w-0 flex-col justify-center py-1 md:py-4">
+          <h1 className="font-display text-2xl font-semibold leading-tight sm:text-3xl">
+            {title}
+          </h1>
+          {(step === 0 || step === 2 || step === 3) && (
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {step === 0 ? copy.welcomeBody : step === 2 ? copy.scriptIntro : copy.goalDailyIntro}
             </p>
           )}
-        </CardHeader>
-        <CardContent>
-          {step === 0 && (
-            <p className="leading-relaxed text-muted-foreground">{copy.welcomeBody}</p>
-          )}
 
+          <div className="mt-5">
           {step === 1 && (
             <RadioGroup
               value={preferences.goal}
@@ -140,7 +167,10 @@ export default function OnboardingPage() {
                   key={value}
                   htmlFor={`onboarding-goal-${value}`}
                   data-testid={`option-goal-${value}`}
-                  className="flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-4 transition-colors hover:border-primary/50"
+                  className={cn(
+                    "flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors",
+                    preferences.goal === value ? "border-primary bg-secondary" : "border-border bg-background hover:border-primary/50",
+                  )}
                 >
                   <RadioGroupItem id={`onboarding-goal-${value}`} value={value} className="mt-1" />
                   <span>
@@ -164,7 +194,10 @@ export default function OnboardingPage() {
                   key={value}
                   htmlFor={`onboarding-script-${value}`}
                   data-testid={`option-script-readiness-${value}`}
-                  className="flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-4 transition-colors hover:border-primary/50"
+                  className={cn(
+                    "flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors",
+                    preferences.scriptReadiness === value ? "border-primary bg-secondary" : "border-border bg-background hover:border-primary/50",
+                  )}
                 >
                   <RadioGroupItem id={`onboarding-script-${value}`} value={value} className="mt-1" />
                   <span>
@@ -189,7 +222,10 @@ export default function OnboardingPage() {
                     key={count}
                     htmlFor={`onboarding-daily-goal-${count}`}
                     data-testid={`option-daily-goal-${count}`}
-                    className="flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border border-border bg-background p-4 transition-colors hover:border-primary/50 md:flex-col md:items-start"
+                    className={cn(
+                      "flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border p-4 transition-colors md:flex-col md:items-start",
+                      preferences.dailyGoalTopics === count ? "border-primary bg-secondary" : "border-border bg-background hover:border-primary/50",
+                    )}
                   >
                     <RadioGroupItem id={`onboarding-daily-goal-${count}`} value={String(count)} />
                     <span className="font-medium">{copy.topics(count)}</span>
@@ -199,10 +235,11 @@ export default function OnboardingPage() {
               <p className="text-sm text-muted-foreground">{copy.goalNote}</p>
             </div>
           )}
-        </CardContent>
-      </Card>
+          </div>
+        </div>
+      </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3">
         <div>
           {step > 0 && (
             <Button

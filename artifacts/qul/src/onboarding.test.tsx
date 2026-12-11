@@ -60,11 +60,17 @@ describe("four-step QUL onboarding", () => {
   it("saves learning preferences and proceeds to the optional knowledge check", async () => {
     renderOnboarding();
     expect(screen.getByText("Step 1 of 4")).toBeTruthy();
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("1");
+    expect(screen.getByTestId("img-onboarding-welcome").getAttribute("src")).toContain("onboarding-welcome.webp");
     await nextStep(1);
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("2");
+    expect(screen.getByTestId("img-onboarding-goal").getAttribute("src")).toContain("onboarding-goal.webp");
     fireEvent.click(screen.getByTestId("option-goal-strengthen"));
     await nextStep(2);
+    expect(screen.getByTestId("img-onboarding-script").getAttribute("src")).toContain("onboarding-script.webp");
     fireEvent.click(screen.getByTestId("option-script-readiness-some"));
     await nextStep(3);
+    expect(screen.getByTestId("img-onboarding-daily").getAttribute("src")).toContain("onboarding-daily.webp");
     fireEvent.click(screen.getByTestId("option-daily-goal-2"));
     fireEvent.click(screen.getByTestId("button-onboarding-next"));
 
