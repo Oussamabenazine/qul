@@ -23,6 +23,8 @@ The user considers these elements important for QUL's future roadmap:
 - Use a consistent topic-learning structure across all nine chapters, with three focused questions per topic, a chapter quiz, a short mixed review, and progress tied to topics and quiz attempts.
 - Defer all new API integrations until the user reviews the UI and provides the required API details; build UI placeholders only. Leave existing connections unchanged unless the user asks to disable them. Qaf references are traceable source links, not teacher approval.
 - The user chose to disable the existing Quran verse lookup in Guided Practice and show an API placeholder; leave the server endpoint intact for possible later use.
+- Consider an optional Support QUL donation link or LaunchGood campaign, but first clarify whether funds support QUL operations or are donated onward. Disclose destination and allocation; do not imply tax deductibility or connect payments before eligibility and terms are verified.
+- ThriveDesk is being evaluated, not selected. The app already has its own Help/FAQ and guided tour; consider an external helpdesk only if real support volume needs shared tickets or live chat.
 
 **Why:** The user clarified that the nine-chapter Tajweed curriculum—not the Qaf/Kaf contrast—is QUL's core, approved the updated learner journey, set a project-wide boundary to defer new API connections until UI review, and explicitly chose to disable the current verse lookup in the UI.
 
