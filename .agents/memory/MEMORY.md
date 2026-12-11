@@ -1,2 +1,3 @@
 - [Qul Brand Positioning](brand-positioning.md) — Lead with the full Tajweed journey and show QUL’s visual direction through specific teaching specimens, not generic asset inventories.
 - [QUL product roadmap priorities](product-roadmap-priorities.md) — Include QF-backed ayah practice, teacher validation, daily goals, optional sign-in, localization, accessibility, and focused teaching models in roadmap planning.
+- [Project review sequence](project-review-sequence.md) — Explore the current product and let the user assess it before full-project verification.
