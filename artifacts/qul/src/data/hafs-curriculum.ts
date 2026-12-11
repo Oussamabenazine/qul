@@ -17,6 +17,8 @@ export interface SubRule {
   exampleAr: string;
   descAr: string;
   descEn: string;
+  /** Local audio file approved by a Tajweed teacher for this prompt. */
+  reviewedAudio?: string;
 }
 
 export interface TajweedUnit {

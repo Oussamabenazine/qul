@@ -5,6 +5,7 @@ import { LanguageProvider } from "@workspace/qul-design-system/hooks/use-lang";
 import { Recorder } from "@workspace/qul-design-system/components/recorder";
 import { AudioButton } from "@workspace/qul-design-system/components/audio-button";
 import PracticePage from "./pages/practice";
+import { HAFS_UNITS } from "./data/hafs-curriculum";
 
 const router = vi.hoisted(() => ({
   search: "?drill=letter",
@@ -144,6 +145,41 @@ describe("practice playback", () => {
     expect(audioInstances[1].playbackRate).toBe(0.5);
     expect(audioInstances[0].play).toHaveBeenCalledOnce();
     expect(audioInstances[1].play).toHaveBeenCalledOnce();
+  });
+
+  it("labels missing chapter audio without playing an unrelated clip", () => {
+    router.search = "?unit=makharij";
+
+    renderWithLanguage(<PracticePage />);
+
+    expect(screen.getByTestId("status-model-audio-unavailable-makharij-rule-1").textContent)
+      .toContain("No teacher-reviewed recording is available");
+    expect(screen.queryByTestId("button-play-model-makharij-rule-1")).toBeNull();
+    expect(screen.queryByTestId("button-play-slow-makharij-rule-1")).toBeNull();
+    expect(audioInstances).toHaveLength(0);
+  });
+
+  it("plays an explicitly linked chapter recording normally and at 0.5×", async () => {
+    const subRule = HAFS_UNITS[0].subRules[0];
+    const originalAudio = subRule.reviewedAudio;
+    subRule.reviewedAudio = "teacher-reviewed-test.mp3";
+    router.search = "?unit=makharij";
+
+    try {
+      renderWithLanguage(<PracticePage />);
+      fireEvent.click(screen.getByTestId("button-play-model-makharij-rule-1"));
+      fireEvent.click(screen.getByTestId("button-play-slow-makharij-rule-1"));
+
+      await waitFor(() => expect(audioInstances).toHaveLength(2));
+      expect(audioInstances[0].src).toContain("/audio/teacher-reviewed-test.mp3");
+      expect(audioInstances[0].playbackRate).toBe(1);
+      expect(audioInstances[1].src).toContain("/audio/teacher-reviewed-test.mp3");
+      expect(audioInstances[1].playbackRate).toBe(0.5);
+      expect(audioInstances[0].play).toHaveBeenCalledOnce();
+      expect(audioInstances[1].play).toHaveBeenCalledOnce();
+    } finally {
+      subRule.reviewedAudio = originalAudio;
+    }
   });
 });
 

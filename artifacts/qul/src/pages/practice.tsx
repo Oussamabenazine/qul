@@ -257,6 +257,7 @@ export default function PracticePage() {
     arabic: rule.exampleAr,
     labelEn: rule.titleEn,
     labelAr: rule.titleAr,
+    audio: rule.reviewedAudio,
     noteEn: rule.descEn,
     noteAr: rule.descAr,
   }));
@@ -369,6 +370,39 @@ export default function PracticePage() {
               <span>{isAr ? chapterPrompt.noteAr : chapterPrompt.noteEn}</span>
             </p>
 
+            <section aria-label={isAr ? "الصوت النموذجي" : "Model audio"}>
+              <p className={cn("text-xs text-muted-foreground mb-2", !isAr && "uppercase tracking-widest")}>
+                {isAr ? "الصوت النموذجي المُراجَع" : "Teacher-reviewed model audio"}
+              </p>
+              {chapterPrompt.audio ? (
+                <div className="grid sm:grid-cols-[1.4fr_1fr] gap-2">
+                  <AudioButton
+                    src={audioUrl(chapterPrompt.audio)}
+                    label={isAr ? "استمع إلى التلاوة النموذجية" : "Listen to model recitation"}
+                    testId={`button-play-model-${chapterPrompt.key}`}
+                    className="w-full"
+                  />
+                  <AudioButton
+                    src={audioUrl(chapterPrompt.audio)}
+                    label={isAr ? "استمع ببطء (٠٫٥×)" : "Listen slowly (0.5×)"}
+                    testId={`button-play-slow-${chapterPrompt.key}`}
+                    variant="soft"
+                    playbackRate={0.5}
+                    className="w-full"
+                  />
+                </div>
+              ) : (
+                <p
+                  data-testid={`status-model-audio-unavailable-${chapterPrompt.key}`}
+                  className="rounded-xl border border-border bg-background px-3 py-2 text-xs text-muted-foreground"
+                >
+                  {isAr
+                    ? "لا يتوفر تسجيل نموذجي مُراجَع لهذا المثال بعد."
+                    : "No teacher-reviewed recording is available for this example yet."}
+                </p>
+              )}
+            </section>
+
             {canOpenContrast && (
               <button
                 type="button"
@@ -385,21 +419,25 @@ export default function PracticePage() {
 
             <div>
               <p className={cn("text-xs text-muted-foreground mb-2", !isAr && "uppercase tracking-widest")}>
-                {isAr ? "١ · سجّل تلاوتك" : "1 · Record your recitation"}
+                {isAr
+                  ? `${chapterPrompt.audio ? "٢" : "١"} · سجّل تلاوتك`
+                  : `${chapterPrompt.audio ? "2" : "1"} · Record your recitation`}
               </p>
               <Recorder resetKey={chapterPrompt.key} />
             </div>
 
             <div>
               <p className={cn("text-xs text-muted-foreground mb-2", !isAr && "uppercase tracking-widest")}>
-                {isAr ? "٢ · قيّم محاولتك" : "2 · Reflect on your attempt"}
+                {isAr
+                  ? `${chapterPrompt.audio ? "٣" : "٢"} · قيّم محاولتك`
+                  : `${chapterPrompt.audio ? "3" : "2"} · Reflect on your attempt`}
               </p>
               <RatingBar
                 sessionId={sessionId}
                 drillType={chapterPrompt.drillType}
                 itemKey={chapterPrompt.key}
                 arabicText={chapterPrompt.arabic}
-                hasModelAudio={false}
+                hasModelAudio={Boolean(chapterPrompt.audio)}
               />
             </div>
           </div>
