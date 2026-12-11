@@ -18,10 +18,6 @@ vi.mock("wouter", () => ({
   Link: (props: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => <a {...props} />,
 }));
 
-vi.mock("@workspace/api-client-react", () => ({
-  useGetQuranVerse: () => ({ data: undefined }),
-}));
-
 vi.mock("@/hooks/use-session", () => ({
   useSessionId: () => "audio-test-session",
 }));
@@ -185,6 +181,16 @@ describe("practice playback", () => {
 });
 
 describe("local microphone recording", () => {
+  it("shows the Quran API placeholder without displaying or fetching verse content", () => {
+    router.search = "?drill=quran";
+    renderWithLanguage(<PracticePage />);
+
+    expect(screen.getByTestId("placeholder-quran-api")).toBeTruthy();
+    expect(screen.getByText("Quran content will appear here")).toBeTruthy();
+    expect(screen.queryByText("قُلْ يَا أَيُّهَا الْكَافِرُونَ")).toBeNull();
+    expect(screen.queryByTestId("button-play-model-surah_kafirun_1")).toBeNull();
+  });
+
   it("records, stops, replays locally, and replaces the recording without network calls", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);

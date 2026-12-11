@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearch, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Headphones, BookOpenCheck, Eye, EyeOff } from "lucide-react";
-import { useGetQuranVerse, type DrillType } from "@workspace/api-client-react";
+import type { DrillType } from "@workspace/api-client-react";
 import { AudioButton } from "@workspace/qul-design-system/components/audio-button";
 import { ArticulationGuide } from "@workspace/qul-design-system/components/articulation-guide";
 import { Articulation3D } from "@workspace/qul-design-system/components/articulation-3d";
@@ -180,27 +180,20 @@ const STAGES: Stage[] = [
     id: "quran",
     nEn: "Quranic Application",
     nAr: "تطبيق قرآني",
-    titleEn: "In the words of the Quran",
-    titleAr: "في آيات القرآن الكريم",
+    titleEn: "Quran content placeholder",
+    titleAr: "مساحة محتوى قرآني",
     ar: "تَطْبِيق",
-    introEn: "Surah Al-Kafirun, 109:1 — deep ق in قُلْ, light ك in الْكَافِرُونَ.",
-    introAr: "سورة الكافرون (١٠٩:١) — تفخيم القاف في «قُلْ»، وترقيق الكاف في «الْكَافِرُونَ».",
+    introEn: "This space is ready for Quran content after the required API and sources are provided and reviewed.",
+    introAr: "هذه المساحة جاهزة للمحتوى القرآني بعد تزويدنا بواجهة API والمصادر المطلوبة ومراجعتها.",
     items: [
       {
-        key: "surah_kafirun_1",
+        key: "quran_api_placeholder",
         drillType: "quran_example",
-        arabic: "قُلْ يَا أَيُّهَا الْكَافِرُونَ",
-        labelEn: "Surah Al-Kafirun · 109:1",
-        labelAr: "سورة الكافرون · الآية ١",
-        audio: "quran-example.mp3",
-        noteEn: "Begin full and grounded with قُلْ, then lighten cleanly for the ك of الْكَافِرُونَ.",
-        noteAr: "ابدأ بتفخيمٍ متزن في «قُلْ»، ثم انتقل بسلاسة إلى ترقيق الكاف في «الْكَافِرُونَ».",
-        display: (
-          <>
-            <span className="text-primary underline decoration-2 underline-offset-[14px]">قُ</span>لْ يَا أَيُّهَا الْ
-            <span className="text-accent-foreground underline decoration-2 underline-offset-[14px]">كَ</span>افِرُونَ
-          </>
-        ),
+        arabic: "",
+        labelEn: "Quran content is not connected",
+        labelAr: "المحتوى القرآني غير متصل",
+        noteEn: "Verse text, translation, and metadata will be added after the user supplies and approves the required API details.",
+        noteAr: "سيُضاف نص الآية والترجمة والبيانات بعد تزويدنا بتفاصيل واجهة API المطلوبة واعتمادها.",
       },
     ],
   },
@@ -237,11 +230,6 @@ export default function PracticePage() {
   const [showGuide, setShowGuide] = useState(false);
   const [guideMode, setGuideMode] = useState<"2d" | "3d">("2d");
   const [dir, setDir] = useState(1);
-  const { data: quranVerse } = useGetQuranVerse(
-    { verseKey: "109:1" },
-    { query: { enabled: Boolean(drillParam) && stage === 4 } },
-  );
-
   useEffect(() => {
     setStage(stageFromParam(drillParam));
     setItemIdx(itemFromParam(drillParam));
@@ -553,7 +541,33 @@ export default function PracticePage() {
             </div>
           )}
 
-          <AnimatePresence mode="wait">
+      {stage === 4 ? (
+        <section
+          data-testid="placeholder-quran-api"
+          aria-label={isAr ? "واجهة محتوى قرآني غير متصلة" : "Quran content API placeholder"}
+          className="rounded-3xl border border-dashed border-primary/40 bg-secondary/40 p-6 sm:p-8"
+        >
+          <div className="flex items-start gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-background text-primary">
+              <BookOpenCheck aria-hidden="true" className="h-5 w-5" />
+            </span>
+            <div className="space-y-2">
+              <span className="inline-flex rounded-full bg-background px-3 py-1 text-xs font-semibold text-muted-foreground">
+                {isAr ? "واجهة API غير متصلة" : "API not connected"}
+              </span>
+              <h2 className="font-display text-xl font-semibold">
+                {isAr ? "سيظهر المحتوى القرآني هنا" : "Quran content will appear here"}
+              </h2>
+              <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                {isAr
+                  ? "ستُستخدم واجهة محتوى Quran Foundation لنص الآية وبياناتها. ستُضاف الواجهة ومصادر الترجمة بعد تزويدنا بتفاصيل الوصول المطلوبة ومراجعة المحتوى. لا يتم جلب محتوى قرآني في هذه المرحلة."
+                  : "This space will use Quran Foundation’s Content API for verse text and metadata. The connection and any translation sources will be added after you provide the required access details and approve the content. No Quran content is fetched in this stage."}
+              </p>
+            </div>
+          </div>
+        </section>
+      ) : (
+      <AnimatePresence mode="wait">
             <motion.div
               key={item.key}
               initial={{ opacity: 0, scale: 0.98 }}
@@ -587,17 +601,6 @@ export default function PracticePage() {
                 <p className="relative mt-2 text-sm font-medium text-muted-foreground">
                   {isAr ? item.labelAr : item.labelEn}
                 </p>
-                {item.drillType === "quran_example" && quranVerse && (
-                  <div className="relative mt-3 inline-flex flex-col items-center gap-1">
-                    {!isAr && <p className="text-xs italic text-muted-foreground">“{quranVerse.translation}”</p>}
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-background/80 border border-border/70 px-3 py-1 text-[11px] text-muted-foreground">
-                      <BookOpenCheck className="h-3 w-3 text-primary" />
-                      {isAr
-                        ? `سورة الكافرون ${quranVerse.verseKey} · الجزء ${quranVerse.juzNumber} · صفحة ${quranVerse.pageNumber}`
-                        : `${quranVerse.surahName} ${quranVerse.verseKey} · Juz ${quranVerse.juzNumber} · Page ${quranVerse.pageNumber}`}
-                    </span>
-                  </div>
-                )}
               </div>
 
               <div className="p-5 space-y-5">
@@ -693,6 +696,7 @@ export default function PracticePage() {
               </div>
             </motion.div>
           </AnimatePresence>
+      )}
         </motion.div>
       </AnimatePresence>
 
