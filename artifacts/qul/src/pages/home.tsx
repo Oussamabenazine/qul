@@ -61,19 +61,19 @@ export default function HomePage() {
   const startPath = `/lesson?unit=${suggestedUnit?.id ?? "makharij"}`;
 
   return (
-    <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="space-y-4">
+    <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="mx-auto max-w-3xl space-y-4">
       <h1 className="sr-only">{isAr ? "خطوتك التالية" : "Your next step"}</h1>
       <Button
         asChild
         id="home-next-step"
         data-tour="home-next-step"
         data-testid="button-home-resume"
-        className="h-auto min-h-14 w-full justify-between gap-3 whitespace-normal py-3 text-start"
+        className="h-auto min-h-16 w-full justify-between gap-3 whitespace-normal py-4 text-start"
       >
-            <Link href={resume?.path ?? startPath}>
-              <span>{`${resume ? text.resume : text.start}: ${resume?.title ?? (suggestedUnit ? (isAr ? suggestedUnit.titleAr : suggestedUnit.titleEn) : (isAr ? "مخارج الحروف" : "Articulation Points"))}`}</span>
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            </Link>
+        <Link href={resume?.path ?? startPath}>
+          <span>{`${resume ? text.resume : text.start} · ${resume?.title ?? (suggestedUnit ? (isAr ? suggestedUnit.titleAr : suggestedUnit.titleEn) : (isAr ? "مخارج الحروف" : "Articulation Points"))}`}</span>
+          <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+        </Link>
       </Button>
 
       <section data-testid="card-daily-goal" aria-label={text.daily} className="rounded-xl border border-border bg-card px-4 py-3">

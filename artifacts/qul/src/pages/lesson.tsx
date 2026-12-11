@@ -86,8 +86,8 @@ export default function LessonPage() {
 
   return (
     <div>
-      <section className="mb-5" aria-label={isAr ? "اختيار باب التجويد" : "Choose a Tajweed chapter"}>
-        <h1 className={cn("mb-2 text-xl font-semibold", isAr ? "font-arabic" : "font-display")}>
+      <section className="mb-5 max-w-2xl" aria-label={isAr ? "اختيار باب التجويد" : "Choose a Tajweed chapter"}>
+        <h1 className={cn("mb-2 block text-xl font-semibold", isAr ? "font-arabic" : "font-display")}>
           {isAr ? "اختر بابًا" : "Choose a chapter"}
         </h1>
         <Select value={unit.id} onValueChange={selectUnit}>
@@ -124,14 +124,13 @@ export default function LessonPage() {
                   value={topicId}
                   id={`topic-${topicId}`}
                   data-testid={`card-topic-${topicId}`}
-                  className="scroll-mt-24 rounded-2xl border border-border bg-card px-4 sm:px-5"
+                  className="scroll-mt-24 rounded-lg border border-border bg-card px-4 sm:px-5"
                 >
                     <AccordionTrigger data-testid={`button-expand-topic-${topicId}`} className="min-h-16 py-3 text-start hover:no-underline">
                       <span className="flex min-w-0 flex-1 items-center justify-between gap-3 pe-3">
                         <span className="min-w-0">
-                          <span className="mb-1 block text-xs font-semibold text-primary">{isAr ? `الموضوع ${index + 1}` : `Topic ${index + 1}`}</span>
+                          <span className="mb-1 block font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
                           <span className="block font-display text-base font-semibold leading-snug">{isAr ? rule.titleAr : rule.titleEn}</span>
-                          {!isAr && <span dir="rtl" lang="ar" className="mt-1 block font-arabic text-base leading-relaxed text-primary">{rule.titleAr}</span>}
                         </span>
                         <span dir="rtl" lang="ar" className="shrink-0 rounded-lg bg-secondary px-3 py-2 font-quran text-xl text-primary">{rule.exampleAr}</span>
                       </span>

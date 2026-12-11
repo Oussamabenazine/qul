@@ -66,7 +66,10 @@ export function Shell({ children }: { children: ReactNode }) {
     const targetId = TOUR_STEPS[tourStep]?.target;
     const frame = window.requestAnimationFrame(() => {
       const target = targetId ? document.getElementById(targetId) : null;
-      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      target?.scrollIntoView({
+        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "center",
+      });
       target?.classList.add("ring-4", "ring-primary", "ring-offset-2", "relative", "z-40");
     });
     return () => {
@@ -96,8 +99,8 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div dir={isAr ? "rtl" : "ltr"} lang={lang} className={cn("min-h-[100dvh] flex flex-col", isAr && "font-sans")}>
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-background/85 border-b border-border/60">
-        <div className="mx-auto max-w-3xl px-5 py-2 min-h-16 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+      <header className="sticky top-0 z-30 border-b border-border/60 bg-background/95 backdrop-blur-md">
+        <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2">
           <Link
             href="/"
             data-testid="link-logo"
@@ -107,7 +110,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <QulLogo size="small" />
           </Link>
 
-          <div role="group" aria-label={isAr ? "أدوات التطبيق" : "App controls"} className="order-2 inline-flex items-center gap-0.5 rounded-full border border-border bg-muted/40 p-0.5">
+          <div role="group" aria-label={isAr ? "أدوات التطبيق" : "App controls"} className="order-2 inline-flex items-center gap-0.5 rounded-full border border-border bg-card p-0.5">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -199,9 +202,9 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-3xl px-5 pt-6 pb-28 md:pb-16">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-28 pt-8 md:pb-16">
         {children}
-        <footer className="mt-12 pt-5 border-t border-border/60 text-center text-xs text-muted-foreground leading-relaxed">
+        <footer className="mx-auto mt-12 max-w-2xl border-t border-border/60 pt-5 text-center text-xs leading-relaxed text-muted-foreground">
           {isAr
             ? "قُلْ أداة مساعدة للتدريب برواية حفص عن عاصم، ولا تُغني عن التلقّي والمشافهة على يد معلم قرآن متقن."
             : "Qul supports guided pronunciation practice (Hafs ‘an ‘Asim) and does not replace learning with a qualified Quran teacher."}
@@ -211,7 +214,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <nav
         aria-label={isAr ? "التنقل السفلي" : "Bottom navigation"}
         className={cn(
-          "md:hidden fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur border-t border-border pb-[env(safe-area-inset-bottom)]",
+          "fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden",
           hidePrimaryNavigation && "hidden",
         )}
       >
@@ -286,10 +289,10 @@ export function PageTitle({
 }) {
   const { isRtl } = useLang();
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mb-8">
-      <p className={cn("text-xs text-primary font-semibold", !isRtl && "uppercase tracking-[0.2em]")}>{eyebrow}</p>
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="mb-8">
+      <p className={cn("text-xs font-semibold text-primary", !isRtl && "uppercase tracking-widest")}>{eyebrow}</p>
       <div className="mt-2 flex flex-col items-start gap-1">
-        <h1 className={cn("w-full text-2xl leading-tight sm:text-3xl", isRtl ? "font-arabic" : "font-display")}>{title}</h1>
+        <h1 className={cn("w-full text-3xl leading-tight sm:text-4xl", isRtl ? "font-arabic" : "font-display")}>{title}</h1>
         {arabic && !isRtl && (
           <span dir="rtl" lang="ar" className="font-arabic text-xl leading-relaxed text-primary sm:text-2xl">
             {arabic}

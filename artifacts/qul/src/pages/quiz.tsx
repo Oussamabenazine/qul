@@ -114,9 +114,9 @@ export default function QuizPage() {
 
   if (!unit && !mixedQuiz) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-6">
         <h1 className={cn("text-xl font-semibold", isAr ? "font-arabic" : "font-display")}>{text.title}</h1>
-        <Button asChild variant="secondary" data-testid="button-start-mixed-quiz" className="h-auto min-h-14 w-full justify-between whitespace-normal py-3 text-start">
+        <Button asChild variant="secondary" data-testid="button-start-mixed-quiz" className="h-auto min-h-16 w-full justify-between whitespace-normal py-4 text-start">
           <Link href="/quiz?mode=mixed">
             <span>
               <span className="block font-medium">{text.mixed}</span>
@@ -126,13 +126,13 @@ export default function QuizPage() {
           </Link>
         </Button>
         <section id="quiz-scope" data-tour="quiz-scope" aria-label={isAr ? "اختيار الباب" : "Choose a chapter"}>
-          <h2 className={cn("mb-2 text-sm font-medium", isAr ? "font-arabic" : "font-display")}>{isAr ? "اختبار حسب الباب" : "Choose a chapter"}</h2>
+          <h2 className={cn("mb-3 border-b border-border pb-3 font-display text-xl font-semibold", isAr && "font-arabic")}>{isAr ? "اختبار حسب الباب" : "Choose a chapter"}</h2>
           <Accordion type="single" collapsible className="space-y-2">
           {HAFS_UNITS.map((candidate) => (
-            <AccordionItem key={candidate.id} value={candidate.id} data-testid={`card-quiz-chapter-${candidate.id}`} className="rounded-xl border border-border bg-card px-4">
+            <AccordionItem key={candidate.id} value={candidate.id} data-testid={`card-quiz-chapter-${candidate.id}`} className="rounded-lg border border-border bg-card px-4">
               <AccordionTrigger data-testid={`button-expand-quiz-chapter-${candidate.id}`} className="min-h-16 py-3 text-start hover:no-underline">
                 <span className="min-w-0 pe-3 text-start">
-                  <span className="block text-xs font-semibold text-primary">{isAr ? `الباب ${candidate.number}` : `Chapter ${candidate.number}`}</span>
+                  <span className="block font-mono text-xs text-muted-foreground">{candidate.number}</span>
                   <span className="mt-1 block font-medium leading-snug">{isAr ? candidate.titleAr : candidate.titleEn}</span>
                   <span className="mt-1 block text-xs font-normal text-muted-foreground">{text.chapterCount(candidate.subRules.length)}</span>
                 </span>

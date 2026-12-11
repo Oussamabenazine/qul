@@ -45,47 +45,49 @@ export default function IdentityPage() {
   };
 
   return (
-    <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="mx-auto max-w-2xl space-y-6">
+    <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="mx-auto max-w-3xl space-y-6">
       <PageTitle eyebrow={copy.eyebrow} title={copy.title}>{copy.intro}</PageTitle>
 
-      <Card className="border-primary/30">
-        <CardHeader>
-          <div className="flex items-start justify-between gap-4">
-            <div className="grid h-11 w-11 place-items-center rounded-xl bg-secondary text-primary">
-              <CircleUserRound aria-hidden="true" />
+      <section className="grid gap-4 md:grid-cols-2" aria-label={isAr ? "خيارات الحساب" : "Account options"}>
+        <Card className="flex flex-col overflow-hidden border-primary/30">
+          <CardHeader>
+            <div className="flex items-start justify-between gap-4">
+              <div className="grid h-11 w-11 place-items-center rounded-xl bg-secondary text-primary">
+                <CircleUserRound aria-hidden="true" />
+              </div>
+              <Badge variant="secondary">{isAr ? "متاح الآن" : "Available now"}</Badge>
             </div>
-            <Badge variant="secondary">{isAr ? "متاح الآن" : "Available now"}</Badge>
-          </div>
-          <CardTitle className="font-display text-xl">{copy.guest}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm leading-relaxed text-muted-foreground">{copy.guestDetail}</p>
-          <Button type="button" onClick={continueAsGuest} data-testid="button-continue-guest" className="min-h-12 gap-2">
-            {copy.guest}
-            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-          </Button>
-        </CardContent>
-      </Card>
+            <CardTitle className="font-display text-xl">{copy.guest}</CardTitle>
+          </CardHeader>
+          <CardContent className="mt-auto space-y-4">
+            <p className="text-sm leading-relaxed text-muted-foreground">{copy.guestDetail}</p>
+            <Button type="button" onClick={continueAsGuest} data-testid="button-continue-guest" className="min-h-12 gap-2">
+              {copy.guest}
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            </Button>
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <div className="flex items-start justify-between gap-4">
-            <div className="grid h-11 w-11 place-items-center rounded-xl bg-muted text-muted-foreground">
-              <ShieldCheck aria-hidden="true" />
+        <Card className="flex flex-col">
+          <CardHeader>
+            <div className="flex items-start justify-between gap-4">
+              <div className="grid h-11 w-11 place-items-center rounded-xl bg-muted text-muted-foreground">
+                <ShieldCheck aria-hidden="true" />
+              </div>
+              <Badge variant="outline">{copy.planned}</Badge>
             </div>
-            <Badge variant="outline">{copy.planned}</Badge>
-          </div>
-          <CardTitle className="font-display text-xl">{copy.quranId}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm leading-relaxed text-muted-foreground">{copy.quranDetail}</p>
-          <Button type="button" variant="outline" disabled data-testid="button-quran-id-planned" className="min-h-12 gap-2">
-            {copy.quranId}
-            <ExternalLink aria-hidden="true" className="h-4 w-4" />
-          </Button>
-          <p className="text-xs text-muted-foreground">{copy.note}</p>
-        </CardContent>
-      </Card>
+            <CardTitle className="font-display text-xl">{copy.quranId}</CardTitle>
+          </CardHeader>
+          <CardContent className="mt-auto space-y-4">
+            <p className="text-sm leading-relaxed text-muted-foreground">{copy.quranDetail}</p>
+            <Button type="button" variant="outline" disabled data-testid="button-quran-id-planned" className="min-h-12 gap-2">
+              {copy.quranId}
+              <ExternalLink aria-hidden="true" className="h-4 w-4" />
+            </Button>
+            <p className="text-xs text-muted-foreground">{copy.note}</p>
+          </CardContent>
+        </Card>
+      </section>
     </div>
   );
 }

@@ -93,25 +93,25 @@ export default function OnboardingPage() {
   const skipSetup = () => setLocation("/assessment?skipped=1");
 
   return (
-    <div dir={direction} lang={lang} className="mx-auto max-w-xl space-y-6">
+    <div dir={direction} lang={lang} className="mx-auto max-w-2xl space-y-6">
       <PageTitle eyebrow={copy.eyebrow} title={copy.title}>
         {copy.intro}
       </PageTitle>
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-3 text-sm font-medium">
+      <div className="space-y-2" data-testid="onboarding-progress">
+        <div className="flex items-center justify-between gap-3 text-xs font-medium">
           <span>{copy.step(step + 1)}</span>
           <span className="text-muted-foreground">{Math.round(((step + 1) / 4) * 100)}%</span>
         </div>
         <Progress value={((step + 1) / 4) * 100} aria-label={copy.step(step + 1)} />
       </div>
 
-      <Card data-testid={`onboarding-step-${step}`}>
+      <Card data-testid={`onboarding-step-${step}`} className="overflow-hidden">
         <CardHeader>
-          <div className="mb-2 grid h-11 w-11 place-items-center rounded-xl bg-secondary text-primary">
+          <div className="mb-2 grid h-11 w-11 place-items-center rounded-lg bg-secondary text-primary">
             {step === 0 ? <BookOpenCheck aria-hidden="true" /> : step === 2 ? <Languages aria-hidden="true" /> : <Target aria-hidden="true" />}
           </div>
-          <CardTitle className="font-display text-2xl">
+          <CardTitle className="font-display text-2xl leading-tight sm:text-3xl">
             {step === 0 ? copy.welcomeTitle
               : step === 1 ? copy.goalTitle
                 : step === 2 ? copy.scriptTitle
@@ -140,7 +140,7 @@ export default function OnboardingPage() {
                   key={value}
                   htmlFor={`onboarding-goal-${value}`}
                   data-testid={`option-goal-${value}`}
-                  className="flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border border-border p-4 transition-colors hover:border-primary/50"
+                  className="flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-4 transition-colors hover:border-primary/50"
                 >
                   <RadioGroupItem id={`onboarding-goal-${value}`} value={value} className="mt-1" />
                   <span>
@@ -164,7 +164,7 @@ export default function OnboardingPage() {
                   key={value}
                   htmlFor={`onboarding-script-${value}`}
                   data-testid={`option-script-readiness-${value}`}
-                  className="flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border border-border p-4 transition-colors hover:border-primary/50"
+                  className="flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-4 transition-colors hover:border-primary/50"
                 >
                   <RadioGroupItem id={`onboarding-script-${value}`} value={value} className="mt-1" />
                   <span>
@@ -182,14 +182,14 @@ export default function OnboardingPage() {
                 value={String(preferences.dailyGoalTopics)}
                 onValueChange={(value) => updatePreferences({ dailyGoalTopics: Number(value) as 1 | 2 | 3 })}
                 aria-label={copy.goalDailyTitle}
-                className="grid gap-3 sm:grid-cols-3"
+                className="grid gap-3 md:grid-cols-3"
               >
                 {([1, 2, 3] as const).map((count) => (
                   <Label
                     key={count}
                     htmlFor={`onboarding-daily-goal-${count}`}
                     data-testid={`option-daily-goal-${count}`}
-                    className="flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border border-border p-4 transition-colors hover:border-primary/50 sm:flex-col sm:items-start"
+                    className="flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border border-border bg-background p-4 transition-colors hover:border-primary/50 md:flex-col md:items-start"
                   >
                     <RadioGroupItem id={`onboarding-daily-goal-${count}`} value={String(count)} />
                     <span className="font-medium">{copy.topics(count)}</span>

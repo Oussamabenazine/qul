@@ -279,7 +279,10 @@ export default function PracticePage() {
     setStage(i);
     setItemIdx(0);
     nav(`/practice?drill=${STAGES[i].id}`, { replace: true });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
   };
 
   if (!drillParam) {
@@ -292,10 +295,12 @@ export default function PracticePage() {
     const canOpenContrast = unit.id === "makharij" || unit.id === "tafkhim";
 
     return (
-      <div className="space-y-4">
+      <div className="space-y-6">
         <section aria-label={isAr ? "اختر بابًا للتدريب" : "Choose a practice chapter"}>
           <h1 className={cn("mb-2 text-xl font-semibold", isAr ? "font-arabic" : "font-display")}>
-            {isAr ? "اختر بابًا" : "Choose a chapter"}
+            {topicParam
+              ? (isAr ? chapterPrompt.labelAr : chapterPrompt.labelEn)
+              : (isAr ? "اختر بابًا للتدريب" : "Choose a chapter to practise")}
           </h1>
           <Select value={unit.id} onValueChange={openChapter}>
             <SelectTrigger data-testid="select-practice-chapter" aria-label={isAr ? "باب التدريب" : "Practice chapter"}>
@@ -315,7 +320,7 @@ export default function PracticePage() {
 
         {!topicParam ? (
           <section id="practice-topic-selection" data-tour="practice-topic-selection" aria-label={isAr ? "موضوعات التدريب" : "Practice topics"} className="space-y-2">
-            <h2 className="text-sm font-medium">{isAr ? "اختر موضوعًا" : "Choose a topic"}</h2>
+            <h2 className="border-b border-border pb-3 font-display text-base font-semibold">{isAr ? "اختر موضوعًا" : "Choose a topic"}</h2>
             {unit.subRules.map((rule, index) => (
               <Button
                 key={rule.titleEn}
@@ -343,11 +348,8 @@ export default function PracticePage() {
           </Button>
         )}
 
-        {topicParam && <div className="rounded-2xl bg-card border border-border overflow-hidden">
+        {topicParam && <div className="overflow-hidden rounded-lg border border-border bg-card">
           <div className="bg-secondary/60 px-5 py-5 text-center">
-            <p className="text-xs font-semibold text-primary mb-2">
-              {isAr ? chapterPrompt.labelAr : chapterPrompt.labelEn}
-            </p>
             <p
               dir="rtl"
               lang="ar"
@@ -399,7 +401,7 @@ export default function PracticePage() {
                 {isAr ? "الصوت النموذجي المُراجَع" : "Teacher-reviewed model audio"}
               </p>
               {chapterPrompt.audio ? (
-                <div className="grid sm:grid-cols-[1.4fr_1fr] gap-2">
+                <div className="grid gap-2 md:grid-cols-2">
                   <AudioButton
                     src={audioUrl(chapterPrompt.audio)}
                     label={isAr ? "استمع إلى التلاوة النموذجية" : "Listen to model recitation"}
@@ -428,17 +430,18 @@ export default function PracticePage() {
             </section>}
 
             {canOpenContrast && topicMode === "alternation" && (
-              <button
+              <Button
                 type="button"
                 onClick={() => nav(`/practice?unit=${unit.id}&drill=letter`)}
                 data-testid="button-open-qaf-kaf-contrast"
-                className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-start text-sm font-medium hover:border-primary/40 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                variant="outline"
+                className="h-auto w-full justify-start whitespace-normal px-4 py-3 text-start"
               >
                 <span className="block">{isAr ? "مثال اختياري: مقارنة ق / ك" : "Optional example: compare ق / ك"}</span>
                 <span className="block text-xs font-normal text-muted-foreground mt-1">
                   {isAr ? "تدريب إضافي مناسب للمخارج والتفخيم والترقيق" : "An extra drill relevant to articulation, heaviness, and lightness"}
                 </span>
-              </button>
+              </Button>
             )}
 
             <div>
@@ -479,43 +482,38 @@ export default function PracticePage() {
         arabic="تَدْرِيب"
       />
 
-      <button
+      <Button
         type="button"
         onClick={() => nav(`/practice?unit=${unit.id}`)}
         data-testid="button-back-to-chapter-practice"
-        className="mb-5 text-sm font-medium text-primary hover:underline underline-offset-4"
+        variant="ghost"
+        className="mb-5 px-0 text-sm font-medium"
       >
         {isAr ? `العودة إلى تدريب ${unit.titleAr}` : `Back to ${unit.titleEn.split(" (")[0]} practice`}
-      </button>
+      </Button>
 
       <div className="flex gap-1.5 mb-6" role="tablist" aria-label={isAr ? "مراحل التدريب" : "Practice stages"}>
         {STAGES.map((st, i) => (
-          <button
+          <Button
             key={st.id}
             type="button"
             role="tab"
             onClick={() => go(i)}
             data-testid={`button-stage-${st.id}`}
+            id={`practice-stage-tab-${st.id}`}
             aria-label={isAr ? st.nAr : st.nEn}
+            aria-controls="practice-stage-panel"
             aria-selected={i === stage}
-            className="flex-1 min-h-11 flex flex-col justify-end gap-1.5 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            variant={i === stage ? "secondary" : "ghost"}
+            className="min-h-11 min-w-0 flex-1 px-2"
           >
-            <span className={cn("text-xs font-medium text-start truncate hidden sm:block", i === stage ? "text-primary" : "text-muted-foreground")}>
-              {isAr ? st.nAr : st.nEn}
-            </span>
-            <span className="h-1.5 rounded-full bg-muted overflow-hidden">
-              <motion.span
-                className="block h-full bg-primary rounded-full"
-                initial={false}
-                animate={{ scaleX: i <= stage ? 1 : 0 }}
-                style={{ originX: isAr ? 1 : 0 }}
-                transition={{ duration: 0.5 }}
-              />
-            </span>
-          </button>
+            <span className="hidden truncate text-xs font-medium sm:block">{isAr ? st.nAr : st.nEn}</span>
+            <span className="font-mono text-xs sm:hidden">{String(i + 1).padStart(2, "0")}</span>
+          </Button>
         ))}
       </div>
 
+      <div id="practice-stage-panel" role="tabpanel" aria-labelledby={`practice-stage-tab-${s.id}`}>
       <AnimatePresence mode="wait" custom={dir}>
         <motion.div
           key={s.id}
@@ -537,26 +535,21 @@ export default function PracticePage() {
           </div>
 
           {s.items.length > 1 && (
-            <div className="grid grid-cols-2 gap-2 mb-4">
+            <div className="mb-4 grid gap-2 md:grid-cols-2">
               {s.items.map((it, i) => (
-                <button
+                <Button
+                  type="button"
                   key={it.key}
                   onClick={() => setItemIdx(i)}
                   data-testid={`button-item-${it.key}`}
-                  className={cn(
-                    "rounded-2xl border min-h-14 px-4 flex items-center justify-between transition",
-                    i === itemIdx
-                      ? it.heavy
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-accent text-accent-foreground border-accent"
-                      : "bg-card border-border",
-                  )}
+                  variant={i === itemIdx ? "secondary" : "outline"}
+                  className="h-auto min-h-14 justify-between whitespace-normal px-4 py-3"
                 >
                   <span className="text-sm font-medium">
                     {it.heavy ? (isAr ? "مفخّم" : "Heavy") : (isAr ? "مرقّق" : "Light")}
                   </span>
                   <span dir="rtl" lang="ar" className="font-arabic text-2xl">{it.arabic}</span>
-                </button>
+                </Button>
               ))}
             </div>
           )}
@@ -638,34 +631,33 @@ export default function PracticePage() {
                 {/* Optional contextual articulation model for the ق / ك example */}
                 {item.guideLetter && (
                   <div>
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setShowGuide((v) => !v)}
                       data-testid="button-toggle-practice-guide"
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline underline-offset-4"
+                      variant="ghost"
+                      className="px-0 text-xs font-medium"
                     >
                       {showGuide ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                       {showGuide
                         ? isAr ? "إخفاء دليل المخرج" : "Hide articulation guide"
                         : isAr ? "اعرض دليل المخرج (اختياري)" : "Show optional articulation guide"}
-                    </button>
+                    </Button>
                     {showGuide && (
                       <div className="mt-3 space-y-3 rounded-2xl border border-border/60 bg-background p-3">
                         <div className="flex gap-2">
                           {(["2d", "3d"] as const).map((mode) => (
-                            <button
+                            <Button
                               key={mode}
                               type="button"
                               onClick={() => setGuideMode(mode)}
                               aria-pressed={guideMode === mode}
                               data-testid={`button-practice-guide-${mode}`}
-                              className={cn(
-                                "min-h-10 rounded-full border px-4 text-xs font-medium",
-                                guideMode === mode ? "border-primary bg-secondary text-primary" : "border-border text-muted-foreground",
-                              )}
+                              variant={guideMode === mode ? "secondary" : "outline"}
+                              className="min-h-10 px-4 text-xs font-medium"
                             >
                               {mode === "2d" ? "2D" : "3D"}
-                            </button>
+                            </Button>
                           ))}
                         </div>
                         {guideMode === "2d"
@@ -681,7 +673,7 @@ export default function PracticePage() {
                     <p className={cn("text-xs text-muted-foreground mb-2", !isAr && "uppercase tracking-widest")}>
                       {isAr ? "١ · استمع للنموذج" : "1 · Listen"}
                     </p>
-                    <div className="grid sm:grid-cols-[1.4fr_1fr] gap-2">
+                    <div className="grid gap-2 md:grid-cols-2">
                       <AudioButton
                         src={audioUrl(item.audio)}
                         label={isAr ? "تشغيل التلاوة النموذجية" : "Play model recitation"}
@@ -719,35 +711,40 @@ export default function PracticePage() {
       )}
         </motion.div>
       </AnimatePresence>
+      </div>
 
       <div className="flex justify-between gap-3 mt-6">
-        <button
+        <Button
+          type="button"
           onClick={() => go(stage - 1)}
           disabled={stage === 0}
           data-testid="button-prev-stage"
-          className="flex items-center gap-2 rounded-full border border-border bg-card px-5 min-h-12 text-sm font-medium disabled:opacity-40"
+          variant="outline"
+          className="gap-2"
         >
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
           {isAr ? "السابق" : "Back"}
-        </button>
+        </Button>
         {stage < STAGES.length - 1 ? (
-          <button
+          <Button
+            type="button"
             onClick={() => go(stage + 1)}
             data-testid="button-next-stage"
-            className="flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 min-h-12 text-sm font-semibold"
+            className="gap-2"
           >
             {isAr ? STAGES[stage + 1].nAr : STAGES[stage + 1].nEn}
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button
+            type="button"
             onClick={() => nav("/progress")}
             data-testid="button-see-progress"
-            className="flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 min-h-12 text-sm font-semibold"
+            className="gap-2"
           >
             {isAr ? "اعرض تقدّمك" : "See progress"}
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-          </button>
+          </Button>
         )}
       </div>
     </div>
