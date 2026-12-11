@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 
 export type LearningGoal = "foundations" | "strengthen" | "chapter";
 export type Familiarity = "new" | "some-rules" | "reviewing";
+export type ScriptReadiness = "comfortable" | "some" | "learning";
 export type CheckSignal = "review" | "familiar" | "ready-to-practice";
 
 export interface ChapterCheckSignal {
@@ -14,6 +15,7 @@ export interface OnboardingPreferences {
   completed: boolean;
   goal: LearningGoal;
   familiarity: Familiarity;
+  scriptReadiness: ScriptReadiness | null;
   selectedChapter: string | null;
   chapterChecks: Record<string, ChapterCheckSignal>;
 }
@@ -24,9 +26,14 @@ const DEFAULT_PREFERENCES: OnboardingPreferences = {
   completed: false,
   goal: "foundations",
   familiarity: "new",
+  scriptReadiness: null,
   selectedChapter: null,
   chapterChecks: {},
 };
+
+function isScriptReadiness(value: unknown): value is ScriptReadiness {
+  return value === "comfortable" || value === "some" || value === "learning";
+}
 
 function readPreferences(): OnboardingPreferences {
   if (typeof window === "undefined") return DEFAULT_PREFERENCES;
@@ -37,6 +44,7 @@ function readPreferences(): OnboardingPreferences {
     return {
       ...DEFAULT_PREFERENCES,
       ...parsed,
+      scriptReadiness: isScriptReadiness(parsed.scriptReadiness) ? parsed.scriptReadiness : null,
       chapterChecks: parsed.chapterChecks ?? {},
     };
   } catch (error) {

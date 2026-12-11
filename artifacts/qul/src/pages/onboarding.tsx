@@ -29,7 +29,7 @@ import {
 } from "@workspace/qul-design-system/components/ui/select";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import { QUIZ_QUESTIONS } from "@/data/quiz-questions";
-import { useOnboarding, type Familiarity, type LearningGoal } from "@/hooks/use-onboarding";
+import { useOnboarding, type Familiarity, type LearningGoal, type ScriptReadiness } from "@/hooks/use-onboarding";
 import { useLang } from "@/lib/i18n";
 
 const STEP_COUNT = 7;
@@ -65,6 +65,15 @@ const COPY = {
       ["some-rules", "I know some rules already", "I would like to connect ideas I have met before."],
       ["reviewing", "I’m reviewing what I’ve learned", "I would like to revisit and refresh."],
     ],
+    scriptReadinessHeading: "How comfortable are you reading Arabic script?",
+    scriptReadinessIntro: "Optional, and separate from Arabic fluency and Tajweed knowledge.",
+    scriptReadinessOptions: [
+      ["comfortable", "I can read Qur’anic Arabic", "I can read short vowelled words comfortably."],
+      ["some", "I can read some, or slowly", "Joined words or vowel marks still take effort."],
+      ["learning", "I’m still learning the letters", "I’m not yet comfortable reading Arabic script."],
+    ],
+    scriptLearningTitle: "A helpful starting note",
+    scriptLearningDetail: "QUL currently teaches Tajweed, not Arabic-letter reading. You can keep exploring, but a Quran-reading primer may help before working through the written examples.",
     chapterHeading: "Would you like to focus on a chapter?",
     chapterIntro: "Optional. You can explore all nine chapters whenever you like.",
     noChapter: "Choose later",
@@ -136,6 +145,15 @@ const COPY = {
       ["some-rules", "أعرف بعض الأحكام", "أرغب في ربط أفكار عرفتها من قبل."],
       ["reviewing", "أراجع ما تعلمته", "أرغب في التذكّر والتجديد."],
     ],
+    scriptReadinessHeading: "ما مدى ارتياحك لقراءة النص العربي؟",
+    scriptReadinessIntro: "هذا اختياري، ومنفصل عن طلاقتك بالعربية ومعرفتك بأحكام التجويد.",
+    scriptReadinessOptions: [
+      ["comfortable", "أقرأ القرآن بالعربية", "أقرأ الكلمات المشكولة القصيرة براحة."],
+      ["some", "أقرأ بعضًا منها أو ببطء", "ما زال وصل الكلمات أو الحركات يحتاج إلى جهد."],
+      ["learning", "ما زلت أتعلم الحروف", "لا أرتاح بعد لقراءة النص العربي."],
+    ],
+    scriptLearningTitle: "ملاحظة تساعدك على البداية",
+    scriptLearningDetail: "يعلّم قُلْ التجويد حاليًا، ولا يعلّم قراءة الحروف العربية. يمكنك الاستكشاف، وقد يفيدك تمهيد لقراءة القرآن قبل دراسة الأمثلة المكتوبة.",
     chapterHeading: "هل ترغب في التركيز على فصل؟",
     chapterIntro: "هذا اختياري. يمكنك استكشاف الفصول التسعة متى شئت.",
     noChapter: "أختار لاحقًا",
@@ -183,8 +201,8 @@ type UnitId = (typeof HAFS_UNITS)[number]["id"];
 type Step = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 const STEP_TITLES = {
-  en: ["Welcome", "Your goal", "Your familiarity", "A chapter", "Theory check", "Questions", "Your starting point"],
-  ar: ["مرحبًا", "هدفك", "مدى الألفة", "الفصل", "تحقّق نظري", "الأسئلة", "نقطة البداية"],
+  en: ["Welcome", "Your goal", "Your starting skills", "A chapter", "Theory check", "Questions", "Your starting point"],
+  ar: ["مرحبًا", "هدفك", "مهاراتك الحالية", "الفصل", "تحقّق نظري", "الأسئلة", "نقطة البداية"],
 };
 
 export default function OnboardingPage() {
@@ -480,28 +498,64 @@ export default function OnboardingPage() {
         <CardTitle className="font-display text-2xl">{copy.familiarityHeading}</CardTitle>
         <p className="text-sm text-muted-foreground">{copy.familiarityIntro}</p>
       </CardHeader>
-      <CardContent>
-        <RadioGroup
-          value={preferences.familiarity}
-          onValueChange={(value) => updatePreferences({ familiarity: value as Familiarity })}
-          className="grid gap-3"
-          aria-label={copy.familiarityHeading}
-        >
-          {copy.familiarityOptions.map(([value, label, description]) => (
-            <Label
-              key={value}
-              htmlFor={`familiarity-${value}`}
-              data-testid={`option-familiarity-${value}`}
-              className="flex min-h-20 cursor-pointer items-start gap-3 rounded-lg border border-border bg-card p-4 text-start transition-colors hover:border-primary/50"
-            >
-              <RadioGroupItem id={`familiarity-${value}`} value={value} className="mt-1" />
-              <span>
-                <span className="block font-semibold">{label}</span>
-                <span className="mt-1 block text-sm font-normal leading-relaxed text-muted-foreground">{description}</span>
-              </span>
-            </Label>
-          ))}
-        </RadioGroup>
+      <CardContent className="space-y-5">
+        <section aria-label={copy.familiarityHeading}>
+          <RadioGroup
+            value={preferences.familiarity}
+            onValueChange={(value) => updatePreferences({ familiarity: value as Familiarity })}
+            className="grid gap-3"
+          >
+            {copy.familiarityOptions.map(([value, label, description]) => (
+              <Label
+                key={value}
+                htmlFor={`familiarity-${value}`}
+                data-testid={`option-familiarity-${value}`}
+                className="flex min-h-20 cursor-pointer items-start gap-3 rounded-lg border border-border bg-card p-4 text-start transition-colors hover:border-primary/50"
+              >
+                <RadioGroupItem id={`familiarity-${value}`} value={value} className="mt-1" />
+                <span>
+                  <span className="block font-semibold">{label}</span>
+                  <span className="mt-1 block text-sm font-normal leading-relaxed text-muted-foreground">{description}</span>
+                </span>
+              </Label>
+            ))}
+          </RadioGroup>
+        </section>
+
+        <section className="space-y-3 border-t border-border pt-5" aria-label={copy.scriptReadinessHeading}>
+          <div>
+            <h3 className="font-semibold">{copy.scriptReadinessHeading}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{copy.scriptReadinessIntro}</p>
+          </div>
+          <RadioGroup
+            value={preferences.scriptReadiness ?? ""}
+            onValueChange={(value) => updatePreferences({ scriptReadiness: value as ScriptReadiness })}
+            className="grid gap-2 sm:grid-cols-2"
+            aria-label={copy.scriptReadinessHeading}
+          >
+            {copy.scriptReadinessOptions.map(([value, label, description]) => (
+              <Label
+                key={value}
+                htmlFor={`script-readiness-${value}`}
+                data-testid={`option-script-readiness-${value}`}
+                className="flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border border-border bg-card p-3 text-start transition-colors hover:border-primary/50"
+              >
+                <RadioGroupItem id={`script-readiness-${value}`} value={value} className="mt-1" />
+                <span>
+                  <span className="block text-sm font-semibold">{label}</span>
+                  <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{description}</span>
+                </span>
+              </Label>
+            ))}
+          </RadioGroup>
+          {preferences.scriptReadiness === "learning" && (
+            <Alert data-testid="script-readiness-note" className="bg-muted/50">
+              <Lightbulb aria-hidden="true" className="h-4 w-4" />
+              <AlertTitle>{copy.scriptLearningTitle}</AlertTitle>
+              <AlertDescription>{copy.scriptLearningDetail}</AlertDescription>
+            </Alert>
+          )}
+        </section>
       </CardContent>
     </Card>
   );

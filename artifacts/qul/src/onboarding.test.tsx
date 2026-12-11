@@ -91,6 +91,7 @@ describe("progressive QUL onboarding", () => {
     fireEvent.click(screen.getByTestId("option-goal-strengthen"));
     await nextStep(2);
     fireEvent.click(screen.getByTestId("option-familiarity-reviewing"));
+    fireEvent.click(screen.getByTestId("option-script-readiness-some"));
     await nextStep(3);
     await chooseMakharij();
     await nextStep(4);
@@ -109,6 +110,7 @@ describe("progressive QUL onboarding", () => {
     const saved = JSON.parse(window.localStorage.getItem("qul-onboarding") ?? "{}");
     expect(saved.goal).toBe("strengthen");
     expect(saved.familiarity).toBe("reviewing");
+    expect(saved.scriptReadiness).toBe("some");
     expect(saved.selectedChapter).toBe("makharij");
     expect(saved.completed).toBe(false);
   });
@@ -232,5 +234,24 @@ describe("progressive QUL onboarding", () => {
     expect(screen.getByText("اختر نقطة البداية المناسبة")).toBeTruthy();
     await waitFor(() => expect(document.documentElement.dir).toBe("rtl"));
     expect(screen.getByTestId("onboarding-step-count").textContent).toBe("الخطوة 1 من 7");
+    await nextStep(1);
+    await nextStep(2);
+    expect(screen.getByText("ما مدى ارتياحك لقراءة النص العربي؟")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("option-script-readiness-learning"));
+    expect(screen.getByTestId("script-readiness-note")).toBeTruthy();
+  });
+
+  it("does not assume Arabic script literacy and lets learners continue", async () => {
+    renderOnboarding();
+    await nextStep(1);
+    await nextStep(2);
+
+    expect(window.localStorage.getItem("qul-onboarding")).toBeNull();
+    fireEvent.click(screen.getByTestId("option-script-readiness-learning"));
+    expect(screen.getByTestId("script-readiness-note")).toBeTruthy();
+    expect(JSON.parse(window.localStorage.getItem("qul-onboarding") ?? "{}").scriptReadiness).toBe("learning");
+
+    await nextStep(3);
+    expect(screen.getByTestId("onboarding-step-3")).toBeTruthy();
   });
 });

@@ -8,7 +8,7 @@ The user considers these elements important for QUL's future roadmap:
 - Keep guest mode and add optional authentication rather than requiring an account.
 - Integrate Quran Foundation content because it is mandatory for BuildGood; distinguish the required Content API or MCP from encouraged identity/user APIs.
 - Explain that QUL supports learning and practicing theoretical Tajweed rules but does not replace a Quran teacher, who validates recitation and proficiency.
-- Add onboarding with clear, adjustable difficulty logic.
+- Add onboarding with clear, adjustable difficulty logic. Ask about Arabic-script reading readiness separately from Tajweed familiarity and Arabic fluency; use it to guide, not gate, learners.
 - Support light and dark themes, RTL and LTR layouts, accessibility, and correct localization.
 - Fact-check lesson claims and sources.
 - Present learning as focused cards where each chapter topic connects sourced teaching content to matching practice and a chapter assessment; show progress by chapter and, where possible, topic.
