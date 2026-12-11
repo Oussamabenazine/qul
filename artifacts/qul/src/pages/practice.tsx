@@ -202,6 +202,14 @@ const STAGES: Stage[] = [
   },
 ];
 
+const STAGE_SHORT_LABELS: Record<string, { en: string; ar: string }> = {
+  letter: { en: "Letter", ar: "الحرف" },
+  slow: { en: "Slow", ar: "ببطء" },
+  alternation: { en: "Alternate", ar: "تناوب" },
+  word: { en: "Word", ar: "كلمة" },
+  quran: { en: "Qur’an", ar: "قرآن" },
+};
+
 function stageFromParam(d: string | null): number {
   if (!d) return 0;
   const s = d.toLowerCase();
@@ -505,10 +513,10 @@ export default function PracticePage() {
             aria-controls="practice-stage-panel"
             aria-selected={i === stage}
             variant={i === stage ? "secondary" : "ghost"}
-            className="min-h-11 min-w-0 flex-1 px-2"
+            className="min-h-11 min-w-0 flex-1 px-1"
           >
             <span className="hidden truncate text-xs font-medium sm:block">{isAr ? st.nAr : st.nEn}</span>
-            <span className="font-mono text-xs sm:hidden">{String(i + 1).padStart(2, "0")}</span>
+            <span className="text-xs leading-tight sm:hidden">{isAr ? STAGE_SHORT_LABELS[st.id].ar : STAGE_SHORT_LABELS[st.id].en}</span>
           </Button>
         ))}
       </div>

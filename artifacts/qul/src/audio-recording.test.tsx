@@ -195,6 +195,19 @@ describe("practice playback", () => {
     expect((await screen.findByTestId("placeholder-quran-topic")).textContent).toContain("not connected yet");
     expect(screen.getByTestId("button-back-to-practice-topics")).toBeTruthy();
   });
+
+  it("shows recognizable names instead of numbered stages on the compact drill navigation", () => {
+    router.search = "?drill=letter";
+
+    renderWithLanguage(<PracticePage />);
+
+    const letterTab = screen.getByTestId("button-stage-letter");
+    const slowTab = screen.getByTestId("button-stage-slow");
+    expect(letterTab.textContent).toContain("Letter");
+    expect(letterTab.getAttribute("aria-label")).toBe("Letter Practice");
+    expect(slowTab.textContent).toContain("Slow");
+    expect(letterTab.textContent).not.toContain("01");
+  });
 });
 
 describe("local microphone recording", () => {
