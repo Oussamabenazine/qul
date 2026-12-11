@@ -8,7 +8,7 @@ import PracticePage from "./pages/practice";
 import { HAFS_UNITS } from "./data/hafs-curriculum";
 
 const router = vi.hoisted(() => ({
-  search: "?drill=letter",
+  search: "?unit=makharij&topic=makharij-topic-1",
   navigate: vi.fn(),
 }));
 
@@ -99,7 +99,7 @@ beforeEach(() => {
   audioInstances.length = 0;
   MockMediaRecorder.instances = [];
   trackStop.mockClear();
-  router.search = "?drill=letter";
+  router.search = "?unit=makharij&topic=makharij-topic-1";
   router.navigate.mockClear();
 
   vi.stubGlobal("Audio", MockAudio);
@@ -127,23 +127,6 @@ afterEach(() => {
 });
 
 describe("practice playback", () => {
-  it("plays the model normally and applies the displayed 0.5× slow rate", async () => {
-    renderWithLanguage(<PracticePage />);
-
-    const normalButton = screen.getByTestId("button-play-model-qaf");
-    const slowButton = screen.getByTestId("button-play-slow-qaf");
-    expect(slowButton.textContent).toContain("Listen slowly (0.5×)");
-
-    fireEvent.click(normalButton);
-    fireEvent.click(slowButton);
-
-    await waitFor(() => expect(audioInstances).toHaveLength(2));
-    expect(audioInstances[0].playbackRate).toBe(1);
-    expect(audioInstances[1].playbackRate).toBe(0.5);
-    expect(audioInstances[0].play).toHaveBeenCalledOnce();
-    expect(audioInstances[1].play).toHaveBeenCalledOnce();
-  });
-
   it("labels missing chapter audio without playing an unrelated clip", () => {
     router.search = "?unit=makharij&topic=makharij-topic-1";
 
@@ -165,7 +148,8 @@ describe("practice playback", () => {
     try {
       renderWithLanguage(<PracticePage />);
       fireEvent.click(screen.getByTestId("button-play-model-makharij-rule-1-letter"));
-      fireEvent.click(screen.getByTestId("button-play-slow-makharij-rule-1-letter"));
+      fireEvent.mouseDown(screen.getByTestId("tab-practice-mode-slow"), { button: 0, ctrlKey: false });
+      fireEvent.click(await screen.findByTestId("button-play-model-makharij-rule-1-slow"));
 
       await waitFor(() => expect(audioInstances).toHaveLength(2));
       expect(audioInstances[0].src).toContain("/audio/teacher-reviewed-test.mp3");
@@ -189,36 +173,24 @@ describe("practice playback", () => {
     expect(screen.getByTestId("tab-practice-mode-alternation")).toBeTruthy();
     expect(screen.getByTestId("tab-practice-mode-word")).toBeTruthy();
     expect(screen.getByTestId("tab-practice-mode-quranic")).toBeTruthy();
+    expect(screen.getByTestId("topic-visual-guide-makharij-topic-1")).toBeTruthy();
 
     fireEvent.mouseDown(screen.getByTestId("tab-practice-mode-quranic"), { button: 0, ctrlKey: false });
     await waitFor(() => expect(screen.getByTestId("tab-practice-mode-quranic").getAttribute("data-state")).toBe("active"));
-    expect((await screen.findByTestId("placeholder-quran-topic")).textContent).toContain("not connected yet");
+    expect((await screen.findByTestId("placeholder-quran-topic")).textContent).toContain("Verse text and source");
     expect(screen.getByTestId("button-back-to-practice-topics")).toBeTruthy();
   });
 
-  it("shows recognizable names instead of numbered stages on the compact drill navigation", () => {
-    router.search = "?drill=letter";
-
-    renderWithLanguage(<PracticePage />);
-
-    const letterTab = screen.getByTestId("button-stage-letter");
-    const slowTab = screen.getByTestId("button-stage-slow");
-    expect(letterTab.textContent).toContain("Letter");
-    expect(letterTab.getAttribute("aria-label")).toBe("Letter Practice");
-    expect(slowTab.textContent).toContain("Slow");
-    expect(letterTab.textContent).not.toContain("01");
-  });
 });
 
 describe("local microphone recording", () => {
   it("shows the Quran API placeholder without displaying or fetching verse content", () => {
-    router.search = "?drill=quran";
+    router.search = "?unit=makharij&topic=makharij-topic-1";
     renderWithLanguage(<PracticePage />);
 
-    expect(screen.getByTestId("placeholder-quran-api")).toBeTruthy();
-    expect(screen.getByText("Quran content will appear here")).toBeTruthy();
-    expect(screen.queryByText("قُلْ يَا أَيُّهَا الْكَافِرُونَ")).toBeNull();
-    expect(screen.queryByTestId("button-play-model-surah_kafirun_1")).toBeNull();
+    fireEvent.mouseDown(screen.getByTestId("tab-practice-mode-quranic"), { button: 0, ctrlKey: false });
+    expect(screen.getByTestId("placeholder-quran-topic").textContent).toContain("Verse text and source");
+    expect(screen.queryByTestId("button-play-model-makharij-rule-1-quranic")).toBeNull();
   });
 
   it("records, stops, replays locally, and replaces the recording without network calls", async () => {
@@ -231,7 +203,7 @@ describe("local microphone recording", () => {
       .mockReturnValueOnce("blob:local-recording-1")
       .mockReturnValueOnce("blob:local-recording-2");
 
-    renderWithLanguage(<Recorder resetKey="qaf" />);
+    renderWithLanguage(<Recorder resetKey="topic-test" />);
 
     fireEvent.click(screen.getByTestId("button-start-recording"));
     await waitFor(() => expect(screen.getByTestId("status-recording")).not.toBeNull());
@@ -276,7 +248,7 @@ describe("local microphone recording", () => {
     },
   ])("shows recovery guidance for $name", async ({ errorName, guidance }) => {
     getUserMedia.mockRejectedValueOnce(Object.assign(new Error("microphone unavailable"), { name: errorName }));
-    renderWithLanguage(<Recorder resetKey="qaf" />);
+    renderWithLanguage(<Recorder resetKey="topic-test" />);
 
     fireEvent.click(screen.getByTestId("button-start-recording"));
 

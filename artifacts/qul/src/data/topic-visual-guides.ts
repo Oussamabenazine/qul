@@ -1,0 +1,57 @@
+export type TopicVisualKind =
+  | "vowel-space"
+  | "throat"
+  | "tongue"
+  | "lips-nasal"
+  | "breath"
+  | "sound-flow"
+  | "elevation"
+  | "clear"
+  | "merge"
+  | "convert"
+  | "conceal"
+  | "conceal-lips"
+  | "merge-lips"
+  | "clear-lips"
+  | "nasal"
+  | "duration-base"
+  | "duration-connected"
+  | "duration-separated"
+  | "duration-stop"
+  | "heavy"
+  | "variable"
+  | "light"
+  | "bounce-mid"
+  | "bounce-stop"
+  | "pause-clear"
+  | "pause-meaning";
+
+export const TOPIC_VISUAL_GUIDES: Record<string, TopicVisualKind> = {
+  "makharij-topic-1": "vowel-space",
+  "makharij-topic-2": "throat",
+  "makharij-topic-3": "tongue",
+  "makharij-topic-4": "lips-nasal",
+  "sifat-topic-1": "breath",
+  "sifat-topic-2": "sound-flow",
+  "sifat-topic-3": "elevation",
+  "nun-sakinah-topic-1": "clear",
+  "nun-sakinah-topic-2": "merge",
+  "nun-sakinah-topic-3": "convert",
+  "nun-sakinah-topic-4": "conceal",
+  "mim-sakinah-topic-1": "conceal-lips",
+  "mim-sakinah-topic-2": "merge-lips",
+  "mim-sakinah-topic-3": "clear-lips",
+  "ghunnah-topic-1": "nasal",
+  "ghunnah-topic-2": "nasal",
+  "mudud-topic-1": "duration-base",
+  "mudud-topic-2": "duration-connected",
+  "mudud-topic-3": "duration-separated",
+  "mudud-topic-4": "duration-stop",
+  "tafkhim-topic-1": "heavy",
+  "tafkhim-topic-2": "variable",
+  "tafkhim-topic-3": "light",
+  "qalqalah-topic-1": "bounce-mid",
+  "qalqalah-topic-2": "bounce-stop",
+  "waqf-topic-1": "pause-clear",
+  "waqf-topic-2": "pause-meaning",
+};

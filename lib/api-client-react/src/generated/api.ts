@@ -32,8 +32,7 @@ import type {
   PracticeAttempt,
   PracticeAttemptInput,
   ProgressSummary,
-  QuranVerse,
-  ResetProgressParams
+  QuranVerse
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -317,85 +316,6 @@ export function useGetProgress<TData = Awaited<ReturnType<typeof getProgress>>, 
 
 
 
-
-export const getResetProgressUrl = (params: ResetProgressParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/progress?${stringifiedParams}` : `/api/progress`
-}
-
-/**
- * @summary Reset learner progress for a session
- */
-export const resetProgress = async (params: ResetProgressParams, options?: Parameters<typeof customFetch>[1]): Promise<ProgressSummary> => {
-
-  return customFetch<ProgressSummary>(getResetProgressUrl(params),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-);}
-
-
-
-
-
-export const getResetProgressMutationKey = () => ['resetProgress'] as const;
-
-export const getResetProgressMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetProgress>>, TError,ResetProgressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof resetProgress>>, TError,ResetProgressMutationVariables, TContext> => {
-
-const mutationKey = getResetProgressMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetProgress>>, ResetProgressMutationVariables> = (props) => {
-          const {params} = props ?? {};
-
-          return  resetProgress(params,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ResetProgressMutationResult = NonNullable<Awaited<ReturnType<typeof resetProgress>>>
-
-    export type ResetProgressMutationError = ErrorType<unknown>
-    export type ResetProgressMutationVariables = {params: ResetProgressParams}
-
-    /** @summary Reset learner progress for a session */
-export const useResetProgress = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetProgress>>, TError,ResetProgressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof resetProgress>>,
-        TError,
-        ResetProgressMutationVariables,
-        TContext
-      > => {
-      return useMutation(getResetProgressMutationOptions(options), queryClient);
-    }
 
 export const getCompleteLessonUrl = () => {
 

@@ -107,14 +107,6 @@ export function recordLearningQuizAttempt(
   }));
 }
 
-export function clearLearningProgress(sessionId?: string): void {
-  try {
-    window.localStorage.removeItem(storageKey(sessionId));
-  } catch (error) {
-    console.warn("Unable to clear saved QUL learning progress.", error);
-  }
-}
-
 export function getTodayTopicChecks(progress: LearningProgress): number {
   const today = new Date().toLocaleDateString();
   return new Set(

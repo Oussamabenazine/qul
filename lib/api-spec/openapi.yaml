@@ -46,24 +46,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProgressSummary"
-    delete:
-      operationId: resetProgress
-      tags: [progress]
-      summary: Reset learner progress for a session
-      parameters:
-        - name: sessionId
-          in: query
-          required: true
-          schema:
-            type: string
-            minLength: 1
-      responses:
-        "200":
-          description: Reset progress summary
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ProgressSummary"
   /progress/lesson:
     post:
       operationId: completeLesson
@@ -158,8 +140,6 @@ components:
     DrillType:
       type: string
       enum:
-        - letter_qaf
-        - letter_kaf
         - slow_drill
         - alternation_drill
         - word_drill

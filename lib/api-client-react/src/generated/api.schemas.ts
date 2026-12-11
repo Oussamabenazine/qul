@@ -25,8 +25,6 @@ export type DrillType = typeof DrillType[keyof typeof DrillType];
 
 
 export const DrillType = {
-  letter_qaf: 'letter_qaf',
-  letter_kaf: 'letter_kaf',
   slow_drill: 'slow_drill',
   alternation_drill: 'alternation_drill',
   word_drill: 'word_drill',
@@ -129,11 +127,6 @@ export interface ProgressSummary {
 }
 
 export type GetProgressParams = {
-  /** @minLength 1 */
-  sessionId: string;
-};
-
-export type ResetProgressParams = {
   /** @minLength 1 */
   sessionId: string;
 };

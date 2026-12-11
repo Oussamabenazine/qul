@@ -35,7 +35,6 @@ export interface TajweedUnit {
   voiceTipsAr: string[];
   voiceTipsEn: string[];
   citations: QafCitation[];
-  has2DContrast?: boolean;
 }
 
 export const HAFS_UNITS: TajweedUnit[] = [
@@ -503,19 +502,19 @@ export const HAFS_UNITS: TajweedUnit[] = [
       {
         titleAr: "الحُرُوف المُرَقَّقَة دَائِمًا",
         titleEn: "Always Light (Remaining Letters)",
-        formulaAr: "بقية الحروف (بما فيها ك)",
-        exampleAr: "الْكَافِرُونَ · كَلْب",
+        formulaAr: "بقية الحروف",
+        exampleAr: "بِسْمِ اللَّهِ",
         descAr: "تُرقَّق دائمًا، ويُحذَر من تفخيمها إذا جاورت حرفًا مفخّمًا.",
         descEn: "Always light—stay careful not to let a neighboring heavy letter pull them heavy.",
       },
     ],
     voiceTipsAr: [
-      "قارن في فمك بين «بِسْمِ اللَّهِ» (لام مرقّقة بعد الكسر) و«قُلْ هُوَ اللَّهُ» (لام مفخّمة بعد الفتح).",
-      "جرّب الرسم التوضيحي التفاعلي أدناه لترى فرق موضع اللسان بين القاف المفخّمة والكاف المرقّقة.",
+      "قارن بين «بِسْمِ اللَّهِ» و«وَاللَّهُ» لتلاحظ أثر الحركة السابقة في لام لفظ الجلالة.",
+      "في التدريب الموجّه، استخدم الدليل البصري المبسّط لمراجعة الحكم.",
     ],
     voiceTipsEn: [
-      "Feel the contrast between بِسْمِ اللَّهِ (light Lam after kasra) and قُلْ هُوَ اللَّهُ (heavy Lam after fatha).",
-      "Use the interactive 2D mouth guide below to see how the tongue shifts between heavy ق and light ك.",
+      "Compare بِسْمِ اللَّهِ and وَاللَّهُ to notice how the preceding vowel affects Lam in Allah.",
+      "In Guided Practice, use the simplified visual guide to review the rule.",
     ],
     citations: [
       {
@@ -541,7 +540,6 @@ export const HAFS_UNITS: TajweedUnit[] = [
         url: "https://qaf.ai/passages/668f3abb-5344-56d9-8e8d-542ce6cbcd8b",
       },
     ],
-    has2DContrast: true,
   },
   {
     id: "qalqalah",
@@ -664,13 +662,4 @@ export const HAFS_UNITS: TajweedUnit[] = [
       },
     ],
   },
-];
-
-export const EXTRA_CONTRASTS = [
-  { id: "qaf-kaf", pair: "ق / ك", titleEn: "Qaf vs. Kaf", titleAr: "القاف والكاف", live: true, route: "/practice?unit=tafkhim&drill=letter" },
-  { id: "sad-sin", pair: "ص / س", titleEn: "Sad vs. Sin", titleAr: "الصاد والسين", live: false },
-  { id: "ta-taa", pair: "ط / ت", titleEn: "Ta vs. Ta’", titleAr: "الطاء والتاء", live: false },
-  { id: "dha-dhal", pair: "ظ / ذ", titleEn: "Dha vs. Dhal", titleAr: "الظاء والذال", live: false },
-  { id: "dad-dal", pair: "ض / د", titleEn: "Dad vs. Dal", titleAr: "الضاد والدال", live: false },
-  { id: "ha-haa", pair: "ح / هـ", titleEn: "Ha vs. Ha’", titleAr: "الحاء والهاء", live: false },
 ];

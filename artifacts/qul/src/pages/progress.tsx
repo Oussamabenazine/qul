@@ -1,21 +1,18 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "wouter";
 import { formatDistanceToNow } from "date-fns";
-import { ArrowRight, Check, CircleHelp, RotateCcw, Target } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
-import { useGetProgress, useResetProgress, getGetProgressQueryKey } from "@workspace/api-client-react";
+import { ArrowRight, Check, CircleHelp, Target } from "lucide-react";
+import { useGetProgress, getGetProgressQueryKey } from "@workspace/api-client-react";
 import { Alert, AlertDescription, AlertTitle } from "@workspace/qul-design-system/components/ui/alert";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@workspace/qul-design-system/components/ui/alert-dialog";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/qul-design-system/components/ui/card";
 import { Progress as ProgressBar } from "@workspace/qul-design-system/components/ui/progress";
 import { Skeleton } from "@workspace/qul-design-system/components/ui/skeleton";
-import { useToast } from "@workspace/qul-design-system/hooks/use-toast";
 import { PageTitle } from "@/components/shell";
 import { useOnboarding } from "@/hooks/use-onboarding";
 import { useSessionId } from "@/hooks/use-session";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
-import { clearLearningProgress, getTodayTopicChecks, readLearningProgress } from "@/lib/learning-progress";
+import { getTodayTopicChecks, readLearningProgress } from "@/lib/learning-progress";
 import { useLang } from "@/lib/i18n";
 
 const TEXT = {
@@ -40,13 +37,6 @@ const TEXT = {
     mixed: "Mixed review",
     baseline: "Starter check",
     noQuizzes: "Quiz attempts will appear here after your first check.",
-    optional: "Optional ق / ك practice",
-    optionalCopy: "This contrast drill is available only as a contextual example, not the core curriculum.",
-    reset: "Reset progress",
-    resetTitle: "Clear saved progress?",
-    resetCopy: "This clears server practice attempts and this device’s topic and quiz history. It cannot be undone.",
-    cancel: "Keep progress",
-    confirm: "Clear progress",
     retry: "Retry",
     loadError: "Progress could not load",
   },
@@ -71,13 +61,6 @@ const TEXT = {
     mixed: "مراجعة متنوعة",
     baseline: "اختبار تمهيدي",
     noQuizzes: "ستظهر محاولات الاختبار هنا بعد أول اختبار.",
-    optional: "تدريب اختياري: ق / ك",
-    optionalCopy: "يتوفر تدريب المقارنة كمثال سياقي فقط، وليس جوهر المنهج.",
-    reset: "إعادة تعيين التقدّم",
-    resetTitle: "هل تريد مسح التقدّم المحفوظ؟",
-    resetCopy: "يمسح هذا محاولات التدريب على الخادم وسجل الموضوعات والاختبارات على هذا الجهاز. لا يمكن التراجع.",
-    cancel: "الاحتفاظ بالتقدّم",
-    confirm: "مسح التقدّم",
     retry: "إعادة المحاولة",
     loadError: "تعذّر تحميل التقدّم",
   },
@@ -89,15 +72,11 @@ export default function ProgressPage() {
   const text = isAr ? TEXT.ar : TEXT.en;
   const sessionId = useSessionId();
   const { preferences } = useOnboarding();
-  const qc = useQueryClient();
-  const { toast } = useToast();
-  const [confirmReset, setConfirmReset] = useState(false);
   const { data, isLoading, isError, refetch } = useGetProgress(
     { sessionId },
     { query: { enabled: !!sessionId, queryKey: getGetProgressQueryKey({ sessionId }) } },
   );
-  const reset = useResetProgress();
-  const localProgress = useMemo(() => readLearningProgress(sessionId), [sessionId, confirmReset, reset.isSuccess]);
+  const localProgress = useMemo(() => readLearningProgress(sessionId), [sessionId]);
 
   const learnedCount = Object.values(localProgress.topics).filter((topic) => topic.learnedAt).length;
   const quizCount = localProgress.quizAttempts.length;
@@ -107,25 +86,6 @@ export default function ProgressPage() {
   localProgress.quizAttempts.forEach((attempt) => {
     attempt.unitIds.forEach((unitId) => chapterQuizCounts.set(unitId, (chapterQuizCounts.get(unitId) ?? 0) + 1));
   });
-
-  const doReset = () => {
-    reset.mutate(
-      { params: { sessionId } },
-      {
-        onSuccess: () => {
-          clearLearningProgress(sessionId);
-          qc.invalidateQueries({ queryKey: getGetProgressQueryKey({ sessionId }) });
-          setConfirmReset(false);
-          toast({ title: isAr ? "تم مسح التقدّم" : "Progress cleared" });
-        },
-        onError: () =>
-          toast({
-            title: isAr ? "تعذّر إعادة التعيين" : "Couldn't reset progress",
-            description: isAr ? "يرجى المحاولة مجددًا." : "Please try again.",
-          }),
-      },
-    );
-  };
 
   if (isLoading || !sessionId) {
     return (
@@ -247,46 +207,6 @@ export default function ProgressPage() {
         </CardContent>
       </Card>
 
-      <details className="rounded-xl border border-border bg-card">
-        <summary className="cursor-pointer list-none p-4">
-          <span className="font-medium">{text.optional}</span>
-          <span className="mt-1 block text-sm text-muted-foreground">{text.optionalCopy}</span>
-        </summary>
-        <div className="border-t border-border px-4 py-3">
-          <p className="text-sm text-muted-foreground">
-            {isAr
-            ? `${data?.drillsCompleted.length ?? 0} مراحل تدريب إضافية مسجلة · ${data?.soundsPracticed.length ?? 0} أصوات · ${data?.wordsPracticed.length ?? 0} كلمات`
-              : `${data?.drillsCompleted.length ?? 0} optional drill stages · ${data?.soundsPracticed.length ?? 0} sounds · ${data?.wordsPracticed.length ?? 0} words`}
-          </p>
-          <Button asChild variant="link" className="mt-2 px-0" data-testid="link-optional-contrast">
-            <Link href="/practice?unit=makharij&drill=letter">
-              {isAr ? "افتح المثال الاختياري" : "Open optional example"}
-            </Link>
-          </Button>
-        </div>
-      </details>
-
-      <div className="flex justify-center pt-1">
-        <Button type="button" variant="ghost" onClick={() => setConfirmReset(true)} data-testid="button-reset-progress" className="text-muted-foreground hover:text-destructive">
-          <RotateCcw aria-hidden="true" className="me-2 h-4 w-4" />
-          {text.reset}
-        </Button>
-      </div>
-
-      <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
-        <AlertDialogContent dir={isAr ? "rtl" : "ltr"}>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{text.resetTitle}</AlertDialogTitle>
-            <AlertDialogDescription>{text.resetCopy}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel data-testid="button-cancel-reset">{text.cancel}</AlertDialogCancel>
-            <AlertDialogAction onClick={(event) => { event.preventDefault(); doReset(); }} disabled={reset.isPending} data-testid="button-confirm-reset">
-              {reset.isPending ? (isAr ? "جارٍ المسح…" : "Clearing…") : text.confirm}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

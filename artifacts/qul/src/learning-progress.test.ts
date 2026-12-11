@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
-  clearLearningProgress,
   getTodayTopicChecks,
   markTopicLearned,
   readLearningProgress,
@@ -59,13 +58,9 @@ describe("local learning progress", () => {
     expect(getTodayTopicChecks(readLearningProgress("session-a"))).toBe(2);
   });
 
-  it("remembers only learning routes and clears local history", () => {
+  it("remembers only learning routes", () => {
     rememberLearningPath("session-a", "/practice?unit=waqf&topic=waqf-topic-1");
     rememberLearningPath("session-a", "/settings");
     expect(readLearningProgress("session-a").lastLearningPath).toBe("/practice?unit=waqf&topic=waqf-topic-1");
-
-    clearLearningProgress("session-a");
-    expect(readLearningProgress("session-a").quizAttempts).toEqual([]);
-    expect(readLearningProgress("session-a").topics).toEqual({});
   });
 });

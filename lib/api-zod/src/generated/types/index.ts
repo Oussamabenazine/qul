@@ -19,5 +19,4 @@ export * from './practicedItemSummary';
 export * from './progressSummary';
 export * from './quranVerse';
 export * from './recommendedDrill';
-export * from './resetProgressParams';
 export * from './selfRating';

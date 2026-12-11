@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { ArrowRight, CheckCircle2, CircleHelp, Mic, RotateCcw } from "lucide-react";
+import { ArrowRight, CheckCircle2, CircleHelp, Mic, RotateCcw, XCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@workspace/qul-design-system/components/ui/alert";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/qul-design-system/components/ui/card";
@@ -30,7 +30,7 @@ const TEXT = {
     startMixed: "Start mixed review",
     startChapter: "Start chapter quiz",
     question: (index: number, total: number) => `Question ${index} of ${total}`,
-    pending: "Draft quiz content awaits qualified Tajweed teacher review.",
+    pending: "Draft questions · awaiting qualified teacher review",
     explanation: "Why",
     correct: "Correct",
     missed: "Keep exploring",
@@ -57,7 +57,7 @@ const TEXT = {
     startMixed: "ابدأ المراجعة المتنوعة",
     startChapter: "ابدأ اختبار الباب",
     question: (index: number, total: number) => `السؤال ${index} من ${total}`,
-    pending: "أسئلة المسودة بانتظار مراجعة معلم تجويد مؤهل.",
+    pending: "أسئلة مسودة · بانتظار مراجعة معلم مؤهل",
     explanation: "التوضيح",
     correct: "إجابة صحيحة",
     missed: "واصل الاستكشاف",
@@ -222,29 +222,8 @@ export default function QuizPage() {
   const sourceHref = relatedUnit && question.topicId
     ? `/lesson?unit=${relatedUnit.id}&topic=${question.topicId}#sources-${question.topicId}`
     : relatedUnit ? `/lesson?unit=${relatedUnit.id}` : "/lesson";
-  const quizTitle = topicQuiz && relatedTopic
-    ? isAr ? relatedTopic.titleAr : relatedTopic.titleEn
-    : mixedQuiz
-      ? text.mixed
-      : relatedUnit
-        ? isAr ? relatedUnit.titleAr : relatedUnit.titleEn
-        : text.title;
-
   return (
     <div className="space-y-5">
-      <PageTitle
-        eyebrow={topicQuiz ? (isAr ? "اختبار موضوع · ٣ أسئلة" : "Topic quiz · 3 questions") : mixedQuiz ? text.mixed : (isAr ? `اختبار الباب ${relatedUnit?.number}` : `Chapter ${relatedUnit?.number} quiz`)}
-        title={quizTitle}
-        arabic={topicQuiz && relatedTopic ? relatedTopic.titleAr : relatedUnit?.titleAr}
-      >
-        {relatedUnit ? (isAr ? relatedUnit.summaryAr : relatedUnit.summaryEn) : text.intro}
-      </PageTitle>
-
-      <p data-testid="status-quiz-review" className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-        <CircleHelp aria-hidden="true" className="h-4 w-4" />
-        <span>{text.pending}</span>
-      </p>
-
       {finished ? (
         <Card data-testid="quiz-summary">
           <CardHeader className="items-center text-center">
@@ -287,13 +266,13 @@ export default function QuizPage() {
         <Card data-testid={`quiz-question-${question.id}`}>
           <CardHeader className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="font-medium">{scopeLabel}</span>
+              <span className="font-medium text-primary">{isAr ? question.topicAr : question.topicEn}</span>
               <span className="text-muted-foreground">{text.question(index + 1, questions.length)}</span>
-              <span className="text-end text-xs font-medium text-primary">{isAr ? question.topicAr : question.topicEn}</span>
             </div>
             <Progress value={((index + 1) / questions.length) * 100} aria-label={text.question(index + 1, questions.length)} />
-            <p className="text-xs text-muted-foreground" aria-live="polite">
-              {isAr ? `الإجابات الصحيحة حتى الآن: ${score}` : `Correct so far: ${score}`}
+            <p data-testid="status-quiz-review" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <CircleHelp aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+              <span>{text.pending}</span>
             </p>
             <CardTitle className="font-display text-xl leading-snug">{isAr ? question.promptAr : question.promptEn}</CardTitle>
           </CardHeader>
@@ -314,20 +293,34 @@ export default function QuizPage() {
                   <Button
                     key={option.id}
                     type="button"
-                    variant={answered && (chosen || right) ? "secondary" : "outline"}
+                    variant="outline"
                     disabled={answered}
                     onClick={() => choose(option.id)}
                     data-testid={`quiz-option-${question.id}-${option.id}`}
-                    className={cn("h-auto min-h-12 justify-between whitespace-normal py-3 text-start", answered && !chosen && !right && "opacity-60")}
+                    className={cn(
+                      "h-auto min-h-12 justify-between whitespace-normal py-3 text-start",
+                      answered && right && "border-primary/60 bg-primary/10 text-primary hover:bg-primary/10",
+                      answered && chosen && !right && "border-destructive/60 bg-destructive/10 text-destructive hover:bg-destructive/10",
+                      answered && !chosen && !right && "opacity-60",
+                    )}
                   >
                     <span>{isAr ? option.ar : option.en}</span>
                     {answered && right && <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />}
+                    {answered && chosen && !right && <XCircle aria-hidden="true" className="h-4 w-4 shrink-0 text-destructive" />}
                   </Button>
                 );
               })}
             </div>
             {answered && (
-              <Alert data-testid="quiz-explanation" className="bg-muted/50">
+              <Alert
+                data-testid="quiz-explanation"
+                className={cn(
+                  "border",
+                  isCorrect
+                    ? "border-primary/40 bg-primary/10 text-primary"
+                    : "border-destructive/40 bg-destructive/10 text-destructive",
+                )}
+              >
                 <AlertTitle>{isCorrect ? text.correct : text.missed}</AlertTitle>
                 <AlertDescription className="space-y-2">
                   <p><strong>{text.explanation}: </strong>{isAr ? question.explanationAr : question.explanationEn}</p>

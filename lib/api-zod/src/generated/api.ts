@@ -66,72 +66,7 @@ export const GetProgressResponse = zod.object({
   "recentAttempts": zod.array(zod.object({
   "id": zod.int(),
   "sessionId": zod.string(),
-  "drillType": zod.enum(['letter_qaf', 'letter_kaf', 'slow_drill', 'alternation_drill', 'word_drill', 'quran_example']),
-  "itemKey": zod.string(),
-  "arabicText": zod.string(),
-  "rating": zod.enum(['close', 'need_more_practice']),
-  "createdAt": zod.string()
-})),
-  "chapterProgress": zod.array(zod.object({
-  "unitId": zod.enum(['makharij', 'sifat', 'nun-sakinah', 'mim-sakinah', 'ghunnah', 'mudud', 'tafkhim', 'qalqalah', 'waqf']),
-  "attemptsCount": zod.int(),
-  "closeCount": zod.int(),
-  "needMorePracticeCount": zod.int(),
-  "lastRating": zod.string().nullable(),
-  "lastPracticedAt": zod.string().nullable()
-}))
-})
-
-
-/**
- * @summary Reset learner progress for a session
- */
-export const resetProgressQuerySessionIdMin = 1;
-
-
-
-export const ResetProgressQueryParams = zod.object({
-  "sessionId": zod.coerce.string().min(resetProgressQuerySessionIdMin)
-})
-
-export const ResetProgressResponse = zod.object({
-  "sessionId": zod.string(),
-  "lessonCompleted": zod.boolean(),
-  "soundsPracticed": zod.array(zod.object({
-  "itemKey": zod.string(),
-  "arabicText": zod.string(),
-  "label": zod.string(),
-  "attemptsCount": zod.int(),
-  "closeCount": zod.int(),
-  "needMorePracticeCount": zod.int(),
-  "lastRating": zod.string().nullable(),
-  "lastPracticedAt": zod.string().nullable()
-})),
-  "wordsPracticed": zod.array(zod.object({
-  "itemKey": zod.string(),
-  "arabicText": zod.string(),
-  "label": zod.string(),
-  "attemptsCount": zod.int(),
-  "closeCount": zod.int(),
-  "needMorePracticeCount": zod.int(),
-  "lastRating": zod.string().nullable(),
-  "lastPracticedAt": zod.string().nullable()
-})),
-  "drillsCompleted": zod.array(zod.string()),
-  "totalAttempts": zod.int(),
-  "closeAttempts": zod.int(),
-  "completionPercent": zod.int(),
-  "nextRecommendedDrill": zod.object({
-  "drillKey": zod.string(),
-  "title": zod.string(),
-  "arabicPrompt": zod.string(),
-  "reason": zod.string(),
-  "route": zod.string()
-}),
-  "recentAttempts": zod.array(zod.object({
-  "id": zod.int(),
-  "sessionId": zod.string(),
-  "drillType": zod.enum(['letter_qaf', 'letter_kaf', 'slow_drill', 'alternation_drill', 'word_drill', 'quran_example']),
+  "drillType": zod.enum(['slow_drill', 'alternation_drill', 'word_drill', 'quran_example']),
   "itemKey": zod.string(),
   "arabicText": zod.string(),
   "rating": zod.enum(['close', 'need_more_practice']),
@@ -196,7 +131,7 @@ export const CompleteLessonResponse = zod.object({
   "recentAttempts": zod.array(zod.object({
   "id": zod.int(),
   "sessionId": zod.string(),
-  "drillType": zod.enum(['letter_qaf', 'letter_kaf', 'slow_drill', 'alternation_drill', 'word_drill', 'quran_example']),
+  "drillType": zod.enum(['slow_drill', 'alternation_drill', 'word_drill', 'quran_example']),
   "itemKey": zod.string(),
   "arabicText": zod.string(),
   "rating": zod.enum(['close', 'need_more_practice']),
@@ -226,7 +161,7 @@ export const recordAttemptBodyArabicTextMin = 1;
 
 export const RecordAttemptBody = zod.object({
   "sessionId": zod.string().min(recordAttemptBodySessionIdMin),
-  "drillType": zod.enum(['letter_qaf', 'letter_kaf', 'slow_drill', 'alternation_drill', 'word_drill', 'quran_example']),
+  "drillType": zod.enum(['slow_drill', 'alternation_drill', 'word_drill', 'quran_example']),
   "itemKey": zod.string().min(recordAttemptBodyItemKeyMin),
   "arabicText": zod.string().min(recordAttemptBodyArabicTextMin),
   "rating": zod.enum(['close', 'need_more_practice'])
@@ -235,7 +170,7 @@ export const RecordAttemptBody = zod.object({
 export const RecordAttemptResponse = zod.object({
   "id": zod.int(),
   "sessionId": zod.string(),
-  "drillType": zod.enum(['letter_qaf', 'letter_kaf', 'slow_drill', 'alternation_drill', 'word_drill', 'quran_example']),
+  "drillType": zod.enum(['slow_drill', 'alternation_drill', 'word_drill', 'quran_example']),
   "itemKey": zod.string(),
   "arabicText": zod.string(),
   "rating": zod.enum(['close', 'need_more_practice']),

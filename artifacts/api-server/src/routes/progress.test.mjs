@@ -60,10 +60,10 @@ test("uses the greater attempt id to break equal-time ties", () => {
   assert.equal(ghunnah?.lastRating, "need_more_practice");
 });
 
-test("keeps optional Qaf/Kaf starter drills out of chapter totals", () => {
-  const starterKeys = ["qaf", "kaf", "qaf_slow", "kaf_slow", "qalb", "kalb"];
+test("keeps legacy non-curriculum practice keys out of chapter totals", () => {
+  const legacyKeys = ["legacy-letter", "legacy-slow", "legacy-word", "legacy-example"];
   const summary = buildChapterProgress(
-    starterKeys.map((itemKey, index) =>
+    legacyKeys.map((itemKey, index) =>
       attempt(index + 1, itemKey, "close", `2026-12-11T0${index}:00:00.000Z`),
     ),
   );

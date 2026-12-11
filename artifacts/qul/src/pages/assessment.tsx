@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, CircleHelp } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleHelp, X } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Alert, AlertDescription, AlertTitle } from "@workspace/qul-design-system/components/ui/alert";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
@@ -149,20 +149,28 @@ export default function AssessmentPage() {
                     <Button
                       key={option.id}
                       type="button"
-                      variant={chosen ? (correct ? "secondary" : "outline") : "outline"}
+                      variant="outline"
                       disabled={isAnswered}
                       onClick={() => selectAnswer(option.id)}
                       data-testid={`button-assessment-${currentQuestion.id}-${option.id}`}
-                      className="h-auto min-h-12 justify-between whitespace-normal py-3 text-start"
+                      className={[
+                        "h-auto min-h-12 justify-between whitespace-normal py-3 text-start",
+                        isAnswered && isCorrectOption && "border-primary/60 bg-primary/10 text-primary hover:bg-primary/10",
+                        isAnswered && chosen && !isCorrectOption && "border-destructive/60 bg-destructive/10 text-destructive hover:bg-destructive/10",
+                        isAnswered && !chosen && !isCorrectOption && "opacity-60",
+                      ].filter(Boolean).join(" ")}
                     >
                       <span>{isAr ? option.ar : option.en}</span>
                       {isAnswered && isCorrectOption && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />}
+                      {isAnswered && chosen && !isCorrectOption && <X aria-hidden="true" className="h-4 w-4 shrink-0 text-destructive" />}
                     </Button>
                   );
                 })}
               </div>
               {isAnswered && (
-                <Alert className="bg-muted/50">
+                <Alert className={correct
+                  ? "border border-primary/40 bg-primary/10 text-primary"
+                  : "border border-destructive/40 bg-destructive/10 text-destructive"}>
                   <AlertTitle>{correct ? copy.correct : copy.incorrect}</AlertTitle>
                   <AlertDescription>
                     <strong>{copy.explanation}: </strong>
