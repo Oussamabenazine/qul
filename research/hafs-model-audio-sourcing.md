@@ -2,19 +2,21 @@
 
 **Research Date:** 2026-12-12  
 **Depth:** Quick  
-**Sources Consulted:** 16
+**Sources Consulted:** 19
 
 ## Executive Summary
 
-The strongest candidate found for Qur’anic listening is Quran.com’s chapter-reciter catalog. Its live metadata lists Mahmoud Khalil Al-Husary in both Murattal and Muallim styles, and labels both entries with qirat Hafs. A Qaf-indexed printed biography independently says he recorded a Hafs ‘an ‘Asim recitation and *al-Mushaf al-Mu’allim*. Neither source identifies the tariq of a particular audio file. Quran Foundation’s audio documentation describes word, ayah, and continuous chapter audio, plus word/ayah timing, so it could support some Quranic and word-level listening if QUL receives the required access and permissions. [[1]](https://api.quran.com/api/v4/resources/chapter_reciters?language=en) [[2]](https://api-docs.quran.com/docs/sdk/javascript/audio/) [[3]](https://api-docs.quran.com/docs/content_apis_versioned/4.0.0/audio-reciter-timestamp/) [[11]](https://qaf.ai/ar/passages/3e5795d3-b05c-554e-8653-97a0487f020b)
+The strongest openly licensed audio candidate found is a Wikimedia Commons Al-Kafirun Murattal recording described as Hafs ‘an ‘Asim by Aaqib Azeez and marked CC0 by its uploader. It may be useful for Quranic listening, but it is one Quranic recording—not a teacher-reviewed set for all five QUL modes. The file page does not document a tariq or independently verify the uploader’s rights to the performer’s recording. [[14]](https://commons.wikimedia.org/w/index.php?curid=141781261)
 
-I also found a Wikimedia Commons Al-Kafirun Murattal recording described as Hafs ‘an ‘Asim by Aaqib Azeez and marked CC0 by its uploader. This is a promising public-use candidate for Quranic listening, but it is one Quranic recording—not a complete, teacher-reviewed set for all five QUL modes. The file page does not document a tariq or independently verify the uploader’s rights to the performer’s recording. [[14]](https://commons.wikimedia.org/w/index.php?curid=141781261)
+Quran.com’s chapter-reciter catalog separately lists Mahmoud Khalil Al-Husary in Murattal and Muallim styles with qirat Hafs; Qaf’s printed biography says he recorded Hafs ‘an ‘Asim and *al-Mushaf al-Mu’allim*. This supports him as a historical reciter candidate, but the inspected sources do not clear his recordings for QUL reuse. Quran Foundation’s audio API supports word, ayah, and chapter audio plus timestamps, subject to access and use terms. [[1]](https://api.quran.com/api/v4/resources/chapter_reciters?language=en) [[2]](https://api-docs.quran.com/docs/sdk/javascript/audio/) [[3]](https://api-docs.quran.com/docs/content_apis_versioned/4.0.0/audio-reciter-timestamp/) [[11]](https://qaf.ai/ar/passages/3e5795d3-b05c-554e-8653-97a0487f020b)
+
+I searched Openverse and Wikimedia Commons for Arabic-letter pronunciation, Tajweed practice audio, and Qaf/Kaf contrasts. I found a public-domain Arabic alphabet recital and Quranic audio, but no relevant full set for all five modes. The alphabet recital names letters; it is not a Tajweed recitation or teacher-reviewed makhraj lesson. [[17]](https://api.openverse.org/v1/audio/) [[18]](https://commons.wikimedia.org/w/index.php?curid=10503117) [[19]](https://commons.wikimedia.org/w/api.php)
 
 I did **not** verify a license for Al-Husary’s recordings or a single source covering all five QUL modes. Quran.com’s terms describe service content as for personal, non-commercial use; Quran Foundation’s developer guidance requires source attribution and says additional resource licensing terms still apply. The EveryAyah directory exposes Al-Husary verse files, but its directory listing does not state a reuse license. Qaf can help locate printed Tajweed sources and prompt text—including the example «نوحيها»—but its passage search did not provide audio files or recording permissions. Public availability is not permission to reuse. [[4]](https://quran.com/terms-and-conditions) [[5]](https://api-docs.quran.com/docs/connected-apps/) [[6]](https://everyayah.com/data/Husary_128kbps/) [[12]](https://qaf.ai/ar/passages/e5d9d4f9-f098-521e-9625-42ae277f0d49) [[13]](https://qaf.ai/passages/b46c0632-9257-5081-9760-445cd3db50f2)
 
-**Recommendation:** Treat Al-Husary’s Hafs listing as a promising Qur’anic-audio candidate, not as cleared QUL media. Ask Quran Foundation or the relevant recording rights holder for written permission covering QUL’s exact use. For isolated letters and alternation drills, plan separate topic-matched recordings with a qualified male reciter/teacher; verse audio does not supply those prompts automatically. Keep clips unavailable until their rights, source, tariq, and teacher review are recorded.
+**Recommendation:** Keep searching for a single qualified male reciter/teacher who can supply every topic and mode under documented reuse rights. The open catalogs checked so far only provide partial Qur’anic or alphabet audio. Do not treat an Al-Husary listing or the CC0 declaration as proof of teacher review or complete coverage.
 
-The project’s preferred path remains one qualified male reciter/teacher who can cover all five modes. Aaqib Azeez’s CC0 Commons recording is the most promising openly licensed sample found for Qur’anic mode, but it does not prove he is available to make custom clips or that he is a qualified Tajweed teacher. A separate Commons “Quran recitation training” item is marked CC BY-SA 4.0, but its metadata does not verify the named performer’s rights or Hafs route, so I do not recommend it for QUL at this stage. [[14]](https://commons.wikimedia.org/w/index.php?curid=141781261) [[16]](https://commons.wikimedia.org/w/index.php?curid=94467636)
+The project’s preferred path remains one qualified male reciter/teacher who can cover all five modes. Aaqib Azeez’s CC0 Commons recording is only a Quranic-mode candidate; it does not show that he is available to make custom clips or that he is a qualified Tajweed teacher. A public-domain Arabic alphabet recording covers letter names, not makharij practice. A separate Commons “Quran recitation training” item is marked CC BY-SA 4.0, but its metadata does not verify the named performer’s rights or Hafs route, so I do not recommend it for QUL at this stage. [[14]](https://commons.wikimedia.org/w/index.php?curid=141781261) [[16]](https://commons.wikimedia.org/w/index.php?curid=94467636) [[18]](https://commons.wikimedia.org/w/index.php?curid=10503117)
 
 ## Background
 
@@ -46,6 +48,10 @@ Wikimedia Commons describes its Al-Kafirun Murattal file as recited by Aaqib Aze
 
 The separate Qari Belayet training item is marked CC BY-SA 4.0, but its metadata names a different uploader as the artist and does not specify Hafs or the exact text. Because the performer-rights chain is unclear, it is not a reliable QUL source without further confirmation. [[16]](https://commons.wikimedia.org/w/index.php?curid=94467636)
 
+### 5. No one-source, all-mode audio set was found
+
+Openverse and Commons searches for isolated Arabic-letter pronunciation, Tajweed audio, and Qaf/Kaf audio did not find a matching source library. Commons has one public-domain Egyptian Arabic alphabet recital, but it is not a Tajweed lesson or a Quranic recitation. The catalogs support partial Quranic and alphabet examples, not one qualified male voice across Letter, Slow, Alternate, Word, and Qur’anic practice. [[17]](https://api.openverse.org/v1/audio/) [[18]](https://commons.wikimedia.org/w/index.php?curid=10503117) [[19]](https://commons.wikimedia.org/w/api.php)
+
 ## Analysis and Recommendation
 
 For the complete five-mode experience, use one qualified male teacher-reciter with documented rights and topic-specific review. The public recordings below are candidates for partial coverage only:
@@ -57,7 +63,7 @@ For every clip, keep the exact Arabic prompt, mode, topic, reciter, qirat, tariq
 
 ## Limitations
 
-The web-search service returned payment errors and a direct general-search request returned a bot challenge. I checked provider documentation, a live public Quran.com reciter response, Qaf’s indexed printed passages, and public audio metadata directly. The Qaf API returns text passages, not recitation audio or license records. The Commons CC0 item is a promising declared license, but the uploader’s rights to the reciter’s performance and the performer’s teaching credentials were not independently confirmed. This is not a legal opinion. QUL still needs a qualified Tajweed teacher’s review before linking any model clip.
+The web-search service returned payment errors and a direct general-search request returned a bot challenge. I checked provider documentation, a live public Quran.com reciter response, Qaf’s indexed printed passages, Wikimedia Commons metadata, and Openverse’s audio catalog directly. One Commons metadata request was rate-limited (HTTP 429), so that item was not evaluated. The Qaf API returns text passages, not recitation audio or license records. The Commons CC0 item is a promising declared license, but the uploader’s rights to the reciter’s performance and the performer’s teaching credentials were not independently confirmed. This is not a legal opinion. QUL still needs a qualified Tajweed teacher’s review before linking any model clip.
 
 ## Sources
 
@@ -77,3 +83,6 @@ The web-search service returned payment errors and a direct general-search reque
 14. [Al-Kafirun Murattal recitation by Aaqib Azeez](https://commons.wikimedia.org/w/index.php?curid=141781261) — Wikimedia Commons metadata: CC0, Hafs ‘an ‘Asim; recorded 2023-12-05, Tier 3
 15. [Aaqib Azeez Qur’an recitation category](https://commons.wikimedia.org/wiki/Category:Recitations_of_the_Qur%27an_by_Aaqib_Azeez) — Category listing retrieved 2026-12-12, Tier 3
 16. [Qari Belayet training recording](https://commons.wikimedia.org/w/index.php?curid=94467636) — Wikimedia Commons metadata: CC BY-SA 4.0; recorded 2020-09-27, Tier 3
+17. [Openverse audio catalog search log](https://api.openverse.org/v1/audio/) — Targeted search results retrieved 2026-12-12, Tier 3
+18. [Public-domain Egyptian Arabic alphabet recital](https://commons.wikimedia.org/w/index.php?curid=10503117) — Wikimedia Commons metadata, recorded 2009-09-28, Tier 3
+19. [Wikimedia Commons Tajweed audio search log](https://commons.wikimedia.org/w/api.php) — Targeted audio-search results retrieved 2026-12-12, Tier 3

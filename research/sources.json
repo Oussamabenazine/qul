@@ -126,5 +126,29 @@
     "published": "recorded 2020-09-27; retrieved 2026-12-12",
     "tier": 3,
     "evidence": "research/sources/commons-qari-belayet.md"
+  },
+  {
+    "key": "openverse-audio-search",
+    "title": "Openverse licensed audio catalog search log",
+    "url": "https://api.openverse.org/v1/audio/",
+    "published": "search log retrieved 2026-12-12",
+    "tier": 3,
+    "evidence": "research/sources/openverse-audio-search.md"
+  },
+  {
+    "key": "commons-arabic-alphabet",
+    "title": "Public-domain Arabic alphabet recital",
+    "url": "https://commons.wikimedia.org/w/index.php?curid=10503117",
+    "published": "recorded 2009-09-28; retrieved 2026-12-12",
+    "tier": 3,
+    "evidence": "research/sources/commons-arabic-alphabet.md"
+  },
+  {
+    "key": "commons-audio-search",
+    "title": "Wikimedia Commons Tajweed audio search log",
+    "url": "https://commons.wikimedia.org/w/api.php",
+    "published": "search log retrieved 2026-12-12",
+    "tier": 3,
+    "evidence": "research/sources/commons-audio-search.md"
   }
 ]
