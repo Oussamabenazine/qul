@@ -78,5 +78,53 @@
     "published": "live API response retrieved 2026-12-12",
     "tier": 3,
     "evidence": "research/sources/qf-live-reciter-response.md"
+  },
+  {
+    "key": "qaf-husary-biography",
+    "title": "Qaf passage on Al-Husary's recordings",
+    "url": "https://qaf.ai/ar/passages/3e5795d3-b05c-554e-8653-97a0487f020b",
+    "published": "not stated; printed work details preserved in evidence",
+    "tier": 3,
+    "evidence": "research/sources/qaf-husary-biography.md"
+  },
+  {
+    "key": "qaf-makharij-letters",
+    "title": "Qaf passage on articulation points and letters",
+    "url": "https://qaf.ai/ar/passages/e5d9d4f9-f098-521e-9625-42ae277f0d49",
+    "published": "not stated; printed work details preserved in evidence",
+    "tier": 3,
+    "evidence": "research/sources/qaf-makharij-letters.md"
+  },
+  {
+    "key": "qaf-jawf-noohiha",
+    "title": "Qaf passage on Al-Jawf and نوحيها",
+    "url": "https://qaf.ai/passages/b46c0632-9257-5081-9760-445cd3db50f2",
+    "published": "not stated; printed work details preserved in evidence",
+    "tier": 3,
+    "evidence": "research/sources/qaf-jawf-noohiha.md"
+  },
+  {
+    "key": "commons-aa-kafirun",
+    "title": "CC0 Al-Kafirun recitation by Aaqib Azeez",
+    "url": "https://commons.wikimedia.org/w/index.php?curid=141781261",
+    "published": "recorded 2023-12-05; retrieved 2026-12-12",
+    "tier": 3,
+    "evidence": "research/sources/commons-aa-kafirun.md"
+  },
+  {
+    "key": "commons-aa-category",
+    "title": "Aaqib Azeez Qur'an recitation category",
+    "url": "https://commons.wikimedia.org/wiki/Category:Recitations_of_the_Qur%27an_by_Aaqib_Azeez",
+    "published": "category count retrieved 2026-12-12",
+    "tier": 3,
+    "evidence": "research/sources/commons-aa-category.md"
+  },
+  {
+    "key": "commons-qari-belayet",
+    "title": "Qari Belayet Quran recitation training clip",
+    "url": "https://commons.wikimedia.org/w/index.php?curid=94467636",
+    "published": "recorded 2020-09-27; retrieved 2026-12-12",
+    "tier": 3,
+    "evidence": "research/sources/commons-qari-belayet.md"
   }
 ]
