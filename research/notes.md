@@ -29,7 +29,7 @@
 
 ## Findings Log
 
-_[@key] markers reference sources in research/sources.json; they become numbered citations in the final report._
+_Inline source markers map to keys in research/sources.json and render as numbered citations in the final report._
 
 ### Reciter and riwayah attribution
 
