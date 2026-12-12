@@ -96,6 +96,7 @@ function renderWithLanguage(ui: ReactNode) {
 }
 
 beforeEach(() => {
+  window.localStorage.clear();
   audioInstances.length = 0;
   MockMediaRecorder.instances = [];
   trackStop.mockClear();
@@ -207,12 +208,17 @@ describe("local microphone recording", () => {
 
     fireEvent.click(screen.getByTestId("button-start-recording"));
     await waitFor(() => expect(screen.getByTestId("status-recording")).not.toBeNull());
+    expect(screen.getByTestId("status-recording").getAttribute("role")).toBe("timer");
+    expect(screen.getByTestId("status-recording").getAttribute("aria-live")).toBe("off");
+    expect(screen.getByTestId("status-recording-announcement").textContent).toContain("Recording started");
+    expect(screen.getByTestId("button-stop-recording").getAttribute("aria-pressed")).toBe("true");
     expect(getUserMedia).toHaveBeenCalledWith({ audio: true });
 
     const firstRecorder = MockMediaRecorder.instances[0];
     firstRecorder.addChunk(new Blob(["first local take"], { type: "audio/webm" }));
     fireEvent.click(screen.getByTestId("button-stop-recording"));
     await waitFor(() => expect(screen.getByTestId("button-play-recording")).not.toBeNull());
+    expect(screen.getByTestId("status-recording-announcement").textContent).toContain("Recording is ready");
     expect(firstRecorder.stop).toHaveBeenCalledOnce();
     expect(trackStop).toHaveBeenCalledOnce();
     expect(createObjectURL).toHaveBeenCalledOnce();
@@ -233,6 +239,18 @@ describe("local microphone recording", () => {
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:local-recording-1");
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(xhrSend).not.toHaveBeenCalled();
+  });
+
+  it("announces recording state in Arabic without announcing each timer tick", async () => {
+    window.localStorage.setItem("qul_lang", "ar");
+    renderWithLanguage(<Recorder resetKey="arabic-timer-test" />);
+
+    fireEvent.click(screen.getByTestId("button-start-recording"));
+
+    const timer = await screen.findByTestId("status-recording");
+    expect(timer.textContent).toContain("٠:٠٠");
+    expect(timer.getAttribute("aria-live")).toBe("off");
+    expect(screen.getByTestId("status-recording-announcement").textContent).toContain("بدأ التسجيل");
   });
 
   it.each([

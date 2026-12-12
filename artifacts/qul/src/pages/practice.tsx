@@ -13,7 +13,7 @@ import { RatingBar } from "@/components/rating";
 import { TopicVisualGuide } from "@/components/topic-visual-guide";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import { getTopicId } from "@/lib/learning-progress";
-import { useLang } from "@/lib/i18n";
+import { formatLocalizedNumber, useLang } from "@/lib/i18n";
 import { audioUrl } from "@/lib/session";
 import { useSessionId } from "@/hooks/use-session";
 import { PageTitle } from "@/components/shell";
@@ -46,7 +46,7 @@ const COPY = {
     chooseTopic: "اختر موضوعًا",
     practiceChapter: "باب التدريب",
     back: "موضوعات الباب",
-    chapter: (number: string) => `الباب ${number}`,
+    chapter: (number: string) => `الباب ${formatLocalizedNumber(Number(number), "ar")}`,
     exampleLabel: "مثال التدريب",
     letterHint: "طبّق الحكم على هذا المثال.",
     slowHint: "اقرأ ببطء؛ يتوفر تشغيل النموذج بنصف السرعة عند وجود تسجيل مُراجع.",
@@ -117,7 +117,7 @@ export default function PracticePage() {
           <SelectContent>
             {HAFS_UNITS.map((candidate) => (
               <SelectItem key={candidate.id} value={candidate.id}>
-                {candidate.number} · {isAr ? candidate.titleAr : candidate.titleEn}
+                {formatLocalizedNumber(Number(candidate.number), lang, 2)} · {isAr ? candidate.titleAr : candidate.titleEn}
               </SelectItem>
             ))}
           </SelectContent>

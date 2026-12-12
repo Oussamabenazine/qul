@@ -50,6 +50,17 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("QUL shell navigation and guided tour", () => {
+  it("provides a keyboard skip link and a focusable main landmark", () => {
+    renderShell();
+    const skipLink = screen.getByTestId("link-skip-to-main");
+    const main = screen.getByTestId("main-content");
+
+    expect(skipLink.getAttribute("href")).toBe("#main-content");
+    expect(main.id).toBe("main-content");
+    expect(main.getAttribute("tabindex")).toBe("-1");
+    expect(document.activeElement).not.toBe(main);
+  });
+
   it("keeps learning destinations in Learn, Quiz, Practice order on desktop and mobile", () => {
     renderShell();
     const expected = ["home", "lesson", "quiz", "practice", "progress"];
@@ -100,6 +111,7 @@ describe("QUL shell navigation and guided tour", () => {
 
     fireEvent.click(screen.getByTestId("button-tour-next"));
     await waitFor(() => expect(screen.getByTestId("tour-target-lesson-topic-list").textContent).toBe("/lesson"));
+    expect(document.activeElement).toBe(screen.getByTestId("main-content"));
     expect(screen.getByTestId("tour-target-lesson-topic-list").classList.contains("ring-primary")).toBe(true);
 
     fireEvent.click(screen.getByTestId("button-tour-next"));

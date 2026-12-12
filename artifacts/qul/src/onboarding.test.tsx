@@ -93,7 +93,7 @@ describe("four-step QUL onboarding", () => {
     window.localStorage.setItem("qul_lang", "ar");
     renderOnboarding();
 
-    expect(screen.getByText("الخطوة 1 من ٤")).toBeTruthy();
+    expect(screen.getByText("الخطوة ١ من ٤")).toBeTruthy();
     await nextStep(1);
     await nextStep(2);
     expect(screen.getByText("ما مدى ارتياحك لقراءة النص العربي؟")).toBeTruthy();

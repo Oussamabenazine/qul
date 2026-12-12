@@ -76,7 +76,7 @@ export default function IdentityPage() {
               </div>
               <Badge variant="outline">{copy.planned}</Badge>
             </div>
-            <CardTitle className="font-display text-xl">{copy.quranId}</CardTitle>
+            <CardTitle dir="ltr" lang="en" className="font-display text-xl">{copy.quranId}</CardTitle>
           </CardHeader>
           <CardContent className="mt-auto space-y-4">
             <p className="text-sm leading-relaxed text-muted-foreground">{copy.quranDetail}</p>

@@ -59,6 +59,7 @@ export function AudioButton({
       onClick={toggle}
       data-testid={testId}
       aria-label={playing ? (isAr ? `إيقاف ${label}` : `Stop ${label}`) : (isAr ? `تشغيل ${label}` : `Play ${label}`)}
+      aria-pressed={playing}
       className={cn(
         "group relative flex items-center gap-3 rounded-2xl px-4 min-h-14 text-start transition active:scale-[0.98]",
         variant === "primary"
@@ -80,12 +81,12 @@ export function AudioButton({
             transition={{ duration: 1.2, repeat: Infinity }}
           />
         )}
-        {error ? <AlertCircle className="h-4 w-4" /> : playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 rtl:rotate-180" />}
+        {error ? <AlertCircle aria-hidden="true" className="h-4 w-4" /> : playing ? <Pause aria-hidden="true" className="h-4 w-4" /> : <Play aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />}
       </span>
       <span className="flex flex-col">
-        <span className="text-sm font-medium">{label}</span>
+          <span className="text-sm font-medium">{label}</span>
         {error && (
-          <span className="text-[11px] opacity-80">
+          <span role="status" aria-live="polite" className="text-xs">
             {isAr ? "تعذّر تشغيل الصوت الآن" : "Audio unavailable right now"}
           </span>
         )}

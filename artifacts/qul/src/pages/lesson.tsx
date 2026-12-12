@@ -11,7 +11,7 @@ import { useToast } from "@workspace/qul-design-system/hooks/use-toast";
 import { cn } from "@workspace/qul-design-system/lib/utils";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import { useSessionId } from "@/hooks/use-session";
-import { useLang, ArabicTerm } from "@/lib/i18n";
+import { formatLocalizedNumber, useLang, ArabicTerm } from "@/lib/i18n";
 import { getTopicId, markTopicLearned, readLearningProgress } from "@/lib/learning-progress";
 
 export default function LessonPage() {
@@ -97,7 +97,7 @@ export default function LessonPage() {
           <SelectContent>
             {HAFS_UNITS.map((candidate) => (
               <SelectItem key={candidate.id} value={candidate.id}>
-                {candidate.number} · {isAr ? candidate.titleAr : candidate.titleEn}
+                {formatLocalizedNumber(Number(candidate.number), lang, 2)} · {isAr ? candidate.titleAr : candidate.titleEn}
               </SelectItem>
             ))}
           </SelectContent>
@@ -129,7 +129,7 @@ export default function LessonPage() {
                     <AccordionTrigger data-testid={`button-expand-topic-${topicId}`} className="min-h-16 py-3 text-start hover:no-underline">
                       <span className="flex min-w-0 flex-1 items-center justify-between gap-3 pe-3">
                         <span className="min-w-0">
-                          <span className="mb-1 block font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
+                          <span className="mb-1 block font-mono text-xs text-muted-foreground">{formatLocalizedNumber(index + 1, lang, 2)}</span>
                           <span className="block font-display text-base font-semibold leading-snug">{isAr ? rule.titleAr : rule.titleEn}</span>
                         </span>
                         <span dir="rtl" lang="ar" className="shrink-0 rounded-lg bg-secondary px-3 py-2 font-quran text-xl text-primary">{rule.exampleAr}</span>

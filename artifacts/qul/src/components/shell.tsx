@@ -6,7 +6,7 @@ import { QulLogo } from "@workspace/qul-design-system/components/qul-logo";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/qul-design-system/components/ui/tooltip";
 import { cn } from "@workspace/qul-design-system/lib/utils";
-import { useLang } from "@/lib/i18n";
+import { formatLocalizedNumber, useLang } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { hasCompletedOnboarding, useOnboarding } from "@/hooks/use-onboarding";
 import { useSessionId } from "@/hooks/use-session";
@@ -38,6 +38,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const isAr = lang === "ar";
   const isDark = theme === "dark";
   const pathname = loc.split("?")[0];
+  const mainRef = useRef<HTMLElement | null>(null);
+  const previousPathname = useRef(pathname);
+  const focusMainAfterNavigation = useRef(false);
+  const resetNavigationIntentTimer = useRef<number | null>(null);
   const preAccountFlow = ["/onboarding", "/assessment", "/identity"].includes(pathname);
   const hasAccountChoice = hasCompletedOnboarding();
   const hidePrimaryNavigation = preAccountFlow || !hasAccountChoice;
@@ -79,6 +83,39 @@ export function Shell({ children }: { children: ReactNode }) {
     };
   }, [loc, tourStep]);
 
+  useEffect(() => {
+    const markNavigationIntent = (event: MouseEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest("a, button, [role='link'], [role='button']")) return;
+      focusMainAfterNavigation.current = true;
+      if (resetNavigationIntentTimer.current !== null) {
+        window.clearTimeout(resetNavigationIntentTimer.current);
+      }
+      resetNavigationIntentTimer.current = window.setTimeout(() => {
+        focusMainAfterNavigation.current = false;
+        resetNavigationIntentTimer.current = null;
+      }, 1500);
+    };
+    document.addEventListener("click", markNavigationIntent, true);
+    return () => {
+      document.removeEventListener("click", markNavigationIntent, true);
+      if (resetNavigationIntentTimer.current !== null) {
+        window.clearTimeout(resetNavigationIntentTimer.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (previousPathname.current === pathname) return;
+    previousPathname.current = pathname;
+    if (!focusMainAfterNavigation.current) return;
+    focusMainAfterNavigation.current = false;
+    if (resetNavigationIntentTimer.current !== null) {
+      window.clearTimeout(resetNavigationIntentTimer.current);
+      resetNavigationIntentTimer.current = null;
+    }
+    mainRef.current?.focus({ preventScroll: true });
+  }, [pathname]);
+
   const finishTour = () => {
     setTourStep(null);
     startedTour.current = false;
@@ -100,6 +137,13 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div dir={isAr ? "rtl" : "ltr"} lang={lang} className={cn("min-h-[100dvh] flex flex-col", isAr && "font-sans")}>
+      <a
+        href="#main-content"
+        data-testid="link-skip-to-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-background focus:px-4 focus:py-3 focus:text-foreground focus:shadow-lg focus:ring-2 focus:ring-ring"
+      >
+        {isAr ? "تجاوز إلى المحتوى الرئيسي" : "Skip to main content"}
+      </a>
       <header className="sticky top-0 z-30 border-b border-border/60 bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex min-h-16 max-w-5xl items-center gap-2 px-3 py-2 sm:gap-4 sm:px-5">
           <Link
@@ -211,7 +255,13 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-28 pt-8 md:pb-16">
+      <main
+        id="main-content"
+        ref={mainRef}
+        tabIndex={-1}
+        data-testid="main-content"
+        className="mx-auto w-full max-w-5xl flex-1 px-5 pb-28 pt-8 focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:pb-16"
+      >
         {children}
         <footer className="mx-auto mt-12 max-w-2xl border-t border-border/60 pt-5 text-center text-xs leading-relaxed text-muted-foreground">
           {isAr
@@ -252,16 +302,16 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </nav>
       {tourStep !== null && (
-        <section role="dialog" aria-modal="false" aria-labelledby="tour-title" data-testid="dialog-guided-tour" className="fixed inset-x-3 bottom-20 z-50 mx-auto max-w-lg rounded-xl border border-primary/40 bg-card p-4 shadow-lg md:bottom-4">
+        <section role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-description" data-testid="dialog-guided-tour" className="fixed inset-x-3 bottom-20 z-50 mx-auto max-w-lg rounded-xl border border-primary/40 bg-card p-4 shadow-lg md:bottom-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold text-primary">{isAr ? `الخطوة ${tourStep + 1} من ${TOUR_STEPS.length}` : `Step ${tourStep + 1} of ${TOUR_STEPS.length}`}</p>
-              <h2 id="tour-title" className="mt-1 font-display text-lg">
+              <p className="text-xs font-semibold text-primary">{isAr ? `الخطوة ${formatLocalizedNumber(tourStep + 1, "ar")} من ${formatLocalizedNumber(TOUR_STEPS.length, "ar")}` : `Step ${tourStep + 1} of ${TOUR_STEPS.length}`}</p>
+              <h2 id="tour-title" aria-live="polite" className="mt-1 font-display text-lg">
                 {isAr
                   ? ["ابدأ بخطوة واحدة", "استكشف موضوعًا", "جرّب التدريب الموجّه", "تحقّق من الفهم", "تابع ما استكشفته"][tourStep]
                   : ["Start with one step", "Explore a topic", "Try Guided Practice", "Check your understanding", "See what you explored"][tourStep]}
               </h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              <p id="tour-description" className="mt-1 text-sm leading-relaxed text-muted-foreground">
                 {isAr
                   ? ["تابع التعلّم من هنا أو اختر بابًا من المنهج.", "افتح موضوعًا عند الحاجة؛ التفاصيل لا تظهر إلا عندما تختارها.", "اختر مثالًا مناسبًا وتدرّب بهدوء. لا يلزم اجتياز اختبار للمتابعة.", "اختر اختبار موضوع أو باب أو مراجعة متنوعة. النتيجة تخص هذه المحاولة فقط.", "يعرض التقدّم الاستكشاف والمحاولات، ولا يقيس إتقان التلاوة."][tourStep]
                   : ["Resume here or choose a chapter from the curriculum.", "Open a topic when you are ready; details stay tucked away until selected.", "Choose an example and practise at your pace. No quiz is required to continue.", "Choose a topic, chapter, or mixed check. A result belongs to this attempt only.", "Progress shows exploration and attempts, not recitation mastery."][tourStep]}

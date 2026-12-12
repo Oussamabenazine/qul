@@ -8,6 +8,14 @@ type State = "idle" | "recording" | "ready" | ErrorKind;
 
 const MAX_RECORDING_SECONDS = 30;
 
+function formatTimerNumber(value: number, isAr: boolean) {
+  return new Intl.NumberFormat(isAr ? "ar-u-nu-arab" : "en-US", {
+    minimumIntegerDigits: 2,
+    maximumFractionDigits: 0,
+    useGrouping: false,
+  }).format(value);
+}
+
 function classifyMicError(err: unknown): ErrorKind {
   const name = err instanceof DOMException || (typeof err === "object" && err !== null && "name" in err)
     ? String((err as { name?: unknown }).name)
@@ -156,7 +164,7 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
         data-error-kind={state}
         className="flex gap-3 items-start rounded-2xl border border-dashed border-border bg-muted/50 p-4"
       >
-        <MicOff className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" aria-hidden="true" />
+        <MicOff className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div className="text-sm">
           <p className="font-medium">{copy.title}</p>
           <p className="text-muted-foreground mt-1 leading-relaxed">{copy.body}</p>
@@ -183,21 +191,22 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
           onClick={state === "recording" ? stop : start}
           data-testid={state === "recording" ? "button-stop-recording" : "button-start-recording"}
           aria-label={state === "recording" ? (isAr ? "إيقاف التسجيل" : "Stop recording") : (isAr ? "بدء التسجيل" : "Start recording")}
+          aria-pressed={state === "recording"}
           className="relative grid place-items-center h-16 w-16 rounded-full bg-destructive text-destructive-foreground shrink-0 active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
         >
           {state === "recording" && [0, 1].map((i) => (
             <motion.span key={i} className="absolute inset-0 rounded-full border-2 border-destructive" initial={{ scale: 1, opacity: 0.7 }} animate={{ scale: 1.7, opacity: 0 }} transition={{ duration: 1.6, repeat: Infinity, delay: i * 0.8 }} />
           ))}
-          {state === "recording" ? <Square className="h-5 w-5 fill-current" /> : <Mic className="h-6 w-6" />}
+          {state === "recording" ? <Square aria-hidden="true" className="h-5 w-5 fill-current" /> : <Mic aria-hidden="true" className="h-6 w-6" />}
         </button>
         <div className="flex-1 min-w-0">
           <AnimatePresence mode="wait">
             {state === "recording" ? (
               <motion.div key="rec" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <p className="text-sm font-medium text-destructive" data-testid="status-recording" aria-live="polite">
+                <p className="text-sm font-medium text-destructive" data-testid="status-recording" role="timer" aria-live="off">
                   {isAr
-                    ? `جارٍ التسجيل · 0:${String(seconds).padStart(2, "0")} / 0:${MAX_RECORDING_SECONDS}`
-                    : `Recording · 0:${String(seconds).padStart(2, "0")} / 0:${MAX_RECORDING_SECONDS}`}
+                    ? `جارٍ التسجيل · ٠:${formatTimerNumber(seconds, true)} / ٠:${formatTimerNumber(MAX_RECORDING_SECONDS, true)}`
+                    : `Recording · 0:${formatTimerNumber(seconds, false)} / 0:${formatTimerNumber(MAX_RECORDING_SECONDS, false)}`}
                 </p>
                 <div className="flex items-center gap-1 h-6 mt-1" aria-hidden="true">
                   {Array.from({ length: 18 }).map((_, i) => (
@@ -211,9 +220,10 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
                   type="button"
                   onClick={play}
                   data-testid="button-play-recording"
+                  aria-pressed={playing}
                   className="flex items-center gap-2 rounded-full bg-secondary px-4 min-h-11 text-sm font-medium border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 rtl:rotate-180" />}
+                  {playing ? <Pause aria-hidden="true" className="h-4 w-4" /> : <Play aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />}
                   {isAr ? "استمع لتسجيلك" : "Your recording"}
                 </button>
                 <button
@@ -222,7 +232,7 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
                   data-testid="button-rerecord"
                   className="flex items-center gap-1.5 px-3 min-h-11 text-sm text-muted-foreground rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  <RotateCcw className="h-4 w-4" />
+                  <RotateCcw aria-hidden="true" className="h-4 w-4" />
                   {isAr ? "أعد التسجيل" : "Again"}
                 </button>
               </motion.div>
@@ -239,6 +249,13 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
           </AnimatePresence>
         </div>
       </div>
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="status-recording-announcement">
+        {state === "recording"
+          ? (isAr ? "بدأ التسجيل. يمكنك إيقافه في أي وقت." : "Recording started. You can stop it at any time.")
+          : state === "ready"
+            ? (isAr ? "اكتمل التسجيل وأصبح جاهزًا للاستماع." : "Recording is ready to play.")
+            : ""}
+      </p>
     </div>
   );
 }

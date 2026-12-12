@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@workspace/qul-design-
 import { Label } from "@workspace/qul-design-system/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@workspace/qul-design-system/components/ui/radio-group";
 import { useOnboarding } from "@/hooks/use-onboarding";
-import { useLang } from "@/lib/i18n";
+import { formatLocalizedNumber, useLang } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { PageTitle } from "@/components/shell";
 import { consumeSettingsReturnPath } from "@/lib/settings-navigation";
@@ -47,7 +47,7 @@ const TEXT = {
     dark: "داكن",
     dailyGoal: "هدف اختبارات الموضوع اليومية",
     goalDetail: "هدف مرن، وليس سلسلة أيام أو مقياسًا للإتقان.",
-    topics: (count: number) => `${count} ${count === 1 ? "اختبار موضوع" : "اختبارات موضوع"} يوميًا`,
+    topics: (count: number) => `${formatLocalizedNumber(count, "ar")} ${count === 1 ? "اختبار موضوع" : "اختبارات موضوع"} يوميًا`,
     guest: "وضع الضيف",
     active: "نشط",
     guestDetail: "يمكنك استخدام الدروس والتدريب الموجّه والاختبارات والتقدّم دون حساب.",
@@ -169,7 +169,7 @@ export default function SettingsPage() {
         <CardContent className="space-y-4">
           <p className="text-sm leading-relaxed text-muted-foreground">{text.guestDetail}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline">{text.quranId}</Badge>
+            <Badge dir="ltr" lang="en" variant="outline">{text.quranId}</Badge>
             <span className="text-sm font-medium text-muted-foreground">{text.planned}</span>
           </div>
           <p className="text-sm leading-relaxed text-muted-foreground">{text.quranIdDetail}</p>

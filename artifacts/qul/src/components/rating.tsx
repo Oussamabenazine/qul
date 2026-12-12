@@ -42,17 +42,19 @@ export function RatingBar({ sessionId, drillType, itemKey, arabicText, hasModelA
   ];
   return (
     <div>
-      <p className="text-sm font-medium mb-2">
+      <p id={`rating-question-${itemKey}`} className="mb-2 text-sm font-medium">
         {isAr
           ? (hasModelAudio ? "كيف كان نطقك مقارنةً بالنموذج؟" : "كيف شعرت بمحاولتك؟")
           : (hasModelAudio ? "How did it compare?" : "How did your recitation feel?")}
       </p>
-      <div className="grid grid-cols-2 gap-3">
+      <div role="group" aria-labelledby={`rating-question-${itemKey}`} className="grid grid-cols-2 gap-3">
         {opts.map(({ r, label, sub, icon: Icon }) => (
           <button
             key={r}
+            type="button"
             disabled={record.isPending || !sessionId}
             onClick={() => rate(r)}
+            aria-pressed={saved === r}
             data-testid={`button-rate-${r}-${itemKey}`}
             className={cn(
               "rounded-2xl border p-3 text-start min-h-16 transition active:scale-[0.98] disabled:opacity-60",
@@ -61,14 +63,23 @@ export function RatingBar({ sessionId, drillType, itemKey, arabicText, hasModelA
                 : "bg-card border-border hover:border-primary/40",
             )}
           >
-            <span className="flex items-center gap-2 font-medium text-sm"><Icon className="h-4 w-4 shrink-0" />{label}</span>
-            <span className="block text-xs opacity-75 mt-0.5">{sub}</span>
+            <span className="flex items-center gap-2 text-sm font-medium"><Icon aria-hidden="true" className="h-4 w-4 shrink-0" />{label}</span>
+            <span className={cn("mt-0.5 block text-xs", saved === r ? "text-current" : "text-muted-foreground")}>{sub}</span>
           </button>
         ))}
       </div>
       <AnimatePresence>
         {saved && (
-          <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-xs text-muted-foreground mt-2" data-testid="status-rating-saved">
+          <motion.p
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="mt-2 text-xs text-muted-foreground"
+            data-testid="status-rating-saved"
+          >
             {isAr
               ? saved === "close"
                 ? (hasModelAudio ? "تم الحفظ. ما شاء الله — حافظ على هذا المخرج، تقدّم جميل." : "تم الحفظ. أحسنت في تطبيق الحكم — واصل التدرّب.")

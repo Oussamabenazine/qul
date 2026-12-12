@@ -36,28 +36,29 @@ function toError(value: unknown): Error {
 }
 
 function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
+  const isAr = typeof document !== "undefined" && document.documentElement.lang === "ar";
+
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50 p-6">
-      <div className="max-w-lg w-full text-center">
-        <h1 className="text-xl font-semibold text-gray-900">
-          Something went wrong
+    <div dir={isAr ? "rtl" : "ltr"} lang={isAr ? "ar" : "en"} className="flex min-h-[50vh] w-full items-center justify-center bg-background p-6">
+      <div role="alert" className="w-full max-w-lg text-center">
+        <h1 className="text-xl font-semibold text-foreground">
+          {isAr ? "حدث خطأ ما" : "Something went wrong"}
         </h1>
-        <p className="mt-2 text-sm text-gray-600">
-          This part of the app hit an error. The rest of the app is still
-          running.
+        <p className="mt-2 text-sm text-muted-foreground">
+          {isAr ? "واجه هذا الجزء من التطبيق خطأ. يمكنك إعادة المحاولة." : "This part of the app hit an error. You can try again."}
         </p>
         {/* Dev only: messages can carry API responses and other internals. */}
         {import.meta.env.DEV ? (
-          <pre className="mt-4 overflow-x-auto rounded bg-gray-100 p-3 text-left text-xs text-gray-800">
+          <pre dir="ltr" lang="en" className="mt-4 overflow-x-auto rounded bg-muted p-3 text-left text-xs text-foreground">
             {error.message || String(error)}
           </pre>
         ) : null}
         <button
           type="button"
           onClick={resetError}
-          className="mt-4 rounded bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-700"
+          className="mt-4 min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
-          Try again
+          {isAr ? "حاول مجددًا" : "Try again"}
         </button>
       </div>
     </div>

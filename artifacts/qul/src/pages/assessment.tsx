@@ -8,7 +8,7 @@ import { Progress } from "@workspace/qul-design-system/components/ui/progress";
 import { useOnboarding } from "@/hooks/use-onboarding";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import { QUIZ_QUESTIONS } from "@/data/quiz-questions";
-import { useLang } from "@/lib/i18n";
+import { formatLocalizedNumber, useLang } from "@/lib/i18n";
 import { PageTitle } from "@/components/shell";
 
 const ASSESSMENT_UNITS = ["makharij", "nun-sakinah", "mudud", "tafkhim", "waqf"];
@@ -43,7 +43,7 @@ const COPY = {
     intro: "خمسة أسئلة نظرية قصيرة قد تقترح نقطة بداية مفيدة. هذا ليس تحديدًا للمستوى أو شهادة أو حكمًا على تلاوتك.",
     caveatTitle: "إشارة أولية وليست تشخيصًا",
     caveat: "يتناول الاختبار بعض الموضوعات فقط ولا يقيس كامل معرفتك بالتجويد. يمكنك تخطيه أو تغيير مسارك متى شئت.",
-    question: (number: number) => `السؤال ${number} من ٥`,
+    question: (number: number) => `السؤال ${formatLocalizedNumber(number, "ar")} من ٥`,
     next: "متابعة",
     nextQuestion: "السؤال التالي",
     skip: "تخطي الاختبار",
@@ -125,7 +125,7 @@ export default function AssessmentPage() {
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm font-medium">
               <span>{copy.question(questionIndex + 1)}</span>
-              <span className="text-muted-foreground">{Math.round(((questionIndex + 1) / questions.length) * 100)}%</span>
+              <span className="text-muted-foreground">{formatLocalizedNumber(Math.round(((questionIndex + 1) / questions.length) * 100), lang)}%</span>
             </div>
             <Progress value={((questionIndex + 1) / questions.length) * 100} aria-label={copy.question(questionIndex + 1)} />
           </div>
@@ -155,10 +155,10 @@ export default function AssessmentPage() {
                       data-testid={`button-assessment-${currentQuestion.id}-${option.id}`}
                       className={[
                         "h-auto min-h-12 justify-between whitespace-normal py-3 text-start",
-                        isAnswered && isCorrectOption && "border-primary/60 bg-primary/10 text-primary hover:bg-primary/10",
-                        isAnswered && chosen && !isCorrectOption && "border-destructive/60 bg-destructive/10 text-destructive hover:bg-destructive/10",
-                        isAnswered && !chosen && !isCorrectOption && "opacity-60",
+                        isAnswered && isCorrectOption && "border-primary bg-secondary text-foreground hover:bg-secondary",
+                        isAnswered && chosen && !isCorrectOption && "border-destructive bg-muted text-foreground hover:bg-muted",
                       ].filter(Boolean).join(" ")}
+                      aria-pressed={chosen}
                     >
                       <span>{isAr ? option.ar : option.en}</span>
                       {isAnswered && isCorrectOption && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />}
@@ -168,9 +168,14 @@ export default function AssessmentPage() {
                 })}
               </div>
               {isAnswered && (
-                <Alert className={correct
-                  ? "border border-primary/40 bg-primary/10 text-primary"
-                  : "border border-destructive/40 bg-destructive/10 text-destructive"}>
+                <Alert
+                  role="status"
+                  aria-live="polite"
+                  aria-atomic="true"
+                  className={correct
+                    ? "border border-primary/60 bg-secondary text-foreground"
+                    : "border border-destructive/60 bg-muted text-foreground"}
+                >
                   <AlertTitle>{correct ? copy.correct : copy.incorrect}</AlertTitle>
                   <AlertDescription>
                     <strong>{copy.explanation}: </strong>

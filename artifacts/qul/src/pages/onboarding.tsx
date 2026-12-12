@@ -6,7 +6,7 @@ import { Label } from "@workspace/qul-design-system/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@workspace/qul-design-system/components/ui/radio-group";
 import { cn } from "@workspace/qul-design-system/lib/utils";
 import { useOnboarding, type LearningGoal, type ScriptReadiness } from "@/hooks/use-onboarding";
-import { useLang } from "@/lib/i18n";
+import { formatLocalizedNumber, useLang } from "@/lib/i18n";
 
 type Step = 0 | 1 | 2 | 3;
 
@@ -44,7 +44,7 @@ const COPY = {
     startCheck: "Continue",
   },
   ar: {
-    step: (number: number) => `الخطوة ${number} من ٤`,
+    step: (number: number) => `الخطوة ${formatLocalizedNumber(number, "ar")} من ٤`,
     welcomeTitle: "ابدأ بمسار واضح",
     welcomeBody: "تعلّم موضوعًا، وتدرّب عليه، ثم تحقّق من فهمك. الاختبار التمهيدي اختياري ويقترح نقطة بداية فقط.",
     welcomeAlt: "متعلّم يفتح كراسة بجانب جهاز لوحي ليبدأ جلسة تعلّم.",
@@ -66,7 +66,7 @@ const COPY = {
     goalDailyTitle: "اختر هدفًا يوميًا بسيطًا",
     goalDailyIntro: "يُحتسب اختبار موضوع واحد كخطوة تعلّم مركّزة. يمكنك تغيير الهدف متى شئت.",
     dailyAlt: "متعلّم يضع علامة على جلسة تعلّم مرنة في مخطط ورقي.",
-    topics: (count: number) => `${count} ${count === 1 ? "اختبار موضوع" : "اختبارات موضوع"} يوميًا`,
+    topics: (count: number) => `${formatLocalizedNumber(count, "ar")} ${count === 1 ? "اختبار موضوع" : "اختبارات موضوع"} يوميًا`,
     goalNote: "هذا تذكير مرن، وليس سلسلة أيام أو هدف نجاح وإخفاق.",
     back: "رجوع",
     skip: "تخطي الإعداد",

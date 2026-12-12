@@ -94,7 +94,7 @@ export default function HelpPage() {
       <section aria-labelledby="faq-heading">
         <div className="mb-3 flex items-center gap-2">
           <CircleHelp aria-hidden="true" className="h-5 w-5 text-primary" />
-          <h2 id="faq-heading" className="font-display text-xl">{copy.faq}</h2>
+          <h2 id="faq-heading" className={cn("text-xl", isAr ? "font-arabic" : "font-display")}>{copy.faq}</h2>
         </div>
         <Accordion type="single" collapsible className="rounded-xl border border-border bg-card px-4">
           {items.map((item, index) => (

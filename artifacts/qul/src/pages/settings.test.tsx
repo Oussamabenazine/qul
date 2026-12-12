@@ -96,6 +96,8 @@ describe("Settings navigation and shared header controls", () => {
 
     fireEvent.click(screen.getByTestId("option-language-ar"));
     await waitFor(() => expect(screen.getByTestId("settings-page").getAttribute("dir")).toBe("rtl"));
+    expect(document.documentElement.lang).toBe("ar");
+    expect(document.documentElement.dir).toBe("rtl");
     expect(screen.getByTestId("link-settings-header").getAttribute("aria-current")).toBe("page");
 
     fireEvent.click(screen.getByTestId("option-theme-dark"));

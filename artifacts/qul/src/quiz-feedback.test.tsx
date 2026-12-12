@@ -49,10 +49,14 @@ describe("quiz answer feedback", () => {
 
     const wrongButton = screen.getByTestId(`quiz-option-${question.id}-${wrong.id}`);
     const correctButton = screen.getByTestId(`quiz-option-${question.id}-${question.correctId}`);
+    expect(wrongButton.getAttribute("aria-pressed")).toBe("true");
+    expect(correctButton.getAttribute("aria-pressed")).toBe("false");
     expect(wrongButton.className).toContain("border-destructive");
     expect(wrongButton.querySelector("svg")).toBeTruthy();
     expect(correctButton.className).toContain("border-primary");
     expect(screen.getByTestId("quiz-explanation").className).toContain("border-destructive");
+    expect(screen.getByTestId("quiz-explanation").getAttribute("aria-live")).toBe("polite");
+    expect(screen.getByTestId("quiz-explanation").getAttribute("role")).toBe("status");
     expect(screen.getByTestId("status-quiz-review").textContent).toContain("awaiting qualified teacher review");
     expect(screen.queryByText(/Optional example|Qaf vs. Kaf|ق\s*\/\s*ك/i)).toBeNull();
   });

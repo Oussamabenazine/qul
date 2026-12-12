@@ -13,7 +13,7 @@ import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import type { QuizQuestion } from "@/data/quiz-questions";
 import { TOPIC_QUIZ_QUESTIONS } from "@/data/topic-quiz-questions";
 import { useSessionId } from "@/hooks/use-session";
-import { useLang } from "@/lib/i18n";
+import { formatLocalizedNumber, useLang } from "@/lib/i18n";
 import { audioUrl } from "@/lib/session";
 import { recordLearningQuizAttempt } from "@/lib/learning-progress";
 
@@ -50,18 +50,18 @@ const TEXT = {
     title: "اختر اختبارًا",
     intro: "اختر بابًا أو مراجعة متنوعة.",
     chapterQuiz: "اختبار الباب",
-    chapterCount: (count: number) => `${count} موضوع · ${count * 3} سؤالًا`,
+    chapterCount: (count: number) => `${formatLocalizedNumber(count, "ar")} موضوع · ${formatLocalizedNumber(count * 3, "ar")} سؤالًا`,
     topicQuiz: "اختبار الموضوع",
     mixed: "مراجعة متنوعة",
     mixedDetail: "سؤال واحد من كل موضوع.",
     startMixed: "ابدأ المراجعة المتنوعة",
     startChapter: "ابدأ اختبار الباب",
-    question: (index: number, total: number) => `السؤال ${index} من ${total}`,
+    question: (index: number, total: number) => `السؤال ${formatLocalizedNumber(index, "ar")} من ${formatLocalizedNumber(total, "ar")}`,
     pending: "أسئلة مسودة · بانتظار مراجعة معلم مؤهل",
     explanation: "التوضيح",
     correct: "إجابة صحيحة",
     missed: "واصل الاستكشاف",
-    result: (score: number, total: number) => `أجبت عن ${score} من ${total} إجابة صحيحة في هذه المجموعة.`,
+    result: (score: number, total: number) => `أجبت عن ${formatLocalizedNumber(score, "ar")} من ${formatLocalizedNumber(total, "ar")} إجابة صحيحة في هذه المجموعة.`,
     resultNote: "تصف النتيجة هذه المحاولة فقط، وليست مقياسًا للتلاوة أو الإتقان العام.",
     next: "السؤال التالي",
     seeResult: "عرض النتيجة",
@@ -299,10 +299,10 @@ export default function QuizPage() {
                     data-testid={`quiz-option-${question.id}-${option.id}`}
                     className={cn(
                       "h-auto min-h-12 justify-between whitespace-normal py-3 text-start",
-                      answered && right && "border-primary/60 bg-primary/10 text-primary hover:bg-primary/10",
-                      answered && chosen && !right && "border-destructive/60 bg-destructive/10 text-destructive hover:bg-destructive/10",
-                      answered && !chosen && !right && "opacity-60",
+                      answered && right && "border-primary bg-secondary text-foreground hover:bg-secondary",
+                      answered && chosen && !right && "border-destructive bg-muted text-foreground hover:bg-muted",
                     )}
+                    aria-pressed={chosen}
                   >
                     <span>{isAr ? option.ar : option.en}</span>
                     {answered && right && <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />}
@@ -313,12 +313,15 @@ export default function QuizPage() {
             </div>
             {answered && (
               <Alert
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
                 data-testid="quiz-explanation"
                 className={cn(
                   "border",
                   isCorrect
-                    ? "border-primary/40 bg-primary/10 text-primary"
-                    : "border-destructive/40 bg-destructive/10 text-destructive",
+                    ? "border-primary/60 bg-secondary text-foreground"
+                    : "border-destructive/60 bg-muted text-foreground",
                 )}
               >
                 <AlertTitle>{isCorrect ? text.correct : text.missed}</AlertTitle>

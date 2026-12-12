@@ -13,7 +13,7 @@ import { useOnboarding } from "@/hooks/use-onboarding";
 import { useSessionId } from "@/hooks/use-session";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import { getTodayTopicChecks, readLearningProgress } from "@/lib/learning-progress";
-import { useLang } from "@/lib/i18n";
+import { formatLocalizedNumber, useLang } from "@/lib/i18n";
 
 const TEXT = {
   en: {
@@ -48,14 +48,16 @@ const TEXT = {
     quizzes: "محاولات الاختبار",
     practice: "محاولات التدريب",
     daily: "هدف اختبار الموضوع اليوم",
-    today: (done: number, goal: number) => `${done} من ${goal} اختبار موضوع`,
+    today: (done: number, goal: number) =>
+      `${formatLocalizedNumber(done, "ar")} من ${formatLocalizedNumber(goal, "ar")} ${goal === 1 ? "اختبار موضوع" : "اختبارات موضوع"}`,
     targetDone: "حققت الهدف. تابع بالوتيرة المناسبة لك.",
     targetPending: "هذا تذكير مرن، وليس درجة أو سلسلة أيام.",
-    chapterStatus: (learned: number, total: number, attempts: number) => `مراجعة ${learned} من ${total} موضوع · ${attempts} محاولة تدريب`,
+    chapterStatus: (learned: number, total: number, attempts: number) =>
+      `مراجعة ${formatLocalizedNumber(learned, "ar")} من ${formatLocalizedNumber(total, "ar")} موضوع · ${formatLocalizedNumber(attempts, "ar")} محاولة تدريب`,
     notStarted: "لم يُستكشف بعد",
     open: "افتح الباب",
     recent: "أحدث محاولات الاختبار",
-    result: (score: number, total: number) => `${score} / ${total} صحيحة`,
+    result: (score: number, total: number) => `${formatLocalizedNumber(score, "ar")} / ${formatLocalizedNumber(total, "ar")} صحيحة`,
     topic: "اختبار موضوع",
     chapter: "اختبار باب",
     mixed: "مراجعة متنوعة",
@@ -161,11 +163,11 @@ export default function ProgressPage() {
             return (
               <Card key={unit.id} data-testid={`progress-chapter-${unit.id}`}>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary font-mono text-xs text-primary">{unit.number}</span>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary font-mono text-xs text-primary">{formatLocalizedNumber(Number(unit.number), lang, 2)}</span>
                   <div className="min-w-0 flex-1">
                     <p className="font-medium leading-snug">{isAr ? unit.titleAr : unit.titleEn}</p>
                     <p className="mt-1 text-xs text-muted-foreground">{learned === 0 && practiceAttempts === 0 && quizzes === 0 ? text.notStarted : summary}</p>
-                    {quizzes > 0 && <p className="mt-1 text-xs text-muted-foreground">{isAr ? `${quizzes} اختبار` : `${quizzes} quiz ${quizzes === 1 ? "attempt" : "attempts"}`}</p>}
+                    {quizzes > 0 && <p className="mt-1 text-xs text-muted-foreground">{isAr ? `${formatLocalizedNumber(quizzes, "ar")} اختبار` : `${quizzes} quiz ${quizzes === 1 ? "attempt" : "attempts"}`}</p>}
                   </div>
                   <Button asChild variant="ghost" size="sm" data-testid={`link-progress-chapter-${unit.id}`} aria-label={`${text.open}: ${isAr ? unit.titleAr : unit.titleEn}`}>
                     <Link href={`/lesson?unit=${unit.id}`}>

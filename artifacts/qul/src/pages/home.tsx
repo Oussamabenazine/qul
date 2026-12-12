@@ -7,7 +7,7 @@ import { useOnboarding } from "@/hooks/use-onboarding";
 import { useSessionId } from "@/hooks/use-session";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import { getTopicId, getTodayTopicChecks, readLearningProgress } from "@/lib/learning-progress";
-import { useLang } from "@/lib/i18n";
+import { formatLocalizedNumber, useLang } from "@/lib/i18n";
 import { rememberSettingsReturnPath } from "@/lib/settings-navigation";
 
 const TEXT = {
@@ -21,7 +21,8 @@ const TEXT = {
   ar: {
     resume: "تابع التعلّم",
     daily: "هدف اختبار الموضوع اليوم",
-    goal: (done: number, target: number) => `${done} من ${target} اختبار موضوع`,
+    goal: (done: number, target: number) =>
+      `${formatLocalizedNumber(done, "ar")} من ${formatLocalizedNumber(target, "ar")} ${target === 1 ? "اختبار موضوع" : "اختبارات موضوع"}`,
     start: "ابدأ التعلّم",
     changeGoal: "غيّر الهدف اليومي",
   },
