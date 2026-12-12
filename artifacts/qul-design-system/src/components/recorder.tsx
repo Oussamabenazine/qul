@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square, Play, Pause, RotateCcw, MicOff } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLang } from "../hooks/use-lang";
+import { cn } from "../lib/utils";
 
 type ErrorKind = "denied" | "no-device" | "in-use" | "unsupported" | "error";
 type State = "idle" | "recording" | "ready" | ErrorKind;
+export type RecorderStatus = "idle" | "recording" | "ready" | "unavailable";
 
 const MAX_RECORDING_SECONDS = 30;
 
@@ -80,9 +82,20 @@ function getErrorCopy(kind: ErrorKind, isAr: boolean): { title: string; body: st
   }
 }
 
-export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorded?: (has: boolean) => void }) {
+export function Recorder({
+  resetKey,
+  onRecorded,
+  onStateChange,
+  className,
+}: {
+  resetKey: string;
+  onRecorded?: (has: boolean) => void;
+  onStateChange?: (state: RecorderStatus) => void;
+  className?: string;
+}) {
   const { lang } = useLang();
   const isAr = lang === "ar";
+  const reduceMotion = useReducedMotion();
   const [state, setState] = useState<State>("idle");
   const [seconds, setSeconds] = useState(0);
   const [url, setUrl] = useState<string | null>(null);
@@ -92,7 +105,16 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
   const timerRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cbRef = useRef(onRecorded);
+  const statusCbRef = useRef(onStateChange);
   cbRef.current = onRecorded;
+  statusCbRef.current = onStateChange;
+  const recorderStatus: RecorderStatus = state === "recording"
+    ? "recording"
+    : state === "ready"
+      ? "ready"
+      : state === "idle"
+        ? "idle"
+        : "unavailable";
 
   const cleanup = () => {
     if (timerRef.current) window.clearInterval(timerRef.current);
@@ -111,6 +133,10 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
     cbRef.current?.(false);
     return cleanup;
   }, [resetKey]);
+
+  useEffect(() => {
+    statusCbRef.current?.(recorderStatus);
+  }, [recorderStatus]);
 
   const start = async () => {
     try {
@@ -162,7 +188,9 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
         role="alert"
         data-testid="status-mic-unavailable"
         data-error-kind={state}
-        className="flex gap-3 items-start rounded-2xl border border-dashed border-border bg-muted/50 p-4"
+        data-recorder-state={recorderStatus}
+        data-motion-reduced={reduceMotion ? "true" : "false"}
+        className={cn("flex items-start gap-3 rounded-2xl border border-dashed border-border bg-muted/50 p-4", className)}
       >
         <MicOff className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div className="text-sm">
@@ -184,7 +212,11 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4">
+    <div
+      className={cn("rounded-2xl border border-border bg-card p-4", className)}
+      data-recorder-state={recorderStatus}
+      data-motion-reduced={reduceMotion ? "true" : "false"}
+    >
       <div className="flex items-center gap-4">
         <button
           type="button"
@@ -194,7 +226,7 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
           aria-pressed={state === "recording"}
           className="relative grid place-items-center h-16 w-16 rounded-full bg-destructive text-destructive-foreground shrink-0 active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
         >
-          {state === "recording" && [0, 1].map((i) => (
+          {state === "recording" && !reduceMotion && [0, 1].map((i) => (
             <motion.span key={i} className="absolute inset-0 rounded-full border-2 border-destructive" initial={{ scale: 1, opacity: 0.7 }} animate={{ scale: 1.7, opacity: 0 }} transition={{ duration: 1.6, repeat: Infinity, delay: i * 0.8 }} />
           ))}
           {state === "recording" ? <Square aria-hidden="true" className="h-5 w-5 fill-current" /> : <Mic aria-hidden="true" className="h-6 w-6" />}
@@ -210,7 +242,12 @@ export function Recorder({ resetKey, onRecorded }: { resetKey: string; onRecorde
                 </p>
                 <div className="flex items-center gap-1 h-6 mt-1" aria-hidden="true">
                   {Array.from({ length: 18 }).map((_, i) => (
-                    <motion.span key={i} className="w-1 rounded-full bg-destructive/70 h-full origin-center" animate={{ scaleY: [0.2, 0.5 + ((i * 37) % 50) / 100, 0.2] }} transition={{ duration: 0.7 + (i % 4) * 0.15, repeat: Infinity, delay: i * 0.05 }} />
+                    <motion.span
+                      key={i}
+                      className="h-full w-1 origin-center rounded-full bg-destructive/70"
+                      animate={reduceMotion ? { scaleY: 0.45 } : { scaleY: [0.2, 0.5 + ((i * 37) % 50) / 100, 0.2] }}
+                      transition={reduceMotion ? { duration: 0 } : { duration: 0.7 + (i % 4) * 0.15, repeat: Infinity, delay: i * 0.05 }}
+                    />
                   ))}
                 </div>
               </motion.div>

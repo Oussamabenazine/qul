@@ -68,13 +68,15 @@ describe("topic-specific Three.js scenes", () => {
     );
 
     await waitFor(() => expect(screen.getByTestId("scene-canvas-throat")).toBeTruthy());
-    const horizontal = screen.getByRole("slider", { name: "Adjust horizontal view" });
+    const horizontal = screen.getByRole("slider", { name: "Rotate the model left or right" });
     fireEvent.keyDown(horizontal, { key: "ArrowRight" });
     expect(screen.getByText(/Horizontal: 1°/)).toBeTruthy();
 
     fireEvent.click(screen.getByTestId("button-scene-reset-throat"));
     expect(screen.getByText(/Horizontal: 0°/)).toBeTruthy();
     expect(screen.getByText("Three broad depth markers.")).toBeTruthy();
+    expect(screen.getByTestId("scene-key-throat").textContent).toContain("Deep throat");
+    expect(screen.getByTestId("scene-control-note").textContent).toContain("only rotate the drawing");
   });
 
   it("localizes scene labels and keeps the Arabic teaching description", async () => {
@@ -89,7 +91,7 @@ describe("topic-specific Three.js scenes", () => {
 
     await waitFor(() => expect(screen.getByTestId("scene-canvas-elevation")).toBeTruthy());
     expect(screen.getByTestId("topic-spatial-scene-elevation").getAttribute("dir")).toBe("rtl");
-    expect(screen.getByRole("slider", { name: "تعديل العرض الأفقي" })).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "تدوير النموذج يمينًا ويسارًا" })).toBeTruthy();
     expect(screen.getByText("إشارة إلى ارتفاع موضع اللسان.")).toBeTruthy();
   });
 

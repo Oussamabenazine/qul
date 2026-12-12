@@ -32,7 +32,7 @@ function getResumeDetails(path: string | null, isAr: boolean) {
   if (!path) return null;
   const params = new URLSearchParams(path.split("?")[1] ?? "");
   if (path.startsWith("/quiz") && params.get("mode") === "mixed") {
-    return { title: isAr ? "مراجعة متنوعة" : "Mixed review", path };
+    return { title: isAr ? "مراجعة متنوعة" : "Mixed review", path: "/quiz" };
   }
   const unitId = params.get("unit");
   const topicId = params.get("topic");

@@ -88,12 +88,12 @@ export default function LessonPage() {
 
   return (
     <div>
-      <section className="mb-5 max-w-2xl" aria-label={isAr ? "اختيار باب التجويد" : "Choose a Tajweed chapter"}>
+      <section className="mb-5 w-full" aria-label={isAr ? "اختيار باب التجويد" : "Choose a Tajweed chapter"}>
         <h1 className={cn("mb-2 block text-xl font-semibold", isAr ? "font-arabic" : "font-display")}>
           {isAr ? "اختر بابًا" : "Choose a chapter"}
         </h1>
         <Select value={unit.id} onValueChange={selectUnit}>
-          <SelectTrigger data-testid="select-lesson-chapter" aria-label={isAr ? "باب التجويد" : "Tajweed chapter"}>
+          <SelectTrigger data-testid="select-lesson-chapter" aria-label={isAr ? "باب التجويد" : "Tajweed chapter"} className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -156,23 +156,24 @@ export default function LessonPage() {
                     }))}
                   />
 
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <Button asChild size="sm" data-testid={`link-practice-${topicId}`}>
-                      <Link href={`/practice?unit=${unit.id}&topic=${topicId}`}>
-                        <Mic aria-hidden="true" className="me-2 h-4 w-4" />
-                        {isAr ? "تدرّب على الموضوع" : "Practise this topic"}
-                      </Link>
-                    </Button>
+                  <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
                     <Button asChild variant="outline" size="sm" data-testid={`link-quiz-${topicId}`}>
                       <Link href={`/quiz?unit=${unit.id}&topic=${topicId}`}>
                         <BookOpenCheck aria-hidden="true" className="me-2 h-4 w-4" />
                         {isAr ? "اختبر فهمك" : "Check this topic"}
                       </Link>
                     </Button>
+                    <Button asChild size="sm" data-testid={`link-practice-${topicId}`}>
+                      <Link href={`/practice?unit=${unit.id}&topic=${topicId}`}>
+                        <Mic aria-hidden="true" className="me-2 h-4 w-4" />
+                        {isAr ? "تدرّب على الموضوع" : "Practise this topic"}
+                      </Link>
+                    </Button>
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
+                      className="self-end sm:ms-auto"
                       disabled={learned}
                       onClick={() => markLearned(topicId)}
                       data-testid={`button-mark-topic-${topicId}`}

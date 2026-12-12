@@ -21,7 +21,7 @@ import { formatLocalizedNumber, useLang } from "@/lib/i18n";
 type VisualFamily = "place" | "air" | "flow" | "join" | "conceal" | "nasal" | "timing" | "quality" | "release" | "pause";
 
 const VISUAL_META: Record<TopicVisualKind, { en: string; ar: string; family: VisualFamily }> = {
-  "vowel-space": { en: "Vowel space", ar: "حيّز الجوف", family: "place" },
+  "vowel-space": { en: "Al-Jawf · oral cavity", ar: "الجوف · التجويف الفموي", family: "place" },
   throat: { en: "Throat positions", ar: "مواضع الحلق", family: "place" },
   tongue: { en: "Tongue positions", ar: "مواضع اللسان", family: "place" },
   "lips-nasal": { en: "Lips and nasal passage", ar: "الشفتان والخيشوم", family: "place" },
@@ -70,6 +70,14 @@ const SPATIAL_KINDS = new Set<TopicVisualKind>([
   "elevation",
 ]);
 
+const SPATIAL_2D_LABELS: Record<TopicSpatialKind, { en: string[]; ar: string[] }> = {
+  "vowel-space": { en: ["Alif", "Waw", "Ya"], ar: ["ا", "و", "ي"] },
+  throat: { en: ["Deep", "Middle", "Upper"], ar: ["أقصى", "وسط", "أدنى"] },
+  tongue: { en: ["Back", "Middle", "Edge", "Tip"], ar: ["أقصى", "وسط", "الحافة", "الطرف"] },
+  "lips-nasal": { en: ["Lips", "Mouth", "Nasal"], ar: ["الشفتان", "الفم", "الخيشوم"] },
+  elevation: { en: ["Low", "Middle", "Raised"], ar: ["منخفض", "متوسط", "مرتفع"] },
+};
+
 export function TopicVisualGuide({
   topicId,
   title,
@@ -90,9 +98,28 @@ export function TopicVisualGuide({
   const kind = TOPIC_VISUAL_GUIDES[topicId] ?? "sound-flow";
   const meta = VISUAL_META[kind];
   const spatialKind = SPATIAL_KINDS.has(kind) ? kind as TopicSpatialKind : undefined;
+  const spatialLabels = spatialKind ? SPATIAL_2D_LABELS[spatialKind][lang] : [];
   const Icon = FAMILY_ICON[meta.family];
   const labels = isAr ? ["الإشارة", "الحكم", "المثال"] : ["Cue", "Rule", "Example"];
-  const steps = [formula || example, title, example];
+  const stepValue = activeStep === 0
+    ? formula || example
+    : activeStep === 1
+      ? description?.[lang] ?? title
+      : example;
+  const stepHelper = isAr
+    ? [
+        "ابدأ بملاحظة هذه الإشارة قبل تطبيق الحكم.",
+        "اقرأ معنى الحكم ثم لاحظ موضعه في المثال.",
+        "اقرأ المثال بهدوء وطبّق الحكم الذي تعلّمته.",
+      ][activeStep]
+    : [
+        "Notice this cue before applying the rule.",
+        "Read the rule meaning, then notice it in the example.",
+        "Read the example slowly and apply the rule you just reviewed.",
+      ][activeStep];
+  const diagramLabel = spatialLabels.length
+    ? `${isAr ? meta.ar : meta.en}: ${spatialLabels.join(isAr ? "، " : ", ")}`
+    : isAr ? meta.ar : meta.en;
   const strokeFor = (step: number) => activeStep === step ? "stroke-primary" : "stroke-muted-foreground";
   const fillFor = (step: number) => activeStep === step ? "fill-primary" : "fill-secondary";
 
@@ -113,8 +140,8 @@ export function TopicVisualGuide({
             <h3 className="text-sm font-semibold">{isAr ? meta.ar : meta.en}</h3>
             <p className="text-xs text-muted-foreground">
               {view === "3d"
-                ? (isAr ? "مشهد ثلاثي الأبعاد خاص بالموضوع" : "Topic-specific 3D study aid")
-                : (isAr ? "مخطط مبسّط" : "Simplified study schematic")}
+                ? (isAr ? "نموذج تفاعلي توضيحي" : "Interactive concept model")
+                : (isAr ? "شرح بصري ثنائي الأبعاد" : "Flat 2D explanation")}
             </p>
           </div>
         </div>
@@ -142,7 +169,6 @@ export function TopicVisualGuide({
           kind={spatialKind}
           lang={lang}
           title={{ en: meta.en, ar: meta.ar }}
-          description={description}
           className="mb-3 border-0 bg-transparent p-0 shadow-none"
         />
       ) : (
@@ -150,19 +176,82 @@ export function TopicVisualGuide({
         <svg
           viewBox="0 0 320 88"
           role="img"
-          aria-label={isAr ? meta.ar : meta.en}
+          aria-label={diagramLabel}
           className="h-full w-full max-w-sm text-primary"
           data-testid="topic-visual-diagram"
         >
           {meta.family === "place" && (
             <>
-              <path d="M38 44H282" className="stroke-muted-foreground" strokeWidth="4" strokeLinecap="round" />
-              {[0, 1, 2].map((step) => (
-                <g key={step}>
-                  <circle cx={72 + step * 88} cy="44" r="18" className={cn(fillFor(step), strokeFor(step))} strokeWidth="3" />
-                  <circle cx={72 + step * 88} cy="44" r="5" className="fill-background" />
-                </g>
-              ))}
+              {kind === "vowel-space" && (
+                <>
+                  <path d="M34 44C62 10 258 10 286 44 258 78 62 78 34 44Z" className="fill-background stroke-primary" strokeWidth="3" />
+                  <path d="M56 44H264" className="stroke-muted-foreground" strokeWidth="3" strokeLinecap="round" />
+                  {[0, 1, 2].map((index) => {
+                    const x = 78 + index * 82;
+                    return (
+                      <g key={index}>
+                        <circle cx={x} cy="44" r="11" className="fill-secondary stroke-primary" strokeWidth="2" />
+                        <text x={x} y="70" textAnchor="middle" className="fill-foreground" fontSize="11">{spatialLabels[index]}</text>
+                      </g>
+                    );
+                  })}
+                </>
+              )}
+              {kind === "throat" && (
+                <>
+                  <path d="M160 10V78" className="stroke-muted-foreground" strokeWidth="8" strokeLinecap="round" />
+                  {[0, 1, 2].map((index) => {
+                    const y = 18 + index * 26;
+                    return (
+                      <g key={index}>
+                        <circle cx="160" cy={y} r="8" className="fill-secondary stroke-primary" strokeWidth="2" />
+                        <text x="132" y={y + 4} textAnchor="end" className="fill-foreground" fontSize="10">{spatialLabels[index]}</text>
+                      </g>
+                    );
+                  })}
+                </>
+              )}
+              {kind === "tongue" && (
+                <>
+                  <path d="M24 68Q95 31 165 44T296 31" className="fill-none stroke-muted-foreground" strokeWidth="9" strokeLinecap="round" />
+                  {[0, 1, 2, 3].map((index) => {
+                    const x = 47 + index * 75;
+                    const y = [57, 47, 43, 34][index];
+                    return (
+                      <g key={index}>
+                        <circle cx={x} cy={y} r="7" className="fill-secondary stroke-primary" strokeWidth="2" />
+                        <text x={x} y="80" textAnchor="middle" className="fill-foreground" fontSize="9">{spatialLabels[index]}</text>
+                      </g>
+                    );
+                  })}
+                </>
+              )}
+              {kind === "lips-nasal" && (
+                <>
+                  <circle cx="52" cy="44" r="15" className="fill-secondary stroke-primary" strokeWidth="3" />
+                  <path d="M68 44H146m0 0Q194 44 216 19h55m-125 25q48 0 70 25h55" className="fill-none stroke-muted-foreground" strokeWidth="4" strokeLinecap="round" />
+                  <circle cx="271" cy="19" r="7" className="fill-secondary stroke-primary" strokeWidth="2" />
+                  <circle cx="271" cy="69" r="7" className="fill-secondary stroke-primary" strokeWidth="2" />
+                  <text x="52" y="78" textAnchor="middle" className="fill-foreground" fontSize="9">{spatialLabels[0]}</text>
+                  <text x="164" y="16" textAnchor="middle" className="fill-foreground" fontSize="9">{spatialLabels[1]}</text>
+                  <text x="270" y="47" textAnchor="middle" className="fill-foreground" fontSize="9">{spatialLabels[2]}</text>
+                </>
+              )}
+              {kind === "elevation" && (
+                <>
+                  <path d="M34 75H286" className="stroke-muted-foreground" strokeWidth="3" strokeLinecap="round" />
+                  {[0, 1, 2].map((index) => {
+                    const height = 18 + index * 18;
+                    const x = 72 + index * 88;
+                    return (
+                      <g key={index}>
+                        <rect x={x - 9} y={75 - height} width="18" height={height} rx="9" className="fill-secondary stroke-primary" strokeWidth="2" />
+                        <text x={x} y={69 - height} textAnchor="middle" className="fill-foreground" fontSize="10">{spatialLabels[index]}</text>
+                      </g>
+                    );
+                  })}
+                </>
+              )}
             </>
           )}
           {(meta.family === "air" || meta.family === "flow") && (
@@ -235,13 +324,16 @@ export function TopicVisualGuide({
       </div>
       )}
       <div role="group" aria-label={isAr ? "مراحل الدليل" : "Guide steps"} className="grid grid-cols-3 gap-1.5">
-        {steps.map((step, index) => (
+        {labels.map((label, index) => (
           <Button
-            key={`${topicId}-${index}`}
+            key={`${topicId}-${label}`}
             type="button"
             size="sm"
             variant={activeStep === index ? "secondary" : "ghost"}
             aria-pressed={activeStep === index}
+            aria-label={isAr
+              ? `الخطوة ${formatLocalizedNumber(index + 1, lang)}: ${label}`
+              : `Step ${index + 1}: ${label}`}
             data-testid={`button-topic-guide-step-${index + 1}`}
             onClick={() => setActiveStep(index)}
             className="min-w-0 justify-start gap-1 px-2 text-xs"
@@ -251,18 +343,37 @@ export function TopicVisualGuide({
           </Button>
         ))}
       </div>
-      <p
-        dir={/[\u0600-\u06ff]/.test(steps[activeStep]) ? "rtl" : undefined}
-        lang={/[\u0600-\u06ff]/.test(steps[activeStep]) ? "ar" : undefined}
+      <div
+        className="rounded-xl border border-border bg-background p-3"
+        data-testid="topic-guide-step-content"
         aria-live="polite"
-        className={cn("mt-2 min-h-5 text-xs font-medium text-foreground", /[\u0600-\u06ff]/.test(steps[activeStep]) && "font-arabic")}
+        aria-atomic="true"
       >
-        {steps[activeStep]}
-      </p>
-      <p className="mt-2 text-xs leading-relaxed text-muted-foreground" role="note">
+        <div className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
+          <span>{isAr
+            ? `الخطوة ${formatLocalizedNumber(activeStep + 1, lang)} من ${formatLocalizedNumber(3, lang)}`
+            : `Step ${activeStep + 1} of 3`}</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-medium text-primary">{labels[activeStep]}</span>
+        </div>
+        <p
+          dir={/[\u0600-\u06ff]/.test(stepValue) ? "rtl" : "ltr"}
+          lang={/[\u0600-\u06ff]/.test(stepValue) ? "ar" : "en"}
+          data-testid="topic-guide-step-value"
+          className={cn(
+            "text-sm font-medium leading-relaxed",
+            /[\u0600-\u06ff]/.test(stepValue) && "font-arabic",
+            activeStep !== 1 && "text-center text-lg",
+          )}
+        >
+          {stepValue}
+        </p>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{stepHelper}</p>
+      </div>
+      <p className="text-xs leading-relaxed text-muted-foreground" role="note">
         {isAr
-          ? "وسيلة تعليمية مبسّطة، وليست نموذجًا تشريحيًا أو صوتيًا دقيقًا."
-          : "A simplified learning aid, not a precise anatomical or phonetic model."}
+          ? "استخدم الخطوات لربط الإشارة بالحكم والمثال؛ الرسم تقريبي وليس نموذجًا تشريحيًا."
+          : "Use the steps to connect cue, rule, and example. The drawing is a simplified guide, not exact anatomy."}
       </p>
     </section>
   );

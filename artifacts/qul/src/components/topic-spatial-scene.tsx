@@ -73,6 +73,22 @@ function addSphere(group: THREE.Group, color: THREE.Color, position: [number, nu
   return mesh;
 }
 
+function addEllipsoid(
+  group: THREE.Group,
+  color: THREE.Color,
+  position: [number, number, number],
+  scale: [number, number, number],
+) {
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 32, 24),
+    makeMaterial(color),
+  );
+  mesh.position.set(...position);
+  mesh.scale.set(...scale);
+  group.add(mesh);
+  return mesh;
+}
+
 function addBar(
   group: THREE.Group,
   color: THREE.Color,
@@ -108,15 +124,22 @@ function createTopicGroup(kind: TopicSpatialKind, palette: TokenPalette) {
   const { primary, secondary, accent, muted } = palette;
 
   if (kind === "vowel-space") {
-    addRing(group, muted, [-1.25, 0, 0], 0.72);
-    addRing(group, primary, [0, 0, 0], 1);
-    addRing(group, accent, [1.25, 0, 0], 0.72);
-    addBar(group, secondary, [-1.25, 0, 0], [1.25, 0, 0], 0.025);
+    const cavity = new THREE.Mesh(
+      new THREE.TorusGeometry(0.92, 0.17, 16, 64),
+      makeMaterial(primary),
+    );
+    cavity.scale.set(1.5, 0.88, 0.9);
+    group.add(cavity);
+    addBar(group, secondary, [-1.35, -0.22, 0], [1.35, -0.22, 0], 0.035);
+    addBar(group, accent, [-1.35, 0.22, 0], [1.35, 0.22, 0], 0.035);
+    addSphere(group, muted, [-0.8, 0, 0.08], 0.38);
+    addSphere(group, secondary, [0, 0, 0.08], 0.38);
+    addSphere(group, accent, [0.8, 0, 0.08], 0.38);
   } else if (kind === "throat") {
-    addBar(group, muted, [0, -0.85, -0.1], [0, 0.85, -0.1], 0.035);
+    addBar(group, muted, [0, -1.1, -0.1], [0, 1.1, -0.1], 0.12);
     [-0.68, 0, 0.68].forEach((y, index) => {
-      addSphere(group, index === 1 ? primary : secondary, [0, y, 0], index === 1 ? 1.15 : 0.9);
-      addRing(group, index === 2 ? accent : muted, [0, y, -0.12], 0.74);
+      addSphere(group, index === 1 ? primary : secondary, [0, y, 0.06], index === 1 ? 1.25 : 1.05);
+      addRing(group, index === 2 ? accent : muted, [0, y, 0.18], 0.95);
     });
   } else if (kind === "tongue") {
     const points: [number, number, number][] = [
@@ -126,28 +149,39 @@ function createTopicGroup(kind: TopicSpatialKind, palette: TokenPalette) {
       [0.85, -0.06, 0],
       [1.35, -0.2, 0],
     ];
+    addEllipsoid(group, secondary, [0, -0.08, -0.18], [1.45, 0.34, 0.38]);
     points.slice(0, -1).forEach((point, index) =>
-      addBar(group, index === 2 ? primary : muted, point, points[index + 1], 0.07),
+      addBar(group, index === 2 ? primary : muted, point, points[index + 1], 0.045),
     );
     points.forEach((point, index) =>
-      addSphere(group, index === 2 ? accent : secondary, point, index === 2 ? 1.08 : 0.72),
+      addSphere(group, index === 2 ? accent : primary, [point[0], point[1], 0.12], index === 2 ? 0.86 : 0.62),
     );
   } else if (kind === "lips-nasal") {
-    addSphere(group, primary, [-1.15, 0, 0], 0.95);
-    addSphere(group, accent, [1.15, 0.55, 0], 0.75);
-    addSphere(group, secondary, [1.15, -0.55, 0], 0.75);
-    addBar(group, muted, [-0.95, 0, 0], [0.15, 0, 0], 0.06);
-    addBar(group, muted, [0.15, 0, 0], [0.95, 0.55, 0], 0.055);
-    addBar(group, muted, [0.15, 0, 0], [0.95, -0.55, 0], 0.055);
-    addRing(group, primary, [-1.15, 0, -0.08], 0.72);
+    const lipOpening = new THREE.Mesh(
+      new THREE.TorusGeometry(0.42, 0.16, 16, 48),
+      makeMaterial(primary),
+    );
+    lipOpening.scale.set(1.25, 0.72, 0.9);
+    lipOpening.position.set(-1.1, 0, 0);
+    group.add(lipOpening);
+    addBar(group, muted, [-0.62, 0, 0], [0.12, 0, 0], 0.09);
+    addBar(group, muted, [0.12, 0, 0], [0.9, 0.62, 0], 0.07);
+    addBar(group, accent, [0.12, 0, 0], [0.9, -0.62, 0], 0.07);
+    addEllipsoid(group, secondary, [1.05, 0.68, 0], [0.38, 0.25, 0.28]);
+    addEllipsoid(group, accent, [1.05, -0.68, 0], [0.38, 0.25, 0.28]);
   } else if (kind === "elevation") {
-    addBar(group, muted, [-1.35, -0.76, 0], [1.35, -0.76, 0], 0.035);
-    const heights = [-0.18, 0.16, 0.5, 0.82, 1.12];
-    heights.forEach((height, index) => {
-      const x = -1.15 + index * 0.575;
-      addBar(group, index === 3 ? primary : secondary, [x, -0.72, 0], [x, height, 0], 0.075);
-      addSphere(group, index === 3 ? accent : muted, [x, height, 0], 0.48);
-    });
+    addBar(group, muted, [-1.35, -0.82, 0], [1.35, -0.82, 0], 0.04);
+    const positions: [number, number, number][] = [
+      [-0.95, -0.2, 0],
+      [0, 0.35, 0],
+      [0.95, 0.88, 0],
+    ];
+    positions.slice(0, -1).forEach((point, index) =>
+      addBar(group, index === 0 ? secondary : primary, point, positions[index + 1], 0.08),
+    );
+    positions.forEach((point, index) =>
+      addSphere(group, index === 2 ? accent : secondary, point, 0.72),
+    );
   }
 
   return group;
@@ -177,21 +211,39 @@ export function TopicSpatialScene({
   const detail = description?.[lang] ?? (isArabic
     ? "مخطط تفاعلي للمساعدة على الفهم، وليس نموذجًا تشريحيًا أو صوتيًا دقيقًا."
     : "An interactive conceptual aid, not a precise anatomical or phonetic model.");
+  const modelKey = isArabic
+    ? {
+        "vowel-space": ["حيّز مفتوح", "مدّ الألف", "مدّ الواو والياء"],
+        throat: ["أقصى الحلق", "وسط الحلق", "أدنى الحلق"],
+        tongue: ["أقصى اللسان", "وسطه وحافتاه", "طرفه"],
+        "lips-nasal": ["الشفتان", "مسار الفم", "رنين الخيشوم"],
+        elevation: ["منخفض", "متوسط", "مرتفع"],
+      }[kind]
+    : {
+        "vowel-space": ["Open cavity", "Long Alif", "Long Waw / Ya"],
+        throat: ["Deep throat", "Middle throat", "Upper throat"],
+        tongue: ["Tongue back", "Middle and edges", "Tongue tip"],
+        "lips-nasal": ["Lips", "Mouth pathway", "Nasal resonance"],
+        elevation: ["Lower", "Middle", "Raised"],
+      }[kind];
+  const modelNote = isArabic
+    ? "حرّك المنزلقين لتدوير الرسم فقط؛ لا يغيّران النطق ولا يقدّمان تصحيحًا صوتيًا."
+    : "The sliders only rotate the drawing; they do not change pronunciation or score your voice.";
   const copy = isArabic
     ? {
-        horizontal: "تعديل العرض الأفقي",
-        vertical: "تعديل العرض العمودي",
+        horizontal: "تدوير النموذج يمينًا ويسارًا",
+        vertical: "إمالة النموذج لأعلى وأسفل",
         reset: "إعادة العرض",
-        visualAlt: heading,
+        visualAlt: `${heading}. ${modelKey.join("، ")}`,
         fallback: "العرض ثلاثي الأبعاد غير متاح في هذا المتصفح. يمكنك استخدام المخطط النصي والوصفي.",
         horizontalMark: "أفقي",
         verticalMark: "عمودي",
       }
     : {
-        horizontal: "Adjust horizontal view",
-        vertical: "Adjust vertical view",
+        horizontal: "Rotate the model left or right",
+        vertical: "Tilt the model up or down",
         reset: "Reset view",
-        visualAlt: heading,
+        visualAlt: `${heading}. ${modelKey.join(", ")}`,
         fallback: "Three-dimensional viewing is unavailable in this browser. The text description remains available.",
         horizontalMark: "Horizontal",
         verticalMark: "Vertical",
@@ -221,7 +273,7 @@ export function TopicSpatialScene({
       renderer.domElement.setAttribute("aria-hidden", "true");
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-      camera.position.set(0, 0, 6.4);
+      camera.position.set(0, 0, 5.2);
       const palette = readPalette();
       scene.add(new THREE.AmbientLight(palette.primary, 1.7));
       const keyLight = new THREE.DirectionalLight(palette.accent, 1.2);
@@ -368,6 +420,17 @@ export function TopicSpatialScene({
 
       {webglAvailable && (
         <div className="space-y-3 border-t border-border pt-3">
+          <div aria-label={isArabic ? "مفتاح النموذج" : "Model key"} className="grid grid-cols-3 gap-2" data-testid={`scene-key-${kind}`}>
+            {modelKey.map((label, index) => (
+              <div key={label} className="rounded-lg bg-muted/50 px-2 py-2 text-center text-xs leading-relaxed">
+                <span className="mb-1 block font-mono text-primary">{formatLocalizedNumber(index + 1, lang)}</span>
+                {label}
+              </div>
+            ))}
+          </div>
+          <p role="note" className="text-xs leading-relaxed text-muted-foreground" data-testid="scene-control-note">
+            {modelNote}
+          </p>
           <div className="space-y-2">
             <span id={`scene-horizontal-label-${controlId}`} className="text-xs text-muted-foreground">{copy.horizontal}</span>
             <Slider

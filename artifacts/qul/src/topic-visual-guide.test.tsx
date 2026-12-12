@@ -52,4 +52,33 @@ describe("curriculum-wide visual guides", () => {
     fireEvent.click(screen.getByTestId("button-topic-guide-step-2"));
     expect(screen.getByTestId("button-topic-guide-step-2").getAttribute("aria-pressed")).toBe("true");
   });
+
+  it("explains the cue, rule, and example one step at a time", () => {
+    render(
+      <LanguageProvider>
+        <TopicVisualGuide
+          topicId="makharij-topic-1"
+          title="Al-Jawf"
+          formula="ا · و · ي"
+          example="نُوحِيهَا"
+          description={{ en: "Open vocal space carries the long vowels.", ar: "يحمل الجوف حروف المد." }}
+        />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByText("Al-Jawf · oral cavity")).toBeTruthy();
+    const diagram = screen.getByTestId("topic-visual-diagram");
+    const beforeRule = diagram.innerHTML;
+    expect(diagram.getAttribute("aria-label")).toContain("Alif, Waw, Ya");
+    expect(screen.getByTestId("topic-guide-step-value").textContent).toBe("ا · و · ي");
+    expect(screen.getByText("Notice this cue before applying the rule.")).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("button-topic-guide-step-2"));
+    expect(screen.getByTestId("topic-guide-step-value").textContent).toBe("Open vocal space carries the long vowels.");
+    expect(diagram.innerHTML).toBe(beforeRule);
+
+    fireEvent.click(screen.getByTestId("button-topic-guide-step-3"));
+    expect(screen.getByTestId("topic-guide-step-value").textContent).toBe("نُوحِيهَا");
+    expect(screen.getByText("Read the example slowly and apply the rule you just reviewed.")).toBeTruthy();
+  });
 });

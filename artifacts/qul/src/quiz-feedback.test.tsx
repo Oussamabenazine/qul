@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@workspace/qul-design-system/hooks/use-lang";
 import { TOPIC_QUIZ_QUESTIONS } from "./data/topic-quiz-questions";
@@ -23,6 +23,7 @@ vi.mock("@/hooks/use-session", () => ({
 afterEach(() => {
   cleanup();
   router.search = "?mode=topic&unit=makharij&topic=makharij-topic-1";
+  vi.useRealTimers();
 });
 
 function renderQuiz() {
@@ -74,5 +75,49 @@ describe("quiz answer feedback", () => {
     expect(screen.getByTestId("quiz-explanation").className).toContain("border-primary");
     expect(screen.getByTestId("quiz-explanation").className).toContain("bg-primary/10");
     expect(screen.getByTestId("quiz-explanation").querySelector("svg")).toBeTruthy();
+  });
+
+  it.each([
+    { focus: "cue", suffix: "formula" },
+    { focus: "example", suffix: "example" },
+    { focus: "meaning", suffix: "meaning" },
+  ])("uses the $focus question focus for a selected topic", ({ focus, suffix }) => {
+    router.search = `?mode=mixed&count=1&topics=makharij-topic-1&focus=${focus}&timer=0`;
+    renderQuiz();
+
+    expect(screen.getByTestId(`quiz-question-makharij-topic-1-${suffix}`)).toBeTruthy();
+    expect(screen.getByText("Question 1 of 1")).toBeTruthy();
+  });
+
+  it("starts a newly selected timer without expiring it during setup navigation", () => {
+    vi.useFakeTimers();
+    router.search = "";
+    const view = renderQuiz();
+
+    router.search = "?mode=mixed&count=1&topics=makharij-topic-1&focus=cue&timer=15";
+    view.rerender(
+      <LanguageProvider>
+        <QuizPage />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByText("15 seconds left")).toBeTruthy();
+    expect(screen.queryByTestId("quiz-time-expired")).toBeNull();
+  });
+
+  it("ends an optional timer without pretending the unanswered question was a pronunciation error", async () => {
+    router.search = "?mode=mixed&count=1&topics=makharij-topic-1&focus=cue&timer=15";
+    vi.useFakeTimers();
+    renderQuiz();
+
+    for (let second = 0; second < 15; second += 1) {
+      await act(async () => {
+        vi.advanceTimersByTime(1000);
+      });
+    }
+
+    expect(screen.getByTestId("quiz-time-expired").textContent).toContain("This question is unanswered");
+    expect(screen.getByTestId("button-quiz-next")).toBeTruthy();
+    expect(screen.queryByTestId("quiz-explanation")).toBeNull();
   });
 });

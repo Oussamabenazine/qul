@@ -198,16 +198,18 @@ describe("local microphone recording", () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
     const xhrSend = vi.spyOn(XMLHttpRequest.prototype, "send");
+    const onStateChange = vi.fn();
     const createObjectURL = objectUrl.createObjectURL as ReturnType<typeof vi.fn>;
     const revokeObjectURL = objectUrl.revokeObjectURL as ReturnType<typeof vi.fn>;
     createObjectURL
       .mockReturnValueOnce("blob:local-recording-1")
       .mockReturnValueOnce("blob:local-recording-2");
 
-    renderWithLanguage(<Recorder resetKey="topic-test" />);
+    renderWithLanguage(<Recorder resetKey="topic-test" onStateChange={onStateChange} />);
 
     fireEvent.click(screen.getByTestId("button-start-recording"));
     await waitFor(() => expect(screen.getByTestId("status-recording")).not.toBeNull());
+    expect(onStateChange).toHaveBeenCalledWith("recording");
     expect(screen.getByTestId("status-recording").getAttribute("role")).toBe("timer");
     expect(screen.getByTestId("status-recording").getAttribute("aria-live")).toBe("off");
     expect(screen.getByTestId("status-recording-announcement").textContent).toContain("Recording started");
@@ -218,6 +220,7 @@ describe("local microphone recording", () => {
     firstRecorder.addChunk(new Blob(["first local take"], { type: "audio/webm" }));
     fireEvent.click(screen.getByTestId("button-stop-recording"));
     await waitFor(() => expect(screen.getByTestId("button-play-recording")).not.toBeNull());
+    expect(onStateChange).toHaveBeenCalledWith("ready");
     expect(screen.getByTestId("status-recording-announcement").textContent).toContain("Recording is ready");
     expect(firstRecorder.stop).toHaveBeenCalledOnce();
     expect(trackStop).toHaveBeenCalledOnce();

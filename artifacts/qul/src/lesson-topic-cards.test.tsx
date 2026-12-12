@@ -61,4 +61,26 @@ describe("lesson topic-card integration", () => {
     expect(screen.getByTestId("button-topic-card-next")).toBeTruthy();
     expect(screen.getByText(/teacher review pending/i)).toBeTruthy();
   });
+
+  it("uses the full chapter selector and places read status at the end of topic actions", () => {
+    router.search = "?unit=makharij";
+    render(
+      <LanguageProvider>
+        <LessonPage />
+      </LanguageProvider>,
+    );
+
+    const chapterSelector = screen.getByLabelText("Choose a Tajweed chapter");
+    expect(chapterSelector.className).toContain("w-full");
+    expect(chapterSelector.closest("section")?.className).toContain("w-full");
+    expect(chapterSelector.closest("section")?.className).not.toContain("max-w-2xl");
+
+    const topicId = getTopicId("makharij", 0);
+    fireEvent.click(screen.getByTestId(`button-expand-topic-${topicId}`));
+    const actions = screen.getByTestId(`link-quiz-${topicId}`).parentElement;
+    expect(actions?.children[0]).toBe(screen.getByTestId(`link-quiz-${topicId}`));
+    expect(actions?.children[1]).toBe(screen.getByTestId(`link-practice-${topicId}`));
+    expect(actions?.children[2]).toBe(screen.getByTestId(`button-mark-topic-${topicId}`));
+    expect(screen.getByTestId(`button-mark-topic-${topicId}`).className).toContain("sm:ms-auto");
+  });
 });

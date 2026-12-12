@@ -3,14 +3,13 @@ import { Link, useLocation, useSearch } from "wouter";
 import { ArrowLeft, ArrowRight, CircleHelp } from "lucide-react";
 import type { DrillType } from "@workspace/api-client-react";
 import { AudioButton } from "@workspace/qul-design-system/components/audio-button";
-import { Recorder } from "@workspace/qul-design-system/components/recorder";
 import { Alert, AlertDescription } from "@workspace/qul-design-system/components/ui/alert";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/qul-design-system/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/qul-design-system/components/ui/tabs";
 import { cn } from "@workspace/qul-design-system/lib/utils";
-import { RatingBar } from "@/components/rating";
 import { EarTrainingDrill } from "@/components/ear-training-drill";
+import { RecitationPractice } from "@/components/recitation-practice";
 import { TajweedExample } from "@/components/tajweed-example";
 import { TopicVisualGuide } from "@/components/topic-visual-guide";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
@@ -276,16 +275,15 @@ export default function PracticePage() {
       <EarTrainingDrill key={topicId} unit={unit} topicId={topicId} rule={rule} lang={lang} />
 
       {canRecord && (
-        <>
-          <Recorder resetKey={`${promptKey}-${topicMode}`} />
-          <RatingBar
-            sessionId={sessionId}
-            drillType={drillType}
-            itemKey={`${promptKey}-${topicMode}`}
-            arabicText={rule.exampleAr}
-            hasModelAudio={Boolean(rule.reviewedAudio)}
-          />
-        </>
+        <RecitationPractice
+          key={`${promptKey}-${topicMode}`}
+          resetKey={`${promptKey}-${topicMode}`}
+          sessionId={sessionId}
+          drillType={drillType}
+          itemKey={`${promptKey}-${topicMode}`}
+          arabicText={rule.exampleAr}
+          hasModelAudio={Boolean(rule.reviewedAudio)}
+        />
       )}
 
       <Button asChild className="w-full justify-between" data-testid={`link-topic-quiz-${unit.id}-${topicIndex + 1}`}>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { ArrowRight, CheckCircle2, CircleHelp, Mic, RotateCcw, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, CircleHelp, Mic, RotateCcw, Timer, XCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@workspace/qul-design-system/components/ui/alert";
 import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/qul-design-system/components/ui/card";
@@ -8,6 +8,7 @@ import { Progress } from "@workspace/qul-design-system/components/ui/progress";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@workspace/qul-design-system/components/ui/accordion";
 import { AudioButton } from "@workspace/qul-design-system/components/audio-button";
 import { cn } from "@workspace/qul-design-system/lib/utils";
+import { MixedReviewSetup, type MixedReviewFocus } from "@/components/mixed-review-setup";
 import { PageTitle } from "@/components/shell";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import type { QuizQuestion } from "@/data/quiz-questions";
@@ -26,10 +27,11 @@ const TEXT = {
     chapterCount: (count: number) => `${count} topic${count === 1 ? "" : "s"} · ${count * 3} questions`,
     topicQuiz: "Topic quiz",
     mixed: "Mixed review",
-    mixedDetail: "One question from each topic.",
-    startMixed: "Start mixed review",
     startChapter: "Start chapter quiz",
     question: (index: number, total: number) => `Question ${index} of ${total}`,
+    timeLeft: (seconds: number) => `${seconds} seconds left`,
+    timeExpiredTitle: "Time is up",
+    timeExpiredBody: "This question is unanswered. Continue when you are ready; the app does not score your recitation.",
     pending: "Draft questions · awaiting qualified teacher review",
     explanation: "Why",
     correct: "Correct",
@@ -53,10 +55,11 @@ const TEXT = {
     chapterCount: (count: number) => `${formatLocalizedNumber(count, "ar")} موضوع · ${formatLocalizedNumber(count * 3, "ar")} سؤالًا`,
     topicQuiz: "اختبار الموضوع",
     mixed: "مراجعة متنوعة",
-    mixedDetail: "سؤال واحد من كل موضوع.",
-    startMixed: "ابدأ المراجعة المتنوعة",
     startChapter: "ابدأ اختبار الباب",
     question: (index: number, total: number) => `السؤال ${formatLocalizedNumber(index, "ar")} من ${formatLocalizedNumber(total, "ar")}`,
+    timeLeft: (seconds: number) => `بقيت ${formatLocalizedNumber(seconds, "ar")} ثانية`,
+    timeExpiredTitle: "انتهى الوقت",
+    timeExpiredBody: "لم تُجب عن هذا السؤال. تابع عندما تكون مستعدًا؛ فالتطبيق لا يقيّم تلاوتك.",
     pending: "أسئلة مسودة · بانتظار مراجعة معلم مؤهل",
     explanation: "التوضيح",
     correct: "إجابة صحيحة",
@@ -74,6 +77,46 @@ const TEXT = {
   },
 } as const;
 
+function shuffle<T>(items: T[]): T[] {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [result[index], result[other]] = [result[other], result[index]];
+  }
+  return result;
+}
+
+function buildMixedQuestions(
+  topicIds: string[] | null,
+  count: number,
+  focus: MixedReviewFocus,
+): QuizQuestion[] {
+  const suffixByFocus = {
+    cue: "-formula",
+    example: "-example",
+    meaning: "-meaning",
+  } as const;
+  const availableTopicIds = [...new Set(TOPIC_QUIZ_QUESTIONS.map((question) => question.topicId).filter(
+    (topicId): topicId is string => Boolean(topicId),
+  ))];
+  const eligibleTopicIds = topicIds?.length
+    ? availableTopicIds.filter((topicId) => topicIds.includes(topicId))
+    : availableTopicIds;
+  const questionsByTopic = eligibleTopicIds.map((topicId) => {
+    const topicQuestions = TOPIC_QUIZ_QUESTIONS.filter((question) => question.topicId === topicId);
+    if (focus !== "random") {
+      const targetSuffix = suffixByFocus[focus];
+      const selected = topicQuestions.find((question) => question.id.endsWith(targetSuffix));
+      return selected ? [selected] : [];
+    }
+    return topicQuestions.length > 0
+      ? [topicQuestions[Math.floor(Math.random() * topicQuestions.length)]]
+      : [];
+  }).flat();
+
+  return shuffle(questionsByTopic).slice(0, Math.max(0, Math.min(count, questionsByTopic.length)));
+}
+
 export default function QuizPage() {
   const { lang } = useLang();
   const isAr = lang === "ar";
@@ -88,43 +131,77 @@ export default function QuizPage() {
   const unit = HAFS_UNITS.find((candidate) => candidate.id === unitId);
   const topicQuiz = Boolean(unit && topicId);
   const mixedQuiz = modeParam === "mixed";
+  const mixedTimerParam = Number(params.get("timer") ?? "0");
+  const timerSeconds = mixedQuiz && (mixedTimerParam === 15 || mixedTimerParam === 30)
+    ? mixedTimerParam
+    : 0;
 
   const questions = useMemo<QuizQuestion[]>(() => {
     if (topicQuiz) {
       return TOPIC_QUIZ_QUESTIONS.filter((question) => question.unitId === unitId && question.topicId === topicId);
     }
     if (mixedQuiz) {
-      return TOPIC_QUIZ_QUESTIONS.filter((question) => question.id.endsWith("-formula"));
+      const selectedTopicIds = params.get("topics")?.split(",").filter(Boolean) ?? null;
+      const requestedCount = params.get("count");
+      const count = requestedCount === "all" || requestedCount === null
+        ? HAFS_UNITS.reduce((total, candidate) => total + candidate.subRules.length, 0)
+        : Number(requestedCount);
+      const focusParam = params.get("focus");
+      const focus: MixedReviewFocus = focusParam === "cue" || focusParam === "example" || focusParam === "meaning"
+        ? focusParam
+        : "random";
+      return buildMixedQuestions(selectedTopicIds, Number.isFinite(count) ? count : 5, focus);
     }
     if (unit) return TOPIC_QUIZ_QUESTIONS.filter((question) => question.unitId === unit.id);
     return [];
-  }, [mixedQuiz, topicId, topicQuiz, unit?.id, unitId]);
+  }, [mixedQuiz, search, topicId, topicQuiz, unit?.id, unitId]);
 
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [timerState, setTimerState] = useState({ seconds: timerSeconds, expired: false });
 
   useEffect(() => {
     setIndex(0);
     setSelected(null);
     setScore(0);
     setFinished(false);
-  }, [modeParam, topicId, unitId]);
+    setTimerState({ seconds: timerSeconds, expired: false });
+  }, [modeParam, search, topicId, timerSeconds, unitId]);
+
+  useEffect(() => {
+    setTimerState({ seconds: timerSeconds, expired: false });
+  }, [index, search, timerSeconds]);
+
+  useEffect(() => {
+    if (timerSeconds === 0 || finished || selected !== null || timerState.expired || timerState.seconds <= 0) return;
+    const timeout = window.setTimeout(() => {
+      setTimerState((current) => {
+        const seconds = Math.max(0, current.seconds - 1);
+        return { seconds, expired: seconds === 0 };
+      });
+    }, 1000);
+    return () => window.clearTimeout(timeout);
+  }, [finished, selected, timerSeconds, timerState]);
 
   if (!unit && !mixedQuiz) {
     return (
       <div className="space-y-6">
-        <h1 className={cn("text-xl font-semibold", isAr ? "font-arabic" : "font-display")}>{text.title}</h1>
-        <Button asChild variant="secondary" data-testid="button-start-mixed-quiz" className="h-auto min-h-16 w-full justify-between whitespace-normal py-4 text-start">
-          <Link href="/quiz?mode=mixed">
-            <span>
-              <span className="block font-medium">{text.mixed}</span>
-              <span className="mt-1 block text-xs font-normal text-muted-foreground">{text.mixedDetail}</span>
-            </span>
-            <span className="shrink-0 text-sm font-medium">{text.startMixed}</span>
-          </Link>
-        </Button>
+        <PageTitle eyebrow={text.eyebrow} title={text.title}>{text.intro}</PageTitle>
+        <MixedReviewSetup
+          lang={lang}
+          onStart={(settings) => {
+            const query = new URLSearchParams({
+              mode: "mixed",
+              count: String(settings.questionCount),
+              focus: settings.focus,
+              timer: String(settings.timerSeconds),
+            });
+            if (settings.topicIds) query.set("topics", settings.topicIds.join(","));
+            nav(`/quiz?${query.toString()}`);
+          }}
+        />
         <section id="quiz-scope" data-tour="quiz-scope" aria-label={isAr ? "اختيار الباب" : "Choose a chapter"}>
           <h2 className={cn("mb-3 border-b border-border pb-3 font-display text-xl font-semibold", isAr && "font-arabic")}>{isAr ? "اختبار حسب الباب" : "Choose a chapter"}</h2>
           <Accordion type="single" collapsible className="space-y-2">
@@ -172,10 +249,14 @@ export default function QuizPage() {
   }
 
   const question = questions[index];
-  const answered = selected !== null;
-  const isCorrect = selected === question.correctId;
+  const timeExpired = timerState.expired;
+  const answered = selected !== null || timeExpired;
+  const hasAnswer = selected !== null;
+  const isCorrect = hasAnswer && selected === question.correctId;
   const attemptMode = topicQuiz ? "topic" : mixedQuiz ? "mixed" : "chapter";
-  const quizUnitIds = mixedQuiz ? HAFS_UNITS.map((candidate) => candidate.id) : unit ? [unit.id] : [];
+  const quizUnitIds = mixedQuiz
+    ? [...new Set(questions.map((candidate) => candidate.unitId))]
+    : unit ? [unit.id] : [];
   const selectedTopicId = topicQuiz ? topicId ?? undefined : question.topicId;
 
   const choose = (optionId: string) => {
@@ -270,6 +351,15 @@ export default function QuizPage() {
               <span className="text-muted-foreground">{text.question(index + 1, questions.length)}</span>
             </div>
             <Progress value={((index + 1) / questions.length) * 100} aria-label={text.question(index + 1, questions.length)} />
+            {timerSeconds > 0 && (
+              <div className="space-y-1" data-testid="quiz-timer">
+                <p role="timer" aria-live="off" className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Timer aria-hidden="true" className="h-3.5 w-3.5" />
+                  {text.timeLeft(timerState.seconds)}
+                </p>
+                <Progress value={(timerState.seconds / timerSeconds) * 100} aria-label={text.timeLeft(timerState.seconds)} />
+              </div>
+            )}
             <p data-testid="status-quiz-review" className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <CircleHelp aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
               <span>{text.pending}</span>
@@ -316,23 +406,29 @@ export default function QuizPage() {
                 role="status"
                 aria-live="polite"
                 aria-atomic="true"
-                data-testid="quiz-explanation"
+                data-testid={timeExpired ? "quiz-time-expired" : "quiz-explanation"}
                 className={cn(
                   "border",
-                  isCorrect
+                  timeExpired
+                    ? "border-border bg-muted/50 text-foreground"
+                    : isCorrect
                     ? "border-primary/60 bg-primary/10 text-foreground"
                     : "border-destructive/60 bg-destructive/10 text-foreground",
                 )}
               >
                 <AlertTitle className="flex items-center gap-2">
-                  {isCorrect
-                    ? <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
-                    : <XCircle aria-hidden="true" className="h-4 w-4 shrink-0 text-destructive" />}
-                  <span>{isCorrect ? text.correct : text.missed}</span>
+                  {timeExpired
+                    ? <Timer aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    : isCorrect
+                      ? <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
+                      : <XCircle aria-hidden="true" className="h-4 w-4 shrink-0 text-destructive" />}
+                  <span>{timeExpired ? text.timeExpiredTitle : isCorrect ? text.correct : text.missed}</span>
                 </AlertTitle>
                 <AlertDescription className="space-y-2">
-                  <p><strong>{text.explanation}: </strong>{isAr ? question.explanationAr : question.explanationEn}</p>
-                  {relatedUnit && (
+                  {timeExpired
+                    ? <p>{text.timeExpiredBody}</p>
+                    : <p><strong>{text.explanation}: </strong>{isAr ? question.explanationAr : question.explanationEn}</p>}
+                  {!timeExpired && relatedUnit && (
                     <Link href={sourceHref} className="inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
                       {text.sourcePending}
                     </Link>
