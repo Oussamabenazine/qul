@@ -5,6 +5,7 @@ import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { Card } from "@workspace/qul-design-system/components/ui/card";
 import { Slider } from "@workspace/qul-design-system/components/ui/slider";
 import { cn } from "@workspace/qul-design-system/lib/utils";
+import { getVocalTractLandmarks, VocalTractIllustration } from "@/components/vocal-tract-illustration";
 import { formatLocalizedNumber } from "@/lib/i18n";
 
 export type TopicSpatialKind =
@@ -25,6 +26,7 @@ export interface TopicSpatialSceneProps {
 }
 
 type TokenPalette = {
+  background: THREE.Color;
   primary: THREE.Color;
   secondary: THREE.Color;
   accent: THREE.Color;
@@ -46,6 +48,7 @@ function tokenColor(name: string): THREE.Color {
 
 function readPalette(): TokenPalette {
   return {
+    background: tokenColor("--background"),
     primary: tokenColor("--primary"),
     secondary: tokenColor("--secondary"),
     accent: tokenColor("--accent"),
@@ -63,9 +66,49 @@ function makeMaterial(color: THREE.Color, transparent = false) {
   });
 }
 
+function addExtrudedShape(
+  group: THREE.Group,
+  color: THREE.Color,
+  draw: (shape: THREE.Shape) => void,
+  opacity = 1,
+  zOffset = 0,
+) {
+  const shape = new THREE.Shape();
+  draw(shape);
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.18,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    steps: 1,
+    bevelSize: 0.025,
+    bevelThickness: 0.025,
+  });
+  geometry.translate(0, 0, -0.09);
+  const material = new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.76,
+    metalness: 0,
+    transparent: opacity < 1,
+    opacity,
+    depthWrite: opacity === 1,
+    side: THREE.DoubleSide,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.z = zOffset;
+  group.add(mesh);
+  return mesh;
+}
+
 function addSphere(group: THREE.Group, color: THREE.Color, position: [number, number, number], scale = 1) {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.09 * scale, 20, 16), makeMaterial(color));
+  mesh.position.set(...position);
+  group.add(mesh);
+  return mesh;
+}
+
+function addRing(group: THREE.Group, color: THREE.Color, position: [number, number, number], scale = 1) {
   const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(0.25 * scale, 20, 16),
+    new THREE.TorusGeometry(0.16 * scale, 0.025, 8, 36),
     makeMaterial(color),
   );
   mesh.position.set(...position);
@@ -73,116 +116,98 @@ function addSphere(group: THREE.Group, color: THREE.Color, position: [number, nu
   return mesh;
 }
 
-function addEllipsoid(
-  group: THREE.Group,
-  color: THREE.Color,
-  position: [number, number, number],
-  scale: [number, number, number],
-) {
+function addCurve(group: THREE.Group, color: THREE.Color, points: [number, number, number][], radius = 0.035) {
+  const curve = new THREE.CatmullRomCurve3(points.map((point) => new THREE.Vector3(...point)));
   const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 32, 24),
+    new THREE.TubeGeometry(curve, 32, radius, 10, false),
     makeMaterial(color),
   );
-  mesh.position.set(...position);
-  mesh.scale.set(...scale);
   group.add(mesh);
   return mesh;
 }
 
-function addBar(
-  group: THREE.Group,
-  color: THREE.Color,
-  start: [number, number, number],
-  end: [number, number, number],
-  radius = 0.055,
-) {
-  const from = new THREE.Vector3(...start);
-  const to = new THREE.Vector3(...end);
-  const delta = to.clone().sub(from);
-  const bar = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius, radius, delta.length(), 12),
-    makeMaterial(color),
-  );
-  bar.position.copy(from).add(to).multiplyScalar(0.5);
-  bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
-  group.add(bar);
-  return bar;
-}
-
-function addRing(group: THREE.Group, color: THREE.Color, position: [number, number, number], scale: number) {
-  const mesh = new THREE.Mesh(
-    new THREE.TorusGeometry(0.46 * scale, 0.045, 8, 36),
-    makeMaterial(color),
-  );
-  mesh.position.set(...position);
-  group.add(mesh);
-  return mesh;
-}
+const ACTIVE_MODEL_POINTS: Record<TopicSpatialKind, [number, number, number][]> = {
+  "vowel-space": [[-0.07, -0.13, 0.22]],
+  throat: [[0.8, -0.14, 0.22], [0.83, -0.43, 0.22], [0.85, -0.71, 0.22]],
+  tongue: [[0.32, -0.25, 0.22], [-0.1, -0.31, 0.22], [-0.42, -0.4, 0.22], [-0.76, -0.24, 0.22]],
+  "lips-nasal": [[-0.93, -0.07, 0.22], [-0.57, 0.36, 0.22]],
+  elevation: [[0.21, -0.24, 0.22]],
+};
 
 function createTopicGroup(kind: TopicSpatialKind, palette: TokenPalette) {
   const group = new THREE.Group();
-  const { primary, secondary, accent, muted } = palette;
+  const { background, primary, secondary, accent, muted } = palette;
 
-  if (kind === "vowel-space") {
-    const cavity = new THREE.Mesh(
-      new THREE.TorusGeometry(0.92, 0.17, 16, 64),
-      makeMaterial(primary),
-    );
-    cavity.scale.set(1.5, 0.88, 0.9);
-    group.add(cavity);
-    addBar(group, secondary, [-1.35, -0.22, 0], [1.35, -0.22, 0], 0.035);
-    addBar(group, accent, [-1.35, 0.22, 0], [1.35, 0.22, 0], 0.035);
-    addSphere(group, muted, [-0.8, 0, 0.08], 0.38);
-    addSphere(group, secondary, [0, 0, 0.08], 0.38);
-    addSphere(group, accent, [0.8, 0, 0.08], 0.38);
-  } else if (kind === "throat") {
-    addBar(group, muted, [0, -1.1, -0.1], [0, 1.1, -0.1], 0.12);
-    [-0.68, 0, 0.68].forEach((y, index) => {
-      addSphere(group, index === 1 ? primary : secondary, [0, y, 0.06], index === 1 ? 1.25 : 1.05);
-      addRing(group, index === 2 ? accent : muted, [0, y, 0.18], 0.95);
-    });
-  } else if (kind === "tongue") {
-    const points: [number, number, number][] = [
-      [-1.25, 0.08, 0],
-      [-0.55, 0.18, 0],
-      [0.15, 0.12, 0],
-      [0.85, -0.06, 0],
-      [1.35, -0.2, 0],
-    ];
-    addEllipsoid(group, secondary, [0, -0.08, -0.18], [1.45, 0.34, 0.38]);
-    points.slice(0, -1).forEach((point, index) =>
-      addBar(group, index === 2 ? primary : muted, point, points[index + 1], 0.045),
-    );
-    points.forEach((point, index) =>
-      addSphere(group, index === 2 ? accent : primary, [point[0], point[1], 0.12], index === 2 ? 0.86 : 0.62),
-    );
-  } else if (kind === "lips-nasal") {
-    const lipOpening = new THREE.Mesh(
-      new THREE.TorusGeometry(0.42, 0.16, 16, 48),
-      makeMaterial(primary),
-    );
-    lipOpening.scale.set(1.25, 0.72, 0.9);
-    lipOpening.position.set(-1.1, 0, 0);
-    group.add(lipOpening);
-    addBar(group, muted, [-0.62, 0, 0], [0.12, 0, 0], 0.09);
-    addBar(group, muted, [0.12, 0, 0], [0.9, 0.62, 0], 0.07);
-    addBar(group, accent, [0.12, 0, 0], [0.9, -0.62, 0], 0.07);
-    addEllipsoid(group, secondary, [1.05, 0.68, 0], [0.38, 0.25, 0.28]);
-    addEllipsoid(group, accent, [1.05, -0.68, 0], [0.38, 0.25, 0.28]);
-  } else if (kind === "elevation") {
-    addBar(group, muted, [-1.35, -0.82, 0], [1.35, -0.82, 0], 0.04);
-    const positions: [number, number, number][] = [
-      [-0.95, -0.2, 0],
-      [0, 0.35, 0],
-      [0.95, 0.88, 0],
-    ];
-    positions.slice(0, -1).forEach((point, index) =>
-      addBar(group, index === 0 ? secondary : primary, point, positions[index + 1], 0.08),
-    );
-    positions.forEach((point, index) =>
-      addSphere(group, index === 2 ? accent : secondary, point, 0.72),
-    );
-  }
+  // The shallow extruded profile keeps the same sagittal view as the 2D guide,
+  // while the bevel and depth make the mouth and throat readable in 3D.
+  addExtrudedShape(group, secondary, (shape) => {
+    shape.moveTo(-1.42, 0.33);
+    shape.bezierCurveTo(-1.34, 0.49, -1.13, 0.51, -1.04, 0.77);
+    shape.bezierCurveTo(-0.88, 1.14, -0.14, 1.2, 0.55, 0.98);
+    shape.bezierCurveTo(1.08, 0.81, 1.34, 0.4, 1.28, 0.02);
+    shape.bezierCurveTo(1.23, -0.34, 1.18, -0.8, 0.96, -1.04);
+    shape.lineTo(0.52, -1.04);
+    shape.bezierCurveTo(0.44, -0.67, 0.51, -0.29, 0.28, -0.04);
+    shape.bezierCurveTo(0.02, 0.18, -0.49, 0.12, -0.82, 0.07);
+    shape.bezierCurveTo(-1.09, 0.04, -1.25, 0.19, -1.42, 0.33);
+  }, 0.38, -0.14);
+
+  addExtrudedShape(group, background, (shape) => {
+    shape.moveTo(-1.27, 0.42);
+    shape.bezierCurveTo(-1.07, 0.62, -0.86, 0.76, -0.49, 0.79);
+    shape.bezierCurveTo(-0.16, 0.82, 0.15, 0.76, 0.42, 0.56);
+    shape.lineTo(0.26, 0.38);
+    shape.bezierCurveTo(-0.16, 0.51, -0.63, 0.54, -0.95, 0.51);
+    shape.bezierCurveTo(-1.09, 0.5, -1.19, 0.46, -1.27, 0.42);
+  }, 1, 0.02);
+
+  addExtrudedShape(group, background, (shape) => {
+    shape.moveTo(-1.25, 0.19);
+    shape.bezierCurveTo(-0.88, 0.29, -0.3, 0.31, 0.24, 0.2);
+    shape.bezierCurveTo(0.43, 0.15, 0.55, 0.03, 0.59, -0.13);
+    shape.lineTo(0.55, -0.45);
+    shape.bezierCurveTo(0.23, -0.39, -0.24, -0.27, -0.68, -0.13);
+    shape.bezierCurveTo(-0.97, -0.06, -1.16, 0.02, -1.25, 0.19);
+  }, 0.9, 0.04);
+
+  // The tongue shape changes only for the raised-tongue lesson.
+  addExtrudedShape(group, primary, (shape) => {
+    if (kind === "elevation") {
+      shape.moveTo(-1.12, -0.08);
+      shape.bezierCurveTo(-0.78, -0.4, -0.18, -0.26, 0.2, 0.02);
+      shape.bezierCurveTo(0.36, 0.15, 0.45, 0.17, 0.57, 0.1);
+      shape.bezierCurveTo(0.38, -0.21, 0.08, -0.42, -0.31, -0.47);
+      shape.bezierCurveTo(-0.74, -0.48, -1.04, -0.34, -1.12, -0.08);
+    } else {
+      shape.moveTo(-1.12, -0.08);
+      shape.bezierCurveTo(-0.78, -0.42, -0.19, -0.45, 0.27, -0.25);
+      shape.bezierCurveTo(0.4, -0.19, 0.49, -0.13, 0.58, -0.06);
+      shape.bezierCurveTo(0.32, -0.06, 0.03, -0.12, -0.33, -0.16);
+      shape.bezierCurveTo(-0.68, -0.19, -0.98, -0.11, -1.12, -0.08);
+    }
+  }, 0.86, 0.08);
+
+  addCurve(group, muted, [[-1.2, 0.2, 0.25], [-0.85, 0.3, 0.25], [-0.34, 0.31, 0.25], [0.13, 0.23, 0.25], [0.4, 0.12, 0.25]], 0.055);
+  addCurve(group, muted, [[0.53, 0.12, 0.25], [0.62, -0.12, 0.25], [0.61, -0.48, 0.25], [0.58, -0.86, 0.25]], 0.075);
+  addCurve(group, primary, [[-1.24, 0.46, 0.25], [-0.92, 0.59, 0.25], [-0.48, 0.63, 0.25], [-0.03, 0.58, 0.25], [0.26, 0.43, 0.25]], 0.04);
+  [-0.99, -0.9, -0.81].forEach((x) => {
+    const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.13, 0.1), makeMaterial(muted));
+    tooth.position.set(x, 0.15, 0.27);
+    group.add(tooth);
+  });
+
+  const airflow: [number, number, number][] = kind === "lips-nasal"
+    ? [[0.58, -0.82, 0.31], [0.59, -0.39, 0.31], [0.44, 0.05, 0.31], [0.15, 0.36, 0.31], [-0.48, 0.46, 0.31], [-1.16, 0.43, 0.31]]
+    : [[0.58, -0.82, 0.31], [0.59, -0.39, 0.31], [0.44, 0.05, 0.31], [-0.08, 0.1, 0.31], [-0.62, 0.12, 0.31], [-1.12, 0.12, 0.31]];
+  addCurve(group, accent, airflow, 0.018);
+  airflow.slice(1, -1).forEach((point, index) => {
+    if (index % 2 === 0) addSphere(group, accent, point, 0.55);
+  });
+
+  ACTIVE_MODEL_POINTS[kind].forEach((point) => {
+    addRing(group, accent, point, 0.82);
+    addSphere(group, primary, point, 0.72);
+  });
 
   return group;
 }
@@ -209,26 +234,36 @@ export function TopicSpatialScene({
   const isArabic = lang === "ar";
   const heading = title?.[lang] ?? (isArabic ? "مشهد تعليمي مبسّط" : "Simplified learning scene");
   const detail = description?.[lang] ?? (isArabic
-    ? "مخطط تفاعلي للمساعدة على الفهم، وليس نموذجًا تشريحيًا أو صوتيًا دقيقًا."
-    : "An interactive conceptual aid, not a precise anatomical or phonetic model.");
+    ? "مقطع جانبي مبسّط للفم والحلق يوضح موضع هذا الموضوع، وليس نموذجًا تشريحيًا دقيقًا."
+    : "A simplified side cutaway of the mouth and throat showing this topic's articulation area, not exact anatomy.");
   const modelKey = isArabic
     ? {
-        "vowel-space": ["حيّز مفتوح", "مدّ الألف", "مدّ الواو والياء"],
-        throat: ["أقصى الحلق", "وسط الحلق", "أدنى الحلق"],
+        "vowel-space": ["مجرى الأنف", "الحنك", "اللسان", "الحلق"],
+        throat: ["أدنى الحلق", "وسط الحلق", "أقصى الحلق", "اللسان"],
         tongue: ["أقصى اللسان", "وسطه وحافتاه", "طرفه"],
-        "lips-nasal": ["الشفتان", "مسار الفم", "رنين الخيشوم"],
-        elevation: ["منخفض", "متوسط", "مرتفع"],
+        "lips-nasal": ["الشفتان", "مجرى الفم", "مجرى الأنف", "الحلق"],
+        elevation: ["طرف اللسان", "أقصى اللسان", "الحنك", "جريان الهواء"],
       }[kind]
     : {
-        "vowel-space": ["Open cavity", "Long Alif", "Long Waw / Ya"],
-        throat: ["Deep throat", "Middle throat", "Upper throat"],
-        tongue: ["Tongue back", "Middle and edges", "Tongue tip"],
-        "lips-nasal": ["Lips", "Mouth pathway", "Nasal resonance"],
-        elevation: ["Lower", "Middle", "Raised"],
+        "vowel-space": ["Nasal passage", "Palate", "Tongue", "Throat"],
+        throat: ["Upper throat", "Middle throat", "Deep throat", "Tongue"],
+        tongue: ["Tongue back", "Tongue middle", "Tongue edge", "Tongue tip"],
+        "lips-nasal": ["Lips", "Oral passage", "Nasal passage", "Throat"],
+        elevation: ["Tongue tip", "Raised tongue back", "Palate", "Airflow"],
       }[kind];
+  const modelLandmarks = getVocalTractLandmarks(kind, lang)
+    ?? (isArabic && kind === "tongue"
+      ? ["أقصى اللسان", "وسط اللسان", "حافة اللسان", "طرف اللسان"]
+      : modelKey);
+  const sceneAlt = isArabic
+    ? `${heading}. مقطع جانبي: ${modelLandmarks.join("، ")}`
+    : `${heading}. Side cutaway: ${modelLandmarks.join(", ")}`;
   const modelNote = isArabic
     ? "حرّك المنزلقين لتدوير الرسم فقط؛ لا يغيّران النطق ولا يقدّمان تصحيحًا صوتيًا."
-    : "The sliders only rotate the drawing; they do not change pronunciation or score your voice.";
+    : "The numbers match the highlighted points and the key below. Rotation changes only the view; QUL does not score your pronunciation.";
+  const localizedModelNote = isArabic
+    ? "تطابق الأرقام النقاط المميزة ومفتاح النموذج أدناه. يغيّر التدوير زاوية العرض فقط؛ ولا يقيّم QUL نطقك."
+    : modelNote;
   const copy = isArabic
     ? {
         horizontal: "تدوير النموذج يمينًا ويسارًا",
@@ -243,8 +278,8 @@ export function TopicSpatialScene({
         horizontal: "Rotate the model left or right",
         vertical: "Tilt the model up or down",
         reset: "Reset view",
-        visualAlt: `${heading}. ${modelKey.join(", ")}`,
-        fallback: "Three-dimensional viewing is unavailable in this browser. The text description remains available.",
+        visualAlt: `${heading}. Side cutaway: ${modelKey.join(", ")}`,
+        fallback: "Three-dimensional viewing is unavailable in this browser. This simplified side cutaway still shows the articulation area.",
         horizontalMark: "Horizontal",
         verticalMark: "Vertical",
       };
@@ -273,7 +308,7 @@ export function TopicSpatialScene({
       renderer.domElement.setAttribute("aria-hidden", "true");
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-      camera.position.set(0, 0, 5.2);
+      camera.position.set(0, 0.05, 5.2);
       const palette = readPalette();
       scene.add(new THREE.AmbientLight(palette.primary, 1.7));
       const keyLight = new THREE.DirectionalLight(palette.accent, 1.2);
@@ -364,54 +399,14 @@ export function TopicSpatialScene({
         {webglAvailable ? (
           <div
             ref={canvasHostRef}
-            className="h-48 w-full sm:h-56"
+            className="h-60 w-full sm:h-72"
             role="img"
-            aria-label={copy.visualAlt}
+            aria-label={sceneAlt}
             data-testid={`scene-canvas-${kind}`}
           />
         ) : (
-          <div
-            className="grid min-h-48 place-items-center p-4 text-center sm:min-h-56"
-            role="img"
-            aria-label={copy.visualAlt}
-            data-testid={`scene-fallback-${kind}`}
-          >
-            <svg aria-hidden="true" viewBox="0 0 240 112" className="h-28 w-full max-w-xs">
-              {(kind === "vowel-space" || kind === "throat") && (
-                <>
-                  <path d={kind === "vowel-space" ? "M30 56h180" : "M120 14v84"} className="stroke-muted-foreground" strokeWidth="3" strokeLinecap="round" />
-                  {[0, 1, 2].map((index) => {
-                    const x = kind === "vowel-space" ? 55 + index * 65 : 120;
-                    const y = kind === "vowel-space" ? 56 : 25 + index * 31;
-                    return <circle key={index} cx={x} cy={y} r="11" className={index === 1 ? "fill-primary" : "fill-secondary stroke-primary"} strokeWidth="2" />;
-                  })}
-                </>
-              )}
-              {kind === "tongue" && (
-                <>
-                  <path d="M32 69Q84 28 132 46T208 38" className="fill-none stroke-muted-foreground" strokeWidth="5" strokeLinecap="round" />
-                  {[42, 91, 143, 196].map((x, index) => (
-                    <circle key={x} cx={x} cy={[62, 43, 49, 39][index]} r="8" className={index === 2 ? "fill-primary" : "fill-secondary stroke-primary"} strokeWidth="2" />
-                  ))}
-                </>
-              )}
-              {kind === "lips-nasal" && (
-                <>
-                  <circle cx="42" cy="56" r="13" className="fill-primary" />
-                  <path d="M56 56h50m0 0q36 0 55-27h36m-91 27q36 0 55 27h36" className="fill-none stroke-muted-foreground" strokeWidth="4" strokeLinecap="round" />
-                  <circle cx="197" cy="29" r="9" className="fill-secondary stroke-primary" strokeWidth="2" />
-                  <circle cx="197" cy="83" r="9" className="fill-secondary stroke-primary" strokeWidth="2" />
-                </>
-              )}
-              {kind === "elevation" && (
-                <>
-                  <path d="M32 90h176" className="stroke-muted-foreground" strokeWidth="3" strokeLinecap="round" />
-                  {[24, 38, 53, 68, 82].map((height, index) => (
-                    <rect key={index} x={42 + index * 39} y={90 - height} width="17" height={height} rx="8" className={index === 3 ? "fill-primary" : "fill-secondary stroke-primary"} strokeWidth="2" />
-                  ))}
-                </>
-              )}
-            </svg>
+          <div className="rounded-lg bg-muted/50 p-3" data-testid={`scene-fallback-${kind}`}>
+            <VocalTractIllustration kind={kind} lang={lang} />
           </div>
         )}
       </div>
@@ -420,8 +415,8 @@ export function TopicSpatialScene({
 
       {webglAvailable && (
         <div className="space-y-3 border-t border-border pt-3">
-          <div aria-label={isArabic ? "مفتاح النموذج" : "Model key"} className="grid grid-cols-3 gap-2" data-testid={`scene-key-${kind}`}>
-            {modelKey.map((label, index) => (
+          <div aria-label={isArabic ? "أجزاء النموذج" : "Model landmarks"} className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid={`scene-key-${kind}`}>
+            {modelLandmarks.map((label, index) => (
               <div key={label} className="rounded-lg bg-muted/50 px-2 py-2 text-center text-xs leading-relaxed">
                 <span className="mb-1 block font-mono text-primary">{formatLocalizedNumber(index + 1, lang)}</span>
                 {label}
@@ -429,7 +424,7 @@ export function TopicSpatialScene({
             ))}
           </div>
           <p role="note" className="text-xs leading-relaxed text-muted-foreground" data-testid="scene-control-note">
-            {modelNote}
+            {localizedModelNote}
           </p>
           <div className="space-y-2">
             <span id={`scene-horizontal-label-${controlId}`} className="text-xs text-muted-foreground">{copy.horizontal}</span>

@@ -76,7 +76,7 @@ describe("topic-specific Three.js scenes", () => {
     expect(screen.getByText(/Horizontal: 0°/)).toBeTruthy();
     expect(screen.getByText("Three broad depth markers.")).toBeTruthy();
     expect(screen.getByTestId("scene-key-throat").textContent).toContain("Deep throat");
-    expect(screen.getByTestId("scene-control-note").textContent).toContain("only rotate the drawing");
+    expect(screen.getByTestId("scene-control-note").textContent).toContain("numbers match the highlighted points");
   });
 
   it("localizes scene labels and keeps the Arabic teaching description", async () => {

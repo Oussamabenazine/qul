@@ -21,6 +21,13 @@ const allTopics = HAFS_UNITS.flatMap((unit) =>
   })),
 );
 const spatialKinds = new Set(["vowel-space", "throat", "tongue", "lips-nasal", "elevation"]);
+const activePointCounts: Record<string, number> = {
+  "vowel-space": 1,
+  throat: 3,
+  tongue: 4,
+  "lips-nasal": 2,
+  elevation: 1,
+};
 
 describe("curriculum-wide visual guides", () => {
   it("maps every curriculum topic to a topic-specific visual model", () => {
@@ -38,7 +45,12 @@ describe("curriculum-wide visual guides", () => {
     const guide = screen.getByTestId(`topic-visual-guide-${topicId}`);
     expect(guide.getAttribute("data-visual-kind")).toBeTruthy();
     expect(screen.getByTestId("button-topic-guide-2d").getAttribute("aria-pressed")).toBe("true");
+    const diagram = screen.getByTestId("topic-visual-diagram");
     if (spatialKinds.has(TOPIC_VISUAL_GUIDES[topicId])) {
+      const kind = TOPIC_VISUAL_GUIDES[topicId];
+      expect(diagram.getAttribute("data-anatomy-diagram")).toBe(kind);
+      expect(diagram.getAttribute("aria-label")).toContain("Side cutaway");
+      expect(screen.getAllByTestId(/^active-articulation-point-/)).toHaveLength(activePointCounts[kind]);
       fireEvent.click(screen.getByTestId("button-topic-guide-3d"));
       expect(screen.getByTestId("button-topic-guide-3d").getAttribute("aria-pressed")).toBe("true");
       expect(guide.getAttribute("data-view")).toBe("3d");
@@ -47,7 +59,7 @@ describe("curriculum-wide visual guides", () => {
     } else {
       expect(screen.queryByTestId("button-topic-guide-3d")).toBeNull();
       expect(guide.getAttribute("data-view")).toBe("2d");
-      expect(screen.getByTestId("topic-visual-diagram")).toBeTruthy();
+      expect(diagram).toBeTruthy();
     }
     fireEvent.click(screen.getByTestId("button-topic-guide-step-2"));
     expect(screen.getByTestId("button-topic-guide-step-2").getAttribute("aria-pressed")).toBe("true");
@@ -69,7 +81,10 @@ describe("curriculum-wide visual guides", () => {
     expect(screen.getByText("Al-Jawf · oral cavity")).toBeTruthy();
     const diagram = screen.getByTestId("topic-visual-diagram");
     const beforeRule = diagram.innerHTML;
-    expect(diagram.getAttribute("aria-label")).toContain("Alif, Waw, Ya");
+    expect(diagram.getAttribute("aria-label")).toContain("Side cutaway");
+    expect(diagram.getAttribute("aria-label")).toContain("palate");
+    expect(diagram.getAttribute("data-anatomy-diagram")).toBe("vowel-space");
+    expect(screen.getByTestId("vocal-tract-focus").textContent).toContain("highlighted path");
     expect(screen.getByTestId("topic-guide-step-value").textContent).toBe("ا · و · ي");
     expect(screen.getByText("Notice this cue before applying the rule.")).toBeTruthy();
 
