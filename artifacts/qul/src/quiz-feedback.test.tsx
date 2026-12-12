@@ -52,9 +52,13 @@ describe("quiz answer feedback", () => {
     expect(wrongButton.getAttribute("aria-pressed")).toBe("true");
     expect(correctButton.getAttribute("aria-pressed")).toBe("false");
     expect(wrongButton.className).toContain("border-destructive");
+    expect(wrongButton.className).toContain("bg-destructive/10");
     expect(wrongButton.querySelector("svg")).toBeTruthy();
     expect(correctButton.className).toContain("border-primary");
     expect(screen.getByTestId("quiz-explanation").className).toContain("border-destructive");
+    expect(screen.getByTestId("quiz-explanation").className).toContain("bg-destructive/10");
+    expect(screen.getByTestId("quiz-explanation").querySelector("svg")).toBeTruthy();
+    expect(screen.getByTestId("quiz-explanation").textContent).toContain("Keep exploring");
     expect(screen.getByTestId("quiz-explanation").getAttribute("aria-live")).toBe("polite");
     expect(screen.getByTestId("quiz-explanation").getAttribute("role")).toBe("status");
     expect(screen.getByTestId("status-quiz-review").textContent).toContain("awaiting qualified teacher review");
@@ -66,6 +70,9 @@ describe("quiz answer feedback", () => {
     fireEvent.click(screen.getByTestId(`quiz-option-${question.id}-${question.correctId}`));
 
     expect(screen.getByTestId(`quiz-option-${question.id}-${question.correctId}`).className).toContain("border-primary");
+    expect(screen.getByTestId(`quiz-option-${question.id}-${question.correctId}`).className).toContain("bg-primary/10");
     expect(screen.getByTestId("quiz-explanation").className).toContain("border-primary");
+    expect(screen.getByTestId("quiz-explanation").className).toContain("bg-primary/10");
+    expect(screen.getByTestId("quiz-explanation").querySelector("svg")).toBeTruthy();
   });
 });

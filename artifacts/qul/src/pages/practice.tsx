@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/qul-design-system/components/ui/tabs";
 import { cn } from "@workspace/qul-design-system/lib/utils";
 import { RatingBar } from "@/components/rating";
+import { EarTrainingDrill } from "@/components/ear-training-drill";
+import { TajweedExample } from "@/components/tajweed-example";
 import { TopicVisualGuide } from "@/components/topic-visual-guide";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
 import { getTopicId } from "@/lib/learning-progress";
@@ -37,7 +39,7 @@ const COPY = {
     modelAudio: "Play reviewed model",
     slowAudio: "Play slowly",
     audioUnavailable: "No teacher-reviewed recording is available for this example yet.",
-    quranicPlaceholder: "Verse text and source will appear here after review.",
+    quranicPlaceholder: "Teacher-reviewed Quranic examples and Tajweed annotations are not available yet. The plain example remains above.",
     quiz: "Topic quiz",
   },
   ar: {
@@ -56,7 +58,7 @@ const COPY = {
     modelAudio: "تشغيل النموذج المُراجع",
     slowAudio: "تشغيل ببطء",
     audioUnavailable: "لا يتوفر تسجيل نموذجي مُراجع لهذا المثال بعد.",
-    quranicPlaceholder: "سيظهر نص الآية ومصدرها هنا بعد المراجعة.",
+    quranicPlaceholder: "لا تتوفر أمثلة قرآنية أو علامات تجويد راجعها معلّم بعد؛ يبقى المثال النصّي ظاهرًا أعلاه.",
     quiz: "اختبار الموضوع",
   },
 } as const;
@@ -215,9 +217,22 @@ export default function PracticePage() {
                 <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>
               )}
               {isActive && mode.id === "quranic" && (
-                <p data-testid="placeholder-quran-topic" className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-                  {copy.quranicPlaceholder}
-                </p>
+                rule.reviewedTajweedExample ? (
+                  <TajweedExample
+                    exampleAr={rule.exampleAr}
+                    annotation={rule.reviewedTajweedExample}
+                    lang={lang}
+                  />
+                ) : (
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    data-testid="placeholder-quran-topic"
+                    className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground"
+                  >
+                    {copy.quranicPlaceholder}
+                  </p>
+                )
               )}
               {isActive && mode.id === "alternation" && (
                 <p data-testid={`status-alternation-unavailable-${topicId}`} className="text-xs text-muted-foreground">
@@ -245,16 +260,20 @@ export default function PracticePage() {
               )}
               {isActive && (
                 <TopicVisualGuide
+                  key={topicId}
                   topicId={topicId}
                   title={isAr ? rule.titleAr : rule.titleEn}
                   formula={rule.formulaAr}
                   example={rule.exampleAr}
+                  description={{ en: rule.descEn, ar: rule.descAr }}
                 />
               )}
             </TabsContent>
           );
         })}
       </Tabs>
+
+      <EarTrainingDrill key={topicId} unit={unit} topicId={topicId} rule={rule} lang={lang} />
 
       {canRecord && (
         <>

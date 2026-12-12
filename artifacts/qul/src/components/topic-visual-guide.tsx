@@ -15,6 +15,7 @@ import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { cn } from "@workspace/qul-design-system/lib/utils";
 import type { TopicVisualKind } from "@/data/topic-visual-guides";
 import { TOPIC_VISUAL_GUIDES } from "@/data/topic-visual-guides";
+import { TopicSpatialScene } from "@/components/topic-spatial-scene";
 import { formatLocalizedNumber, useLang } from "@/lib/i18n";
 
 type VisualFamily = "place" | "air" | "flow" | "join" | "conceal" | "nasal" | "timing" | "quality" | "release" | "pause";
@@ -66,11 +67,13 @@ export function TopicVisualGuide({
   title,
   formula,
   example,
+  description,
 }: {
   topicId: string;
   title: string;
   formula?: string;
   example: string;
+  description?: { en: string; ar: string };
 }) {
   const { lang } = useLang();
   const isAr = lang === "ar";
@@ -89,6 +92,7 @@ export function TopicVisualGuide({
       aria-label={isAr ? "دليل بصري تفاعلي" : "Interactive visual guide"}
       data-testid={`topic-visual-guide-${topicId}`}
       data-visual-kind={kind}
+      data-view={view}
       className="rounded-2xl border border-border bg-card p-4"
     >
       <header className="mb-3 flex items-center justify-between gap-3">
@@ -98,7 +102,11 @@ export function TopicVisualGuide({
           </span>
           <div className="min-w-0">
             <h3 className="text-sm font-semibold">{isAr ? meta.ar : meta.en}</h3>
-            <p className="text-xs text-muted-foreground">{isAr ? "مخطط مبسّط" : "Simplified study schematic"}</p>
+            <p className="text-xs text-muted-foreground">
+              {view === "3d"
+                ? (isAr ? "مشهد ثلاثي الأبعاد خاص بالموضوع" : "Topic-specific 3D study aid")
+                : (isAr ? "مخطط مبسّط" : "Simplified study schematic")}
+            </p>
           </div>
         </div>
         <div role="group" aria-label={isAr ? "طريقة العرض" : "View mode"} className="flex shrink-0 rounded-lg border border-border bg-background p-1">
@@ -120,21 +128,21 @@ export function TopicVisualGuide({
         </div>
       </header>
 
-      <div
-        className={cn(
-          "mb-3 grid h-24 place-items-center overflow-hidden rounded-xl bg-secondary/50 [perspective:900px]",
-        )}
-        data-view={view}
-      >
+      {view === "3d" ? (
+        <TopicSpatialScene
+          kind={kind}
+          lang={lang}
+          title={{ en: meta.en, ar: meta.ar }}
+          description={description}
+          className="mb-3 border-0 bg-transparent p-0 shadow-none"
+        />
+      ) : (
+      <div className="mb-3 grid h-24 place-items-center overflow-hidden rounded-xl bg-secondary/50">
         <svg
           viewBox="0 0 320 88"
           role="img"
           aria-label={isAr ? meta.ar : meta.en}
-          className={cn(
-            "h-full w-full max-w-sm text-primary transition-transform duration-300 motion-reduce:transition-none",
-            view === "3d" && "drop-shadow-md",
-          )}
-          style={view === "3d" ? { transform: "rotateX(18deg) rotateY(-8deg) scale(.94)" } : undefined}
+          className="h-full w-full max-w-sm text-primary"
         >
           {meta.family === "place" && (
             <>
@@ -215,6 +223,7 @@ export function TopicVisualGuide({
           )}
         </svg>
       </div>
+      )}
       <div role="group" aria-label={isAr ? "مراحل الدليل" : "Guide steps"} className="grid grid-cols-3 gap-1.5">
         {steps.map((step, index) => (
           <Button

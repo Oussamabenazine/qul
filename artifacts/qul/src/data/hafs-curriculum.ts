@@ -10,6 +10,19 @@ export interface QafCitation {
   url: string;
 }
 
+export interface TajweedAnnotationSegment {
+  text: string;
+  ruleKey: string;
+  labelEn: string;
+  labelAr: string;
+}
+
+export interface ReviewedTajweedExample {
+  reviewStatus: "teacher-approved";
+  sourceUrl: string;
+  segments: TajweedAnnotationSegment[];
+}
+
 export interface SubRule {
   titleAr: string;
   titleEn: string;
@@ -19,6 +32,8 @@ export interface SubRule {
   descEn: string;
   /** Local audio file approved by a Tajweed teacher for this prompt. */
   reviewedAudio?: string;
+  /** An annotated example shown only after a teacher has approved its source and segments. */
+  reviewedTajweedExample?: ReviewedTajweedExample;
 }
 
 export interface TajweedUnit {

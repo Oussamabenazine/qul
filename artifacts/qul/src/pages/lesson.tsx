@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@workspace/qul-design-system/hooks/use-toast";
 import { cn } from "@workspace/qul-design-system/lib/utils";
 import { HAFS_UNITS } from "@/data/hafs-curriculum";
+import { TopicLearningCards } from "@/components/topic-learning-cards";
+import { buildTopicLearningCards, TOPIC_CARD_REVIEW_STATUS } from "@/data/topic-learning-cards";
 import { useSessionId } from "@/hooks/use-session";
 import { formatLocalizedNumber, useLang, ArabicTerm } from "@/lib/i18n";
 import { getTopicId, markTopicLearned, readLearningProgress } from "@/lib/learning-progress";
@@ -137,12 +139,22 @@ export default function LessonPage() {
                     </AccordionTrigger>
                     <AccordionContent className="pb-4">
 
-                  {rule.formulaAr && (
-                    <p dir="rtl" lang="ar" className="mt-3 rounded-lg bg-muted/50 px-3 py-2 text-sm font-semibold text-primary">
-                      {rule.formulaAr}
-                    </p>
-                  )}
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{isAr ? rule.descAr : rule.descEn}</p>
+                  <TopicLearningCards
+                    key={topicId}
+                    lang={lang}
+                    ariaLabel={{
+                      en: `Review cards for ${rule.titleEn}`,
+                      ar: `بطاقات مراجعة ${rule.titleAr}`,
+                    }}
+                    reviewPendingLabel={TOPIC_CARD_REVIEW_STATUS}
+                    cards={buildTopicLearningCards(topicId, rule).map((card) => ({
+                      id: card.id,
+                      prompt: { en: card.promptEn, ar: card.promptAr },
+                      reveal: { en: card.revealEn, ar: card.revealAr },
+                      exampleAr: card.exampleAr,
+                      cueAr: card.cueAr,
+                    }))}
+                  />
 
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Button asChild size="sm" data-testid={`link-practice-${topicId}`}>

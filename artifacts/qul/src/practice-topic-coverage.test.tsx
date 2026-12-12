@@ -47,6 +47,7 @@ describe("topic practice coverage", () => {
     expect(screen.getByTestId(`topic-visual-guide-${topicId}`)).toBeTruthy();
     expect(screen.getByTestId("button-topic-guide-2d")).toBeTruthy();
     expect(screen.getByTestId("button-topic-guide-3d")).toBeTruthy();
+    expect(screen.getByTestId(`button-ear-training-${topicId}`)).toBeTruthy();
     expect(screen.getByTestId("tab-practice-mode-letter")).toBeTruthy();
     expect(screen.getByTestId("tab-practice-mode-slow")).toBeTruthy();
     expect(screen.getByTestId("tab-practice-mode-alternation")).toBeTruthy();

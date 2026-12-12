@@ -299,8 +299,8 @@ export default function QuizPage() {
                     data-testid={`quiz-option-${question.id}-${option.id}`}
                     className={cn(
                       "h-auto min-h-12 justify-between whitespace-normal py-3 text-start",
-                      answered && right && "border-primary bg-secondary text-foreground hover:bg-secondary",
-                      answered && chosen && !right && "border-destructive bg-muted text-foreground hover:bg-muted",
+                      answered && right && "border-primary bg-primary/10 text-foreground hover:bg-primary/10",
+                      answered && chosen && !right && "border-destructive bg-destructive/10 text-foreground hover:bg-destructive/10",
                     )}
                     aria-pressed={chosen}
                   >
@@ -320,11 +320,16 @@ export default function QuizPage() {
                 className={cn(
                   "border",
                   isCorrect
-                    ? "border-primary/60 bg-secondary text-foreground"
-                    : "border-destructive/60 bg-muted text-foreground",
+                    ? "border-primary/60 bg-primary/10 text-foreground"
+                    : "border-destructive/60 bg-destructive/10 text-foreground",
                 )}
               >
-                <AlertTitle>{isCorrect ? text.correct : text.missed}</AlertTitle>
+                <AlertTitle className="flex items-center gap-2">
+                  {isCorrect
+                    ? <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
+                    : <XCircle aria-hidden="true" className="h-4 w-4 shrink-0 text-destructive" />}
+                  <span>{isCorrect ? text.correct : text.missed}</span>
+                </AlertTitle>
                 <AlertDescription className="space-y-2">
                   <p><strong>{text.explanation}: </strong>{isAr ? question.explanationAr : question.explanationEn}</p>
                   {relatedUnit && (
