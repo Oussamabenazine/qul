@@ -1,0 +1,82 @@
+[
+  {
+    "key": "qf-audio-sdk",
+    "title": "Quran Foundation JavaScript Audio API",
+    "url": "https://api-docs.quran.com/docs/sdk/javascript/audio/",
+    "published": "not stated",
+    "tier": 3,
+    "evidence": "research/sources/qf-audio-sdk.md"
+  },
+  {
+    "key": "qf-recitation-catalog",
+    "title": "Quran Foundation ayah-by-ayah recitation catalog",
+    "url": "https://api-docs.quran.com/docs/content_apis_versioned/4.0.0/recitations/",
+    "published": "not stated",
+    "tier": 3,
+    "evidence": "research/sources/qf-recitation-catalog.md"
+  },
+  {
+    "key": "qf-ayah-recitation",
+    "title": "Quran Foundation ayah-recitation endpoint",
+    "url": "https://api-docs.quran.com/docs/content_apis_versioned/4.0.0/list-ayah-recitation/",
+    "published": "not stated",
+    "tier": 3,
+    "evidence": "research/sources/qf-ayah-recitation.md"
+  },
+  {
+    "key": "qf-chapter-reciters",
+    "title": "Quran Foundation chapter-reciter catalog",
+    "url": "https://api-docs.quran.com/docs/content_apis_versioned/4.0.0/chapter-reciters/",
+    "published": "not stated",
+    "tier": 3,
+    "evidence": "research/sources/qf-chapter-reciters.md"
+  },
+  {
+    "key": "qf-timestamps",
+    "title": "Quran Foundation recitation timestamps",
+    "url": "https://api-docs.quran.com/docs/content_apis_versioned/4.0.0/audio-reciter-timestamp/",
+    "published": "not stated",
+    "tier": 3,
+    "evidence": "research/sources/qf-timestamps.md"
+  },
+  {
+    "key": "qf-connected-apps",
+    "title": "Quran Foundation Connected Apps requirements",
+    "url": "https://api-docs.quran.com/docs/connected-apps/",
+    "published": "2026-10-28",
+    "tier": 3,
+    "evidence": "research/sources/qf-connected-apps.md"
+  },
+  {
+    "key": "qurancom-terms",
+    "title": "Quran.com Terms and Conditions",
+    "url": "https://quran.com/terms-and-conditions",
+    "published": "not stated",
+    "tier": 3,
+    "evidence": "research/sources/qurancom-terms.md"
+  },
+  {
+    "key": "everyayah-index",
+    "title": "EveryAyah reciter directory",
+    "url": "https://everyayah.com/data/",
+    "published": "directory dates include January 2023",
+    "tier": 3,
+    "evidence": "research/sources/everyayah-index.md"
+  },
+  {
+    "key": "everyayah-husary",
+    "title": "EveryAyah Husary verse-file directory",
+    "url": "https://everyayah.com/data/Husary_128kbps/",
+    "published": "directory dates include January 2023",
+    "tier": 3,
+    "evidence": "research/sources/everyayah-husary.md"
+  },
+  {
+    "key": "qf-live-reciter-response",
+    "title": "Quran.com chapter-reciter catalog response",
+    "url": "https://api.quran.com/api/v4/resources/chapter_reciters?language=en",
+    "published": "live API response retrieved 2026-12-12",
+    "tier": 3,
+    "evidence": "research/sources/qf-live-reciter-response.md"
+  }
+]
