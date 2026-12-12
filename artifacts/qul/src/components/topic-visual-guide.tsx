@@ -15,7 +15,7 @@ import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { cn } from "@workspace/qul-design-system/lib/utils";
 import type { TopicVisualKind } from "@/data/topic-visual-guides";
 import { TOPIC_VISUAL_GUIDES } from "@/data/topic-visual-guides";
-import { TopicSpatialScene } from "@/components/topic-spatial-scene";
+import { TopicSpatialScene, type TopicSpatialKind } from "@/components/topic-spatial-scene";
 import { formatLocalizedNumber, useLang } from "@/lib/i18n";
 
 type VisualFamily = "place" | "air" | "flow" | "join" | "conceal" | "nasal" | "timing" | "quality" | "release" | "pause";
@@ -62,6 +62,14 @@ const FAMILY_ICON: Record<VisualFamily, LucideIcon> = {
   pause: Pause,
 };
 
+const SPATIAL_KINDS = new Set<TopicVisualKind>([
+  "vowel-space",
+  "throat",
+  "tongue",
+  "lips-nasal",
+  "elevation",
+]);
+
 export function TopicVisualGuide({
   topicId,
   title,
@@ -81,6 +89,7 @@ export function TopicVisualGuide({
   const [activeStep, setActiveStep] = useState(0);
   const kind = TOPIC_VISUAL_GUIDES[topicId] ?? "sound-flow";
   const meta = VISUAL_META[kind];
+  const spatialKind = SPATIAL_KINDS.has(kind) ? kind as TopicSpatialKind : undefined;
   const Icon = FAMILY_ICON[meta.family];
   const labels = isAr ? ["الإشارة", "الحكم", "المثال"] : ["Cue", "Rule", "Example"];
   const steps = [formula || example, title, example];
@@ -110,7 +119,7 @@ export function TopicVisualGuide({
           </div>
         </div>
         <div role="group" aria-label={isAr ? "طريقة العرض" : "View mode"} className="flex shrink-0 rounded-lg border border-border bg-background p-1">
-          {(["2d", "3d"] as const).map((mode) => (
+          {(spatialKind ? (["2d", "3d"] as const) : (["2d"] as const)).map((mode) => (
             <Button
               key={mode}
               type="button"
@@ -128,9 +137,9 @@ export function TopicVisualGuide({
         </div>
       </header>
 
-      {view === "3d" ? (
+      {spatialKind && view === "3d" ? (
         <TopicSpatialScene
-          kind={kind}
+          kind={spatialKind}
           lang={lang}
           title={{ en: meta.en, ar: meta.ar }}
           description={description}
@@ -143,6 +152,7 @@ export function TopicVisualGuide({
           role="img"
           aria-label={isAr ? meta.ar : meta.en}
           className="h-full w-full max-w-sm text-primary"
+          data-testid="topic-visual-diagram"
         >
           {meta.family === "place" && (
             <>
@@ -249,10 +259,10 @@ export function TopicVisualGuide({
       >
         {steps[activeStep]}
       </p>
-      <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground" role="note">
+      <p className="mt-2 text-xs leading-relaxed text-muted-foreground" role="note">
         {isAr
-          ? "مخطط تعليمي مبسّط، وليس نموذجًا تشريحيًا دقيقًا."
-          : "A simplified learning aid, not a precise anatomical model."}
+          ? "وسيلة تعليمية مبسّطة، وليست نموذجًا تشريحيًا أو صوتيًا دقيقًا."
+          : "A simplified learning aid, not a precise anatomical or phonetic model."}
       </p>
     </section>
   );

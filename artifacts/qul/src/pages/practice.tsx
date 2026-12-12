@@ -39,7 +39,7 @@ const COPY = {
     modelAudio: "Play reviewed model",
     slowAudio: "Play slowly",
     audioUnavailable: "No teacher-reviewed recording is available for this example yet.",
-    quranicPlaceholder: "Teacher-reviewed Quranic examples and Tajweed annotations are not available yet. The plain example remains above.",
+    quranicPlaceholder: "Verse text and source are unavailable until a teacher reviews the Quranic example and Tajweed annotations. The plain example remains above.",
     quiz: "Topic quiz",
   },
   ar: {
@@ -58,7 +58,7 @@ const COPY = {
     modelAudio: "تشغيل النموذج المُراجع",
     slowAudio: "تشغيل ببطء",
     audioUnavailable: "لا يتوفر تسجيل نموذجي مُراجع لهذا المثال بعد.",
-    quranicPlaceholder: "لا تتوفر أمثلة قرآنية أو علامات تجويد راجعها معلّم بعد؛ يبقى المثال النصّي ظاهرًا أعلاه.",
+    quranicPlaceholder: "لا يتوفر نص الآية ومصدرها حتى يراجع معلّم المثال القرآني وعلامات التجويد؛ ويبقى المثال النصّي ظاهرًا أعلاه.",
     quiz: "اختبار الموضوع",
   },
 } as const;

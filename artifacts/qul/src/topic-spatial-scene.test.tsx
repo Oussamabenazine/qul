@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TopicSpatialScene } from "@/components/topic-spatial-scene";
-import { TOPIC_VISUAL_GUIDES } from "@/data/topic-visual-guides";
 
 const rendererTestState = vi.hoisted(() => ({ fail: false, groupChildCount: 0 }));
 
@@ -52,7 +51,7 @@ afterEach(() => {
 });
 
 describe("topic-specific Three.js scenes", () => {
-  it.each([...new Set(Object.values(TOPIC_VISUAL_GUIDES))])("builds real Three.js geometry for %s", async (kind) => {
+  it.each(["vowel-space", "throat", "tongue", "lips-nasal", "elevation"] as const)("builds real Three.js geometry for %s", async (kind) => {
     render(<TopicSpatialScene kind={kind} lang="en" />);
     await waitFor(() => expect(screen.getByTestId(`scene-canvas-${kind}`)).toBeTruthy());
     expect(rendererTestState.groupChildCount).toBeGreaterThan(0);
@@ -81,17 +80,17 @@ describe("topic-specific Three.js scenes", () => {
   it("localizes scene labels and keeps the Arabic teaching description", async () => {
     render(
       <TopicSpatialScene
-        kind="duration-connected"
+        kind="elevation"
         lang="ar"
-        title={{ en: "Connected duration", ar: "المد المتصل" }}
-        description={{ en: "A connected duration cue.", ar: "إشارة إلى مقدار المد المتصل." }}
+        title={{ en: "Tongue elevation", ar: "ارتفاع اللسان" }}
+        description={{ en: "A low-to-high articulation cue.", ar: "إشارة إلى ارتفاع موضع اللسان." }}
       />,
     );
 
-    await waitFor(() => expect(screen.getByTestId("scene-canvas-duration-connected")).toBeTruthy());
-    expect(screen.getByTestId("topic-spatial-scene-duration-connected").getAttribute("dir")).toBe("rtl");
+    await waitFor(() => expect(screen.getByTestId("scene-canvas-elevation")).toBeTruthy());
+    expect(screen.getByTestId("topic-spatial-scene-elevation").getAttribute("dir")).toBe("rtl");
     expect(screen.getByRole("slider", { name: "تعديل العرض الأفقي" })).toBeTruthy();
-    expect(screen.getByText("إشارة إلى مقدار المد المتصل.")).toBeTruthy();
+    expect(screen.getByText("إشارة إلى ارتفاع موضع اللسان.")).toBeTruthy();
   });
 
   it("falls back to an accessible topic-specific diagram when WebGL is unavailable", async () => {

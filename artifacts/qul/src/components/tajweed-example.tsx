@@ -15,10 +15,19 @@ export function TajweedExample({
 }) {
   const isAr = lang === "ar";
   const [view, setView] = useState<"plain" | "highlight">("plain");
+  const hasReviewedSource = (sourceUrl: string | undefined) => {
+    if (!sourceUrl) return false;
+    try {
+      return ["http:", "https:"].includes(new URL(sourceUrl).protocol);
+    } catch {
+      return false;
+    }
+  };
   const approved = Boolean(
     annotation?.reviewStatus === "teacher-approved"
-      && annotation.sourceUrl
-      && annotation.segments.length > 0,
+      && hasReviewedSource(annotation.sourceUrl)
+      && annotation.segments.length > 0
+      && annotation.segments.every((segment) => segment.text.trim() && segment.ruleKey.trim() && segment.labelEn.trim() && segment.labelAr.trim()),
   );
   const rules = useMemo(() => {
     if (!approved || !annotation) return [];
@@ -84,12 +93,10 @@ export function TajweedExample({
               return (
                 <mark
                   key={`${segment.ruleKey}-${index}`}
-                  aria-label={isAr
-                    ? `${segment.text}، ${label}`
-                    : `${segment.text}, ${label}`}
                   data-rule-key={segment.ruleKey}
                   className="rounded-sm border-b-2 border-primary bg-accent px-0.5 text-accent-foreground"
                 >
+                  <span className="sr-only">{label}: </span>
                   <span aria-hidden="true">{segment.text}</span>
                   <sup aria-hidden="true" className="ms-0.5 align-super font-sans text-[0.6em] font-semibold">
                     {formatLocalizedNumber(ruleIndex + 1, lang)}

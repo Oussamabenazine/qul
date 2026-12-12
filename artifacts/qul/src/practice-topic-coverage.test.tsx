@@ -3,6 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@workspace/qul-design-system/hooks/use-lang";
 import { HAFS_UNITS } from "./data/hafs-curriculum";
+import { TOPIC_VISUAL_GUIDES } from "./data/topic-visual-guides";
 import { getTopicId } from "./lib/learning-progress";
 import PracticePage from "./pages/practice";
 
@@ -46,7 +47,12 @@ describe("topic practice coverage", () => {
 
     expect(screen.getByTestId(`topic-visual-guide-${topicId}`)).toBeTruthy();
     expect(screen.getByTestId("button-topic-guide-2d")).toBeTruthy();
-    expect(screen.getByTestId("button-topic-guide-3d")).toBeTruthy();
+    const kind = TOPIC_VISUAL_GUIDES[topicId];
+    if (["vowel-space", "throat", "tongue", "lips-nasal", "elevation"].includes(kind)) {
+      expect(screen.getByTestId("button-topic-guide-3d")).toBeTruthy();
+    } else {
+      expect(screen.queryByTestId("button-topic-guide-3d")).toBeNull();
+    }
     expect(screen.getByTestId(`button-ear-training-${topicId}`)).toBeTruthy();
     expect(screen.getByTestId("tab-practice-mode-letter")).toBeTruthy();
     expect(screen.getByTestId("tab-practice-mode-slow")).toBeTruthy();

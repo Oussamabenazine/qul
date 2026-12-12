@@ -42,6 +42,24 @@ describe("teacher-reviewed Tajweed examples", () => {
     expect(screen.getByTestId("button-tajweed-plain").getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("does not activate highlights when an approved annotation has no safe reviewed source", () => {
+    render(
+      <TajweedExample
+        exampleAr="نُوحِيهَا"
+        lang="en"
+        annotation={{
+          reviewStatus: "teacher-approved",
+          sourceUrl: "javascript:alert(1)",
+          segments: [{ text: "نُوحِيهَا", ruleKey: "madd", labelEn: "Lengthening", labelAr: "مدّ" }],
+        }}
+      />,
+    );
+
+    expect(screen.getByTestId("text-tajweed-example").textContent).toBe("نُوحِيهَا");
+    expect(screen.queryByTestId("button-tajweed-highlights")).toBeNull();
+    expect(screen.getByTestId("tajweed-example").querySelector("mark")).toBeNull();
+  });
+
   it("keeps Arabic interface labels and direction when Arabic is selected", () => {
     render(<TajweedExample exampleAr="نُوحِيهَا" lang="ar" />);
     expect(screen.getByTestId("text-tajweed-example").getAttribute("dir")).toBe("rtl");

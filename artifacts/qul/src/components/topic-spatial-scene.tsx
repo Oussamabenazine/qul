@@ -5,10 +5,14 @@ import { Button } from "@workspace/qul-design-system/components/ui/button";
 import { Card } from "@workspace/qul-design-system/components/ui/card";
 import { Slider } from "@workspace/qul-design-system/components/ui/slider";
 import { cn } from "@workspace/qul-design-system/lib/utils";
-import type { TopicVisualKind } from "@/data/topic-visual-guides";
 import { formatLocalizedNumber } from "@/lib/i18n";
 
-export type TopicSpatialKind = TopicVisualKind;
+export type TopicSpatialKind =
+  | "vowel-space"
+  | "throat"
+  | "tongue"
+  | "lips-nasal"
+  | "elevation";
 
 export type TopicSpatialLanguage = "en" | "ar";
 
@@ -99,22 +103,6 @@ function addRing(group: THREE.Group, color: THREE.Color, position: [number, numb
   return mesh;
 }
 
-function addVeil(group: THREE.Group, color: THREE.Color, position: [number, number, number], scale = 1) {
-  const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(0.42 * scale, 20, 16),
-    new THREE.MeshStandardMaterial({
-      color,
-      transparent: true,
-      opacity: 0.3,
-      roughness: 0.8,
-      depthWrite: false,
-    }),
-  );
-  mesh.position.set(...position);
-  group.add(mesh);
-  return mesh;
-}
-
 function createTopicGroup(kind: TopicSpatialKind, palette: TokenPalette) {
   const group = new THREE.Group();
   const { primary, secondary, accent, muted } = palette;
@@ -160,91 +148,6 @@ function createTopicGroup(kind: TopicSpatialKind, palette: TokenPalette) {
       addBar(group, index === 3 ? primary : secondary, [x, -0.72, 0], [x, height, 0], 0.075);
       addSphere(group, index === 3 ? accent : muted, [x, height, 0], 0.48);
     });
-  } else if (kind === "breath") {
-    const points: [number, number, number][] = [
-      [-1.3, -0.2, 0],
-      [-0.65, 0.45, 0],
-      [0, -0.2, 0],
-      [0.65, 0.45, 0],
-      [1.3, -0.2, 0],
-    ];
-    points.slice(0, -1).forEach((point, index) => addBar(group, index === 2 ? primary : muted, point, points[index + 1], 0.045));
-    points.forEach((point, index) => addSphere(group, index === 2 ? accent : secondary, point, 0.58));
-  } else if (kind === "sound-flow") {
-    [-1, 0, 1].forEach((x, index) => {
-      addRing(group, index === 1 ? primary : muted, [x, 0, 0], index === 1 ? 1 : 0.72);
-      if (index < 2) addBar(group, secondary, [x + 0.35, 0, 0], [x + 0.65, 0, 0], 0.035);
-    });
-  } else if (kind === "clear" || kind === "clear-lips") {
-    addSphere(group, primary, [-0.92, 0, 0], 1);
-    addSphere(group, secondary, [0.92, 0, 0], 1);
-    addBar(group, muted, [-0.58, 0, 0], [-0.22, 0, 0], 0.035);
-    addBar(group, muted, [0.22, 0, 0], [0.58, 0, 0], 0.035);
-    if (kind === "clear-lips") {
-      addRing(group, accent, [-0.92, 0, -0.1], 0.76);
-      addRing(group, accent, [0.92, 0, -0.1], 0.76);
-    }
-  } else if (kind === "merge" || kind === "merge-lips") {
-    addSphere(group, secondary, [-1.05, 0.48, 0], 0.82);
-    addSphere(group, secondary, [-1.05, -0.48, 0], 0.82);
-    addBar(group, muted, [-0.78, 0.35, 0], [-0.05, 0.1, 0], 0.05);
-    addBar(group, muted, [-0.78, -0.35, 0], [-0.05, -0.1, 0], 0.05);
-    addSphere(group, kind === "merge-lips" ? accent : primary, [0.52, 0, 0], 1.12);
-    if (kind === "merge-lips") addRing(group, primary, [0.52, 0, -0.1], 0.78);
-  } else if (kind === "convert") {
-    addSphere(group, secondary, [-1.1, 0, 0], 0.88);
-    addBar(group, muted, [-0.78, 0, 0], [-0.25, 0, 0], 0.05);
-    addRing(group, accent, [0, 0, 0], 0.72);
-    addBar(group, muted, [0.25, 0, 0], [0.78, 0, 0], 0.05);
-    addSphere(group, primary, [1.1, 0, 0], 0.88);
-  } else if (kind === "conceal" || kind === "conceal-lips") {
-    addSphere(group, secondary, [-0.78, 0, 0], 0.82);
-    addBar(group, muted, [-0.48, 0, 0], [0.5, 0, 0], 0.05);
-    addVeil(group, accent, [0.63, 0, 0], 1.2);
-    addRing(group, primary, [0.63, 0, -0.1], 0.75);
-    if (kind === "conceal-lips") addSphere(group, primary, [1.15, 0, 0], 0.6);
-  } else if (kind === "nasal" || kind === "lips-nasal") {
-    addSphere(group, primary, [-1.12, 0, 0], 0.9);
-    addBar(group, muted, [-0.8, 0, 0], [-0.15, 0, 0], 0.05);
-    addBar(group, secondary, [-0.15, 0, 0], [0.63, 0.56, 0], 0.05);
-    addBar(group, secondary, [-0.15, 0, 0], [0.63, -0.56, 0], 0.05);
-    addSphere(group, accent, [0.82, 0.7, 0], 0.66);
-    addSphere(group, secondary, [0.82, -0.7, 0], 0.66);
-    if (kind === "lips-nasal") addRing(group, primary, [-1.12, 0, -0.08], 0.72);
-  } else if (kind.startsWith("duration-")) {
-    const count = kind === "duration-base" ? 1 : kind === "duration-connected" ? 3 : 2;
-    const gap = kind === "duration-separated" ? 0.22 : 0.04;
-    const width = count === 1 ? 1.8 : (2.7 - gap * (count - 1)) / count;
-    const start = -(count * width + (count - 1) * gap) / 2;
-    for (let index = 0; index < count; index += 1) {
-      const x = start + index * (width + gap);
-      addBar(group, index === count - 1 ? primary : secondary, [x, 0, 0], [x + width, 0, 0], 0.12);
-      addSphere(group, index === count - 1 ? accent : muted, [x + width, 0, 0], 0.48);
-    }
-    if (kind === "duration-stop") addRing(group, accent, [1.22, 0.35, 0], 0.58);
-  } else if (kind === "heavy" || kind === "variable" || kind === "light") {
-    if (kind === "variable") {
-      [-0.9, 0, 0.9].forEach((x, index) => addSphere(group, index === 1 ? accent : secondary, [x, index === 1 ? 0.48 : -0.16, 0], [0.72, 1, 0.78][index]));
-      addBar(group, muted, [-1.05, -0.72, 0], [1.05, -0.72, 0], 0.035);
-    } else {
-      const radius = kind === "heavy" ? 1.2 : 0.62;
-      addSphere(group, kind === "heavy" ? primary : secondary, [0, 0, 0], radius);
-      addRing(group, accent, [0, 0, -0.12], kind === "heavy" ? 0.92 : 0.68);
-    }
-  } else if (kind === "bounce-mid" || kind === "bounce-stop") {
-    addBar(group, muted, [-1.25, -0.62, 0], [1.25, -0.62, 0], 0.04);
-    addSphere(group, primary, [0, kind === "bounce-stop" ? 0.48 : -0.14, 0], 0.88);
-    addRing(group, accent, [0, kind === "bounce-stop" ? 0.48 : -0.14, -0.1], 0.75);
-    addSphere(group, secondary, [-1.02, -0.35, 0], 0.55);
-    addSphere(group, secondary, [1.02, -0.35, 0], 0.55);
-  } else if (kind === "pause-clear" || kind === "pause-meaning") {
-    addBar(group, secondary, [-1.35, 0, 0], [-0.36, 0, 0], 0.08);
-    addBar(group, secondary, [0.36, 0, 0], [1.35, 0, 0], 0.08);
-    addRing(group, accent, [0, 0, 0], kind === "pause-meaning" ? 0.88 : 0.66);
-    if (kind === "pause-meaning") {
-      addBar(group, muted, [-1.1, -0.55, 0], [1.1, -0.55, 0], 0.035);
-      addSphere(group, primary, [0, -0.55, 0], 0.42);
-    }
   }
 
   return group;
@@ -268,6 +171,7 @@ export function TopicSpatialScene({
   const [horizontal, setHorizontal] = useState(0);
   const [vertical, setVertical] = useState(0);
   const [webglAvailable, setWebglAvailable] = useState(true);
+  const [paletteVersion, setPaletteVersion] = useState(0);
   const isArabic = lang === "ar";
   const heading = title?.[lang] ?? (isArabic ? "مشهد تعليمي مبسّط" : "Simplified learning scene");
   const detail = description?.[lang] ?? (isArabic
@@ -280,7 +184,6 @@ export function TopicSpatialScene({
         reset: "إعادة العرض",
         visualAlt: heading,
         fallback: "العرض ثلاثي الأبعاد غير متاح في هذا المتصفح. يمكنك استخدام المخطط النصي والوصفي.",
-        alternative: "الوصف التعليمي",
         horizontalMark: "أفقي",
         verticalMark: "عمودي",
       }
@@ -290,10 +193,15 @@ export function TopicSpatialScene({
         reset: "Reset view",
         visualAlt: heading,
         fallback: "Three-dimensional viewing is unavailable in this browser. The text description remains available.",
-        alternative: "Teaching description",
         horizontalMark: "Horizontal",
         verticalMark: "Vertical",
       };
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => setPaletteVersion((version) => version + 1));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const host = canvasHostRef.current;
@@ -363,7 +271,7 @@ export function TopicSpatialScene({
       host.replaceChildren();
       return undefined;
     }
-  }, [kind]);
+  }, [kind, paletteVersion]);
 
   useEffect(() => {
     if (!sceneGroupRef.current || !canvasHostRef.current) return;
@@ -394,6 +302,7 @@ export function TopicSpatialScene({
             "mt-1 text-xs leading-relaxed text-muted-foreground",
             textDirection(detail) === "rtl" && "font-arabic",
           )}
+          role="note"
         >
           {detail}
         </p>
@@ -456,15 +365,6 @@ export function TopicSpatialScene({
       </div>
 
       {!webglAvailable && <p role="status" className="text-xs text-muted-foreground">{copy.fallback}</p>}
-      <p className="text-xs font-medium text-foreground">{copy.alternative}</p>
-      <p
-        dir={textDirection(detail)}
-        lang={textDirection(detail) === "rtl" ? "ar" : "en"}
-        className={cn("text-xs leading-relaxed text-muted-foreground", textDirection(detail) === "rtl" && "font-arabic")}
-        role="note"
-      >
-        {detail}
-      </p>
 
       {webglAvailable && (
         <div className="space-y-3 border-t border-border pt-3">

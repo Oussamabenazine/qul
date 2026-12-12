@@ -20,6 +20,7 @@ const allTopics = HAFS_UNITS.flatMap((unit) =>
     example: rule.exampleAr,
   })),
 );
+const spatialKinds = new Set(["vowel-space", "throat", "tongue", "lips-nasal", "elevation"]);
 
 describe("curriculum-wide visual guides", () => {
   it("maps every curriculum topic to a topic-specific visual model", () => {
@@ -27,7 +28,7 @@ describe("curriculum-wide visual guides", () => {
     expect(allTopics).toHaveLength(27);
   });
 
-  it.each(allTopics)("supports 2D and 3D views for $topicId", ({ topicId, title, formula, example }) => {
+  it.each(allTopics)("shows the appropriate 2D or 3D guide for $topicId", ({ topicId, title, formula, example }) => {
     render(
       <LanguageProvider>
         <TopicVisualGuide topicId={topicId} title={title} formula={formula} example={example} />
@@ -37,11 +38,17 @@ describe("curriculum-wide visual guides", () => {
     const guide = screen.getByTestId(`topic-visual-guide-${topicId}`);
     expect(guide.getAttribute("data-visual-kind")).toBeTruthy();
     expect(screen.getByTestId("button-topic-guide-2d").getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(screen.getByTestId("button-topic-guide-3d"));
-    expect(screen.getByTestId("button-topic-guide-3d").getAttribute("aria-pressed")).toBe("true");
-    expect(guide.getAttribute("data-view")).toBe("3d");
-    expect(screen.getByTestId(`topic-spatial-scene-${TOPIC_VISUAL_GUIDES[topicId]}`)).toBeTruthy();
-    expect(guide.querySelector("svg")).toBeNull();
+    if (spatialKinds.has(TOPIC_VISUAL_GUIDES[topicId])) {
+      fireEvent.click(screen.getByTestId("button-topic-guide-3d"));
+      expect(screen.getByTestId("button-topic-guide-3d").getAttribute("aria-pressed")).toBe("true");
+      expect(guide.getAttribute("data-view")).toBe("3d");
+      expect(screen.getByTestId(`topic-spatial-scene-${TOPIC_VISUAL_GUIDES[topicId]}`)).toBeTruthy();
+      expect(screen.queryByTestId("topic-visual-diagram")).toBeNull();
+    } else {
+      expect(screen.queryByTestId("button-topic-guide-3d")).toBeNull();
+      expect(guide.getAttribute("data-view")).toBe("2d");
+      expect(screen.getByTestId("topic-visual-diagram")).toBeTruthy();
+    }
     fireEvent.click(screen.getByTestId("button-topic-guide-step-2"));
     expect(screen.getByTestId("button-topic-guide-step-2").getAttribute("aria-pressed")).toBe("true");
   });
