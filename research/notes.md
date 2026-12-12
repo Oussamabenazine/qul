@@ -23,13 +23,14 @@
 - [x] The Quran.com chapter catalog identifies Al-Husary entries with qirat Hafs, but the listing does not state a tariq or gender field. [@qf-live-reciter-response]
 - [x] QF documentation exposes single-word, ayah, and chapter audio routes, with separate metadata catalogs and word timestamps. [@qf-audio-sdk] [@qf-timestamps]
 - [x] A Wikimedia Commons Al-Kafirun file is declared CC0 and is a promising candidate for that recording; the uploader’s rights to the performer’s recording and QUL-wide five-mode coverage remain unverified. [@commons-aa-kafirun]
+- [x] Internet Archive lists 92 Aaqib Azeez surah files as CC0 and 21 more from the same reciter as CC BY-SA 4.0; together they cover 113 surahs, not 28. [@archive-aaqib-cc0] [@archive-aaqib-by-sa]
 - [x] Openverse searches did not find a matching licensed set for isolated letters, Tajweed drills, or Qaf/Kaf contrast audio. [@openverse-audio-search]
 - [x] Commons has a public-domain Arabic alphabet recital, but it is not a Quranic recitation or a teacher-reviewed makhraj lesson. [@commons-arabic-alphabet]
 - [x] Commons searches did not find Tajweed or Qaf/Kaf teaching audio; one “Qur'anic teaching” item could not be inspected after HTTP 429. [@commons-audio-search]
 - [x] No reuse license was found for the Al-Husary recordings on Quran.com/EveryAyah that would clear local copying or cropping for QUL. [@qf-connected-apps] [@qurancom-terms] [@everyayah-husary]
 - [x] EveryAyah lists verse-by-verse Al-Husary files, but the directory page does not state a reuse license. [@everyayah-index] [@everyayah-husary]
 - [x] A qualified Tajweed teacher must still validate each prompt, clip boundaries, riwayah/tariq, and pronunciation.
-- [x] Written rights for QUL’s exact use remain unverified and are moved to Limitations; no clip can be cleared yet.
+- [x] The declared CC0/CC BY-SA license terms support reuse subject to each license; the uploader’s full rights chain and clip-level route still need verification. [@archive-aaqib-cc0] [@archive-aaqib-by-sa] [@creativecommons-by-sa]
 
 ## Findings Log
 
@@ -47,6 +48,8 @@ _Inline source markers map to keys in research/sources.json and render as number
 - EveryAyah exposes an Al-Husary verse-by-verse directory, but it does not map clips to QUL’s Tajweed topics or five practice modes. [@everyayah-index] [@everyayah-husary]
 - Qaf passages can support exact written lesson prompts such as «نوحيها» and distinctions for articulation points, but Qaf returns text passages rather than audio assets or licenses. [@qaf-makharij-letters] [@qaf-jawf-noohiha]
 - Wikimedia Commons marks an Aaqib Azeez Al-Kafirun Murattal recording as CC0 and describes it as Hafs ‘an ‘Asim; this is a Qur’anic-audio candidate only, pending rights-chain and teacher review. [@commons-aa-kafirun]
+- Internet Archive lists 92 of Aaqib Azeez’s surah MP3s under CC0 and 21 additional surahs under CC BY-SA 4.0; combined, the two sets cover 113 surahs, with Al-Qasas missing. [@archive-aaqib-cc0] [@archive-aaqib-by-sa]
+- The source is not pre-segmented into lesson clips, but Quranic words/phrases could support Letter, Alternate, and Word modes; Slow can reuse a clip and Qur’anic mode can play a full ayah. [@archive-aaqib-cc0] [@archive-aaqib-by-sa]
 - A separate Qari Belayet item is marked CC BY-SA 4.0, but does not state Hafs or demonstrate the uploader’s rights to the named performer; do not use it yet. [@commons-qari-belayet]
 - Openverse’s targeted searches found no single-source package for the five modes; results included Quranic recitations and unrelated pronunciation files. [@openverse-audio-search]
 - Commons offers a public-domain alphabet recital but not a matching Tajweed/Quran audio set for all five modes. [@commons-arabic-alphabet] [@commons-audio-search]
@@ -63,19 +66,18 @@ _Inline source markers map to keys in research/sources.json and render as number
 - Public Quran.com metadata identifies Al-Husary as Hafs, but not the tariq; do not infer a route from the riwayah label alone. [@qf-live-reciter-response]
 - Quran Foundation offers useful word/ayah/chapter audio interfaces, but the pages consulted do not prove the specific permission needed for downloaded, edited local files. [@qf-audio-sdk] [@qf-connected-apps] [@qurancom-terms]
 - The user’s existing Al-Husary-tagged local asset does not have a documented rights or review record.
-- One Wikimedia Commons audio item is explicitly declared CC0, but it does not supply isolated-letter and alternate prompts or prove teacher qualifications.
+- The Aaqib collection could provide one voice across modes if prompts use Quranic words/phrases; it does not provide isolated phonemes or teacher-reviewed topic mapping.
 - Qaf supports written Tajweed source retrieval, not recitation-audio discovery or licensing.
-- QUL needs mode-specific prompts; existing whole-ayah files cannot by themselves satisfy isolated-letter and alternate drills.
+- User confirmation is needed on whether Letter/Alternate/Word prompts may use Quranic words and phrases from the same reciter rather than isolated letter sounds.
 - Openverse searches did not reveal a single source for all five modes; the accessible candidate remains a partial Quranic recording.
-- Free Commons/Openverse catalogs did not reveal a full five-mode recitation set; one public-domain alphabet clip is not a Tajweed model.
+- Free catalogs did not reveal a ready-made five-mode clip set; one same-reciter Quran collection may work if QUL accepts Quran-based prompts and reviews exact clips.
 - The web-search callback returned 402 errors and a direct general search request returned a bot challenge. Official/provider pages, Qaf, Commons, and Openverse were checked directly.
 
 ## Gaps
 
-- Confirm the Commons uploader’s rights to the reciter’s performance and get a qualified teacher to review the exact file before using it in QUL.
+- Verify the rights chain for the Aaqib audio and get a qualified teacher to review each prompt and clip before using it in QUL.
 - Obtain written rights from Quran Foundation or the relevant recording rights holder before local copying, cropping, or distribution of Al-Husary files.
 - If relying on Al-Husary audio, qualify the exact recording and its tariq with a Tajweed teacher; the current API metadata alone is insufficient.
 - Qaf text citations can help prepare the teacher’s prompt script; they do not replace teacher review or the recording’s own permissions.
-- Source/commission separate mode-matched recordings for isolated letters and alternation; verse audio does not provide them automatically.
-- If no open source covers all modes, determine whether QUL can commission a reciter/teacher; this requires a budget and sourcing scope.
+- If isolated phonemes are required instead of letter-in-word examples, keep searching for an openly licensed source; the current candidate cannot supply them.
 - Teacher approval cannot be inferred from public availability, reciter reputation, or source metadata.

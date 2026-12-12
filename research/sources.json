@@ -150,5 +150,29 @@
     "published": "search log retrieved 2026-12-12",
     "tier": 3,
     "evidence": "research/sources/commons-audio-search.md"
+  },
+  {
+    "key": "archive-aaqib-cc0",
+    "title": "Aaqib Azeez Quran recitations, CC0",
+    "url": "https://archive.org/details/quran-murattal-aaqib-azeez-cc0",
+    "published": "Internet Archive record retrieved 2026-12-12",
+    "tier": 3,
+    "evidence": "research/sources/archive-aaqib-cc0.md"
+  },
+  {
+    "key": "archive-aaqib-by-sa",
+    "title": "Aaqib Azeez Quran recitations, CC BY-SA",
+    "url": "https://archive.org/details/quran-murattal-aaqib-azeez-by-sa",
+    "published": "Internet Archive record retrieved 2026-12-12",
+    "tier": 3,
+    "evidence": "research/sources/archive-aaqib-by-sa.md"
+  },
+  {
+    "key": "creativecommons-by-sa",
+    "title": "Creative Commons BY-SA 4.0 license deed",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "published": "version 4.0; retrieved 2026-12-12",
+    "tier": 3,
+    "evidence": "research/sources/creativecommons-by-sa.md"
   }
 ]
